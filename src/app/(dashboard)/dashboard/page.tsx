@@ -1,35 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import { SUBJECTS, getAllLessons } from '@/lib/demo/courses'
+import { useDemoProgress } from '@/lib/demo/progress'
+import { firstName, useCurrentUser } from '@/lib/auth/use-current-user'
 
 /* ---------- Data ---------- */
-
-const STATS = [
-  {
-    label: 'Questions Practiced',
-    icon: 'quiz',
-    iconBg: 'bg-[#eaedff]',
-    iconColor: 'text-[#0051d5]',
-    value: '0',
-    subtext: 'Keep practicing!',
-  },
-  {
-    label: 'Study Streak',
-    icon: 'local_fire_department',
-    iconBg: 'bg-[#fff3e0]',
-    iconColor: 'text-[#e65100]',
-    value: '0 days',
-    subtext: 'Start your streak today',
-  },
-  {
-    label: 'Modules Completed',
-    icon: 'check_circle',
-    iconBg: 'bg-[#d8f3dc]',
-    iconColor: 'text-[#004a31]',
-    value: '0/6',
-    subtext: 'Data Analytics track',
-  },
-]
 
 const QUICK_ACCESS = [
   {
@@ -79,12 +55,57 @@ function Icon({ name, className = '' }: { name: string; className?: string }) {
 /* ---------- Page ---------- */
 
 export default function DashboardPage() {
+  const { ready, completedFor } = useDemoProgress()
+  const currentUser = useCurrentUser()
+  const name = currentUser.status === 'signed-in' ? firstName(currentUser.user.name) : null
+
+  const rows = SUBJECTS.map((subject) => {
+    const lessons = getAllLessons(subject)
+    const done = lessons.filter((l) => completedFor(subject.slug).includes(l.slug)).length
+    return { subject, lessons, done }
+  })
+  const totalLessons = rows.reduce((n, r) => n + r.lessons.length, 0)
+  const totalDone = ready ? rows.reduce((n, r) => n + r.done, 0) : 0
+  const coursesDone = ready ? rows.filter((r) => r.done === r.lessons.length).length : 0
+
+  // Never recommend a finished course: prefer one in progress, otherwise the
+  // next unfinished one. `null` means every course is complete.
+  const unfinished = rows.filter((r) => !ready || r.done < r.lessons.length)
+  const current = unfinished.find((r) => ready && r.done > 0) ?? unfinished[0] ?? null
+  const currentNext = current
+    ? (current.lessons.find((l) => !completedFor(current.subject.slug).includes(l.slug)) ??
+      current.lessons[0])
+    : null
+  const currentPct =
+    current && ready ? Math.round((current.done / current.lessons.length) * 100) : 0
+
+  const stats = [
+    {
+      label: 'Lessons Completed',
+      icon: 'check_circle',
+      iconBg: 'bg-[#d8f3dc]',
+      iconColor: 'text-[#004a31]',
+      value: `${totalDone}/${totalLessons}`,
+      subtext: 'Across all courses',
+    },
+    {
+      label: 'Courses Completed',
+      icon: 'workspace_premium',
+      iconBg: 'bg-[#dae2fd]',
+      iconColor: 'text-[#00236f]',
+      value: `${coursesDone}/${SUBJECTS.length}`,
+      subtext: 'Data Analytics track',
+    },
+  ]
+
   return (
     <div className="p-6 md:p-8 max-w-5xl space-y-8">
       {/* Top bar */}
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h1 className="text-[#00236f] font-bold text-[28px]">Welcome back, Alex 👋</h1>
+          <h1 className="text-[#00236f] font-bold text-[28px]">
+            {name ? `Welcome back, ${name} 👋` : 'Welcome back 👋'}
+          </h1>
           <p className="text-[#444651] text-sm mt-1">Continue your Data Analytics preparation</p>
         </div>
         <button
@@ -97,8 +118,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {STATS.map((stat) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {stats.map((stat) => (
           <div
             key={stat.label}
             className="bg-white rounded-xl p-4 border border-[#e2e7ff] shadow-sm"
@@ -120,29 +141,52 @@ export default function DashboardPage() {
       {/* Continue learning */}
       <section>
         <h2 className="text-[#131b2e] font-semibold text-base mb-3">Continue Learning</h2>
-        <div className="bg-white rounded-xl p-5 border border-[#e2e7ff] shadow-sm flex items-center gap-5">
-          <div className="w-12 h-12 shrink-0 rounded-xl bg-[#dae2fd] flex items-center justify-center">
-            <Icon name="storage" className="text-[#00236f] text-[26px]" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <p className="text-[#00236f] font-semibold text-sm">SQL — Structured Query Language</p>
-            <p className="text-xs text-[#444651] mt-0.5">
-              Start with the most in-demand data skill
-            </p>
-            <div className="mt-3 w-full h-1.5 bg-[#e2e7ff] rounded-full">
-              <div className="h-full w-0 bg-[#0051d5] rounded-full" />
+        {current && currentNext ? (
+          <div className="bg-white rounded-xl p-5 border border-[#e2e7ff] shadow-sm flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+            <div className="flex items-center gap-4 flex-1 min-w-0">
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-[#dae2fd] flex items-center justify-center">
+                <Icon name={current.subject.icon} className="text-[#00236f] text-[26px]" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[#00236f] font-semibold text-sm">{current.subject.name}</p>
+                <p className="text-xs text-[#444651] mt-0.5 truncate">Next: {currentNext.title}</p>
+                <div className="mt-3 w-full h-1.5 bg-[#e2e7ff] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#0051d5] rounded-full"
+                    style={{ width: `${currentPct}%` }}
+                  />
+                </div>
+                <p className="text-xs text-[#757682] mt-1">{currentPct}% complete</p>
+              </div>
             </div>
-            <p className="text-xs text-[#757682] mt-1">0% complete</p>
+            <Link
+              href={`/learning/${current.subject.slug}/${currentNext.slug}`}
+              className="shrink-0 text-center bg-[#00236f] text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-[#1e3a8a] transition-colors"
+            >
+              Continue →
+            </Link>
           </div>
-
-          <Link
-            href="/learning"
-            className="shrink-0 bg-[#00236f] text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-[#1e3a8a] transition-colors"
-          >
-            Continue →
-          </Link>
-        </div>
+        ) : (
+          <div className="bg-white rounded-xl p-5 border border-[#e2e7ff] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-[#d8f3dc] flex items-center justify-center">
+                <Icon name="workspace_premium" className="text-[#004a31] text-[26px]" />
+              </div>
+              <div>
+                <p className="text-[#00236f] font-semibold text-sm">All courses completed 🎉</p>
+                <p className="text-xs text-[#444651] mt-0.5">
+                  Great work! You can revisit any lesson at any time.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/learning"
+              className="shrink-0 text-center bg-[#00236f] text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-[#1e3a8a] transition-colors"
+            >
+              Review Courses →
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* Quick access */}

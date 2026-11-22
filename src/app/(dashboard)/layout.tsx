@@ -4,11 +4,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useCurrentUser } from '@/lib/auth/use-current-user'
 
 /* ---------- Data ---------- */
-
-// TODO: Replace placeholder with the real user's name once auth is re-enabled.
-const USER_NAME = 'Alex'
 
 const NAV_ITEMS = [
   { icon: 'space_dashboard', label: 'Dashboard', href: '/dashboard' },
@@ -16,6 +14,7 @@ const NAV_ITEMS = [
   { icon: 'terminal', label: 'Practice', href: '/practice' },
   { icon: 'quiz', label: 'Interview Prep', href: '/interview-prep' },
   { icon: 'group', label: 'Tutors', href: '/tutors' },
+  { icon: 'event_note', label: 'My Bookings', href: '/bookings' },
 ]
 
 const BOTTOM_ITEMS = [
@@ -83,6 +82,12 @@ function SidebarContent({
   pathname: string
   onNavigate?: () => void
 }) {
+  const currentUser = useCurrentUser()
+  const displayName =
+    currentUser.status === 'signed-in'
+      ? currentUser.user.name || currentUser.user.email?.split('@')[0] || 'Student'
+      : 'Student'
+
   return (
     <>
       <div className="p-5 border-b border-[#e2e7ff]">
@@ -102,13 +107,17 @@ function SidebarContent({
         {BOTTOM_ITEMS.map((item) => (
           <NavLink key={item.href} {...item} pathname={pathname} onNavigate={onNavigate} />
         ))}
-        <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f2f3ff] cursor-pointer transition-all">
-          <div className="w-8 h-8 rounded-full bg-[#dae2fd] flex items-center justify-center text-[#00236f] font-bold text-xs">
-            {USER_NAME.charAt(0).toUpperCase() || 'U'}
+        <Link
+          href="/settings"
+          onClick={onNavigate}
+          className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f2f3ff] transition-all"
+        >
+          <div className="w-8 h-8 rounded-full bg-[#dae2fd] flex items-center justify-center text-[#00236f] font-bold text-xs shrink-0">
+            {displayName.charAt(0).toUpperCase()}
           </div>
-          <span className="text-sm font-medium text-[#131b2e]">{USER_NAME}</span>
+          <span className="text-sm font-medium text-[#131b2e] truncate">{displayName}</span>
           <Icon name="chevron_right" className="text-[#757682] text-[18px] ml-auto" />
-        </div>
+        </Link>
       </div>
     </>
   )

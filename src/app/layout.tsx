@@ -4,18 +4,16 @@ import { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Your App Name',
-    template: '%s | Your App Name',
+    default: 'DATA247 — Learn Data Analytics',
+    template: '%s | DATA247',
   },
-  description: 'Your App description goes here.',
+  description: 'Bilingual data analytics learning: Excel, SQL, Python, Power BI and Statistics.',
   metadataBase: new URL('https://yourdomain.com'),
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export default function RootLayout({
@@ -33,7 +31,6 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
         {/* Set rendering/antialias config for performance */}
         <meta httpEquiv="Content-Type" content="text/html; charset=utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       </head>
       <body className="font-sans antialiased bg-white text-black" suppressHydrationWarning>
         {children}

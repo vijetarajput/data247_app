@@ -2,8 +2,8 @@
 
 **Product Name:** DATA247 (data247.co.in)  
 **Author & Product Lead:** Vijetasingh Rajput (Founder & Product Lead | Ex-Product Lead at NEBE)  
-**Target Release:** October 2026 (Production Native Engine)  
-**Document Classification:** Proprietary Commercial Specification / Design Tokens  
+**Written:** October 2026  
+**Status:** Colour tokens and dark theme are used in the v3.0 app. Layout 3.1 (`/playground`) is **dropped** (kept only as a record of the earlier idea). Layout 3.3 (reviews wall) is also **dropped**.  
 
 ---
 
@@ -56,7 +56,7 @@ const colors = {
 
 ## 3. Structural Layouts & User Experience Blueprints
 
-### 3.1 Dual-Panel Interactive Analytical Workbench (`/playground`)
+### 3.1 Dual-Panel Interactive Analytical Workbench (`/playground`) (Dropped)
 
 Optimized for horizontal dual-pane work on desktop, gracefully collapsing into a tabbed vertical stack on mobile viewports.
 
@@ -103,7 +103,9 @@ Designed for simultaneous dual-language technical concept assimilation across bo
 +-----------------------------------------------------------------------------+
 ```
 
-### 3.3 Learner Experience & Video Review Layout (`/` Landing Page)
+### 3.3 Learner Experience & Video Review Layout (`/` Landing Page) (Dropped)
+
+> The cards below are **layout placeholders only**. No learner reviews have been collected yet, and the names and quotes are not real people.
 
 An interactive, high-trust testimonial section on the landing page showing verified student proof, localized text reviews, and native browser video reels.
 
@@ -116,9 +118,9 @@ An interactive, high-trust testimonial section on the landing page showing verif
 |  +---------------------------+  +---------------------------+  +---------------------+  |
 |  | VIDEO TESTIMONIAL CARD    |  | TEXT REVIEW CARD          |  | VIDEO TESTIMONIAL   |  |
 |  | [▶ Play 45s Story]        |  | ⭐⭐⭐⭐⭐                |  | [▶ Play 30s Story]  |  |
-|  | "Hinglish notes made SQL  |  | "Cracked Data Analyst     |  | "Wasm sandbox runs  |  |
-|  | window functions so easy" |  | interview in 6 weeks."    |  | without laptop lag" |  |
-|  | — Priya S., Indore        |  | — Rahul K., Patna         |  | — Ankit M., Jaipur  |  |
+|  | "[Learner quote]          |  | "[Learner quote]          |  | "[Learner quote]    |  |
+|  |                           |  |                           |  |                     |  |
+|  | — [Name], [City]          |  | — [Name], [City]          |  | — [Name], [City]    |  |
 |  | [Verified Learner Badge]  |  | [Verified Learner Badge]  |  | [Verified Badge]    |  |
 |  +---------------------------+  +---------------------------+  +---------------------+  |
 +-----------------------------------------------------------------------------------------+
@@ -133,8 +135,6 @@ An interactive, high-trust testimonial section on the landing page showing verif
   - Focused interactive elements display an `accent-primary` (`#38bdf8`) border with a subtle 2px glow ring.
 - **Bilingual Switcher:**
   - Zero-latency language switching without full page reload, preserving user scroll positions.
-- **Virtualized Grid Scrolling:**
-  - Employs DOM virtual recycling to maintain a constant 60 FPS scrolling rate across 10,000+ data records.
 
 ---
 
@@ -148,9 +148,6 @@ An interactive, high-trust testimonial section on the landing page showing verif
 
 ---
 
-## 6. Intellectual Property & Copyright Notice
+## 6. Copyright
 
-- **Author & Proprietor:** Vijetasingh Rajput (Founder, DATA247 | Ex-Product Lead at NEBE)
-- **Copyright:** © 2026 DATA247. All rights reserved.
-- **Proprietary Notice:** All UI designs, wireframe specifications, bilingual component architectures, and design tokens documented herein are the exclusive intellectual property of Vijetasingh Rajput.
-- **Licensing:** Strict proprietary licensing is enforced. Unauthorized reproduction, distribution, or commercial reuse of these design specifications without prior written consent is strictly prohibited.
+© 2026 Vijetasingh Rajput. All rights reserved. See [LICENSE](../LICENSE).

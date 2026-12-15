@@ -1,135 +1,145 @@
-# Design System & UI Specifications (v3.0)
+<p align="center">
+  <img src="assets/Banner.png" alt="DATA247 banner" width="100%" />
+</p>
 
-**Product Name:** DATA247 (data247.co.in)  
-**Author & Product Lead:** Vijetasingh Rajput (Founder & Product Lead | Ex-Product Lead at NEBE)  
-**Target Release:** October 2026 (Production Native Engine)  
-**Document Classification:** Proprietary Commercial Specification / Design Tokens  
+# DATA247: data-career prep for Indian learners, in English and Hinglish
+
+DATA247 is a solo-built EdTech product that helps aspiring Data Analysts and Data Scientists in India prepare for jobs. The main audience is learners from Tier-2 and Tier-3 cities who find English-only platforms hard to use. Content comes in parallel **English and Hinglish** editions.
+
+**Built by:** Vijetasingh Rajput, solo founder (bootstrapped, Ahmedabad, India). Since May 2026 I have done every role myself; see [Who built what](#who-built-what).
+**What it offers (v3.0 scope):** 1) bilingual **notes**, 2) **MCQ tests**, 3) **interview Q&A**, 4) **video lectures**. Plus simple founder support: learners who need help can **book a call with the founder** or **email the founder**. Nothing more, on purpose.
+
+**Status (December 2026):** v3.0 web app in active development. This repository contains the v3.0 code plus the history of the v1.0 mobile app and the v1.5 web attempt that came before it.
+
+> **How to read this repo:** every feature in these docs is labelled **Built**, **Prototype** (UI exists, data is demo/static) or **Planned** (not built yet). If something is not in the code, the docs say so.
 
 ---
 
-## 1. Visual Identity & High-Contrast Aesthetic
+## Product journey
 
-DATA247 employs an ultra-modern, high-contrast **Dark Terminal Aesthetic** engineered to support long study sessions, query execution, and code analysis without ocular fatigue.
+DATA247 has been through two pivots in 2026. The story is told honestly here, because the lessons shaped the current version.
 
-The color hierarchy relies on deep charcoal bases, slate card surfaces, high-contrast typography, and functional accent signals (sky blue for interaction, emerald for success/validation, crimson for errors).
+| Version | When | What it was | Outcome |
+|---|---|---|---|
+| **v1.0** | Apr–Jun 2026 | Mobile-first PWA packaged for Android (TWA) with 720+ MCQs, flashcards, a daily drill, interview guides and a salary calculator. Built on React and Supabase. | APK built and security-scanned (MobSF, June 2026). Reached Google Play closed testing with 20 testers; never released to production. **Withdrawn from the Play Store; the web build is still online** <!-- TODO(Vijeta): add URL -->. |
+| **v1.5** | Jul 2026 | Testers said taking mock tests and reading notes felt more comfortable on a PC than a phone, so I rebuilt it as a web app and added a tutor-booking marketplace and career tools. | **Paused before a public launch** so I could first run live surveys with coaching-class students and validate what to build. The code is not in this repo. |
+| **v2.0 / v2.5** | Aug–Sep 2026 | Research: live surveys with coaching-class students, a survey of coaching institutes, and re-planning scope. | **Research only.** No production code from this period. |
+| **v3.0** | Oct 2026 → now | Rebuilt from scratch on Next.js 16, React 19, TypeScript, Tailwind and Supabase Auth, with a fresh design system and 29 HTML mockups. | **In development** (see status below). |
+
+**What I learned** (details in [docs/CHANGELOG.md](docs/CHANGELOG.md)):
+- **Listen to how learners actually study.** Feedback from the 20 v1.0 testers showed that long test series and study notes work better on a PC than on a phone. That feedback drove the move from mobile to web.
+- **Validate before packaging.** Play Store packaging, store compliance and security hardening took effort before demand was proven.
+- **Core loop first.** v1.5 tried to add a marketplace and extra tools at once. I paused it to survey real students first. v3.0 keeps scope small: the learning flow first.
 
 ---
 
-## 2. Design Tokens & Core Variables
+## v3.0: what is in the code today
 
-### 2.1 Tailwind CSS Color Palette Tokens
+| Area | Status | Where |
+|---|---|---|
+| Landing page (dark, responsive) | Built | `src/app/page.tsx` |
+| Email + Google sign-in, OAuth callback, session refresh | Built (Supabase Auth) | `src/app/(public)/login`, `src/app/auth/callback`, `src/proxy.ts` |
+| 3-step onboarding that saves a learner profile | Built (writes to Supabase `users` table) | `src/app/(public)/onboarding` |
+| Learner dashboard and navigation shell | Built | `src/app/(dashboard)` |
+| Learning hub: subjects → modules → lessons | Prototype: content is static demo data | `src/app/(dashboard)/learning`, `src/lib/demo/courses.ts` |
+| Per-user lesson progress | Prototype: browser `localStorage`, scoped to user ID | `src/lib/demo/progress.ts` |
+| MCQ practice and interview Q&A pages | Prototype: UI only, static data | `src/app/(dashboard)/practice`, `interview-prep` |
+| Tutor marketplace screens (tutors, bookings, admin tutor bookings) | Prototype from earlier scope. **Dropped**; to be replaced by simple founder support (book a call / email) | `src/app/(dashboard)/tutors`, `bookings`, `src/app/admin/tutor-bookings` |
+| Admin area (dashboard, learners, settings) | Prototype: UI. Access check is client-side for now (see [Security](security/SECURITY_NOTES.md)) | `src/app/admin` |
+| Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
+| Video lectures and PDF notes per lesson | Planned: UI shows "Coming Soon" | n/a |
 
-```typescript
-const colors = {
-  // Foundational Canvas
-  background: "#09090b",       // Deep Charcoal Base
-  foreground: "#fafafa",       // High-Contrast Off-White Text
-  card: {
-    DEFAULT: "#121214",        // Elevated Slate Surface
-    foreground: "#fafafa"      // Primary Card Text
-  },
-  border: "#202023",           // Subtle Divider Borders
+**Live demo:** none yet. <!-- TODO(Vijeta): add URL when deployed -->
 
-  // Functional Accents & States
-  accent: {
-    primary: "#38bdf8",        // Electric Sky Blue (Interactive Elements & Highlights)
-    secondary: "#10b981",      // Emerald Green (Execution Success & Progress Indicators)
-    destructive: "#ef4444"     // Crimson Red (Syntax Error & Validation Warnings)
-  },
+### Screenshots
 
-  // Supporting Typography Tokens
-  muted: {
-    DEFAULT: "#a1a1aa",        // Muted Gray (Secondary Labels & Metadata)
-    foreground: "#27272a"      // Deep Slate Surface
-  }
-}
+The images in [`screenshots/`](screenshots) are from the **v1.0 mobile app** (added 23 May 2026). They show the earlier product, not v3.0. v3.0 screens are in [`mockups/`](mockups) as 29 static HTML files (open them in a browser).
+
+<p>
+  <img src="screenshots/Landing_Page.png" width="23%" />
+  <img src="screenshots/MCQ_Practice.png" width="23%" />
+  <img src="screenshots/Flash_Card.png" width="23%" />
+  <img src="screenshots/Salary_Calculator.png" width="23%" />
+</p>
+
+---
+
+## Who built what
+
+DATA247 has no team, co-founder or funding. Every role below is mine (May 2026 → now).
+
+| Role | What I did | Evidence |
+|---|---|---|
+| Product management | Problem, scope, roadmap, versions, pivots | `docs/PRD_v3_0.md`, `docs/legacy/planning/` |
+| User research | Tester feedback (v1), live surveys with coaching-class students and coaching institutes | `docs/CHANGELOG.md` |
+| UX/UI design | Design system, 29 screen mockups | `docs/DESIGN_SYSTEM.md`, `mockups/` |
+| Development | v1.0 mobile PWA (React + Supabase), v1.5 web app, v3.0 (Next.js + Supabase), using low-code and AI-assisted development tools | `src/` |
+| Content and curriculum | 720+ MCQs, 48 notes in English and Hinglish, interview guides | `docs/legacy/DATA247_MVP_Document.pdf` |
+| Testing and release | Play Store closed testing with 20 testers | `docs/CHANGELOG.md` |
+| Security and compliance | Arranged the MobSF scan, privacy policy, terms, DPDP Act 2023 work | `security/` |
+| Marketing and web presence | Own domain data247.co.in and landing page | `src/app/page.tsx` |
+| Documentation | All docs in this repo | `docs/` |
+
+## Tech stack (v3.0)
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS 4
+- **Auth and database:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
+- **Icons:** lucide-react
+- Installed but not used yet: `@tanstack/react-table`, `dexie` (both for planned features)
+
+## Run it locally
+
+Requirements: Node.js 20+ and a Supabase project (the free tier is fine).
+
+```bash
+git clone https://github.com/vijetarajput/data247_app.git
+cd data247_app
+npm install
+cp .env.example .env.local   # then fill in the three values
+npm run dev                  # http://localhost:3000
 ```
 
-### 2.2 Typography Scale
+`.env.local` values:
 
-- **Primary Interface Font:** `Inter, system-ui, -apple-system, sans-serif`  
-  Calibrated for high readability across dense dashboards, curriculum directories, and quiz modules.
-- **Code & Monospace Font:** `SF Mono, JetBrains Mono, monospace`  
-  Applied across code editors, SQL input drawers, tabular data headers, and execution telemetry readouts.
+| Variable | What it is |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon (public) key |
+| `NEXT_PUBLIC_ADMIN_EMAIL` | Email that can open `/admin` (temporary, see Security) |
 
----
+The app expects a `users` table in Supabase. Its shape is in `src/lib/types/database.types.ts`. Google sign-in also needs the Google provider enabled in Supabase Auth.
 
-## 3. Structural Layouts & User Experience Blueprints
+## Repository map
 
-### 3.1 Dual-Panel Interactive Analytical Workbench (`/playground`)
-
-Optimized for horizontal dual-pane work on desktop, gracefully collapsing into a tabbed vertical stack on mobile viewports.
-
-```text
-+-----------------------------------------------------------------------------+
-|  DATA247  |  [DA Track]  |  [DS Track]  |  *Playground*  |  [Tutors]        |
-+-----------------------------------------------------------------------------+
-|  DATASET: [E-commerce Transactions.bin] | RUN (Ctrl+Enter)  | TIME: 14ms    |
-+-----------------------------------------------------------------------------+
-|  IN-BROWSER IDE PANEL (Left Column)     | TABULAR DATA GRID (Right Column)  |
-|  SELECT customer_id, SUM(sales)         | | customer_id | sales |           |
-|  FROM orders                            | | ----------- | ----- |           |
-|  GROUP BY 1                             | | #100293     | 4,200 |           |
-|  ORDER BY 2 DESC LIMIT 100;             | | #209384     | 2,150 |           |
-+-----------------------------------------------------------------------------+
-|  CONSOLE LOGGER (Bottom Bar): Query complete. 2 rows returned. Memory: 14MB |
-+-----------------------------------------------------------------------------+
+```
+src/                 v3.0 Next.js app
+mockups/             29 HTML screen mockups for v3.0 (October 2026)
+docs/
+  CHANGELOG.md       Honest version history, v1.0 → v3.0
+  PRD_v3_0.md        v3.0 product requirements, with build status per feature
+  ARCHITECTURE.md    Current architecture (as built)
+  DESIGN_SYSTEM.md   Design tokens and layouts
+  legacy/            Original v1/v2 planning sheets and the v1 MVP document (kept unchanged, as written at the time)
+security/            v1.0 MobSF scan report + security notes (v1 and v3)
+screenshots/         v1.0 mobile app screenshots
+assets/              Logo and banner
 ```
 
-### 3.2 Bilingual Study Hub Layout (`/learn/[track]/[module]`)
+## Roadmap (next steps)
 
-Designed for simultaneous dual-language technical concept assimilation across both Data Analytics and Data Science tracks.
+1. Move notes, MCQs, interview Q&A and progress from demo data to Supabase tables with Row Level Security.
+2. Move the admin check from the client to the server (Supabase role + RLS).
+3. Deploy a public demo.
+4. Add video lectures to each lesson.
+5. Replace the tutor screens with simple founder support: book a call or send an email.
+6. Get the first real learners using notes → video → MCQ → interview Q&A, then measure.
 
-```text
-+-----------------------------------------------------------------------------+
-|                                                                             |
-|  +--------------------+  +-----------------------------------------------+  |
-|  | CURRICULUM TREE    |  | TOPIC TITLE: Star Schema vs. Snowflake Schema |  |
-|  |                    |  +-----------------------------------------------+  |
-|  | [DA Track]         |  | [ View: ENGLISH ]  |  * View: HINGLISH *      |  |
-|  | - Advanced Excel   |  +-----------------------------------------------+  |
-|  | - SQL Analytics    |  | Hinglish Notes:                               |  |
-|  | - Power BI & DAX   |  | "Star Schema me ek Central Fact Table hoti    |  |
-|  | - Business Stats   |  |  hai jo direct Dimension Tables se connected  |  |
-|  | - Python Analytics |  |  hoti hai (denormalized format)."             |  |
-|  |                    |  +-----------------------------------------------+  |
-|  | [DS Track]         |  | INLINE CODE LAB / RUNNER:                     |  |
-|  | - Python Core      |  | [Run Query Against Sample Dataset]            |  |
-|  | - Math & Inference |  +-----------------------------------------------+  |
-|  | - EDA & Features   |                                                     |
-|  | - Machine Learning |                                                     |
-|  +--------------------+                                                     |
-|                                                                             |
-+-----------------------------------------------------------------------------+
-```
+## Licence
 
----
+Copyright © 2026 Vijetasingh Rajput. All rights reserved. The source is public for review only. See [LICENSE](LICENSE).
 
-## 4. Interaction States & Motion Guidelines
+## Contact
 
-- **Button States & Transitions:**
-  - Interactive controls apply `transition-all duration-200 ease-in-out`.
-  - Focused interactive elements display an `accent-primary` (`#38bdf8`) border with a subtle 2px glow ring.
-- **Bilingual Switcher:**
-  - Zero-latency language switching without full page reload, preserving user scroll positions.
-- **Virtualized Grid Scrolling:**
-  - Employs DOM virtual recycling to maintain a constant 60 FPS scrolling rate across 10,000+ data records.
-
----
-
-## 5. Security & Privacy UI Safeguards
-
-- **Client Memory Processing Indicators:**
-  - When analyzing files or generating visual story assets, the UI displays an explicit security badge:
-    > "Processed 100% locally in browser memory. No data is transmitted to external servers."
-- **XSS Sanitization:**
-  - All rendered Markdown text and code samples pass through an in-browser sanitizer to eliminate script injection vectors.
-
----
-
-## 6. Intellectual Property & Copyright Notice
-
-- **Author & Proprietor:** Vijetasingh Rajput (Founder, DATA247 | Ex-Product Lead at NEBE)
-- **Copyright:** © 2026 DATA247. All rights reserved.
-- **Proprietary Notice:** All UI designs, wireframe specifications, bilingual component architectures, and design tokens documented herein are the exclusive intellectual property of Vijetasingh Rajput.
-- **Licensing:** Strict proprietary licensing is enforced. Unauthorized reproduction, distribution, or commercial reuse of these design specifications without prior written consent is strictly prohibited.
+- LinkedIn: [linkedin.com/in/viijetar](https://www.linkedin.com/in/viijetar/)
+- Email: data247official@gmail.com

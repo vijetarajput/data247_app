@@ -1,83 +1,88 @@
-# Product Change Log — DATA247
+# Changelog: DATA247
 
-All notable product milestones, architectural pivots, and platform releases are documented in this file.
+This is the real history of DATA247, including the versions that did not work out.
+Status labels: **Built** (in code), **Prototype** (UI exists, demo/static data), **Planned** (not built), **Paused**, **Discontinued**, **Dropped**.
 
----
-
-## [v3.0.0] - October 2026 (Production Native Engine)
-
-### Added
-* **In-Browser Compute Engine:** Fully decoupled analytical data calculations into dedicated background HTML5 Web Workers, preventing main UI thread blocking.
-* **Dual-Track Curriculum Expansion:** Fully structured 11 core analytical modules across two tracks:
-  * **Data Analyst (5 Modules):** Advanced Excel, Modern SQL, Power BI & DAX, Business Statistics, Python for Analytics.
-  * **Data Scientist (6 Modules):** Python Core, Applied Math & Inference, EDA & Feature Engineering, Machine Learning, Model Validation, Applied AI.
-* **Community Proof & Video Review Wall:** Interactive landing page reel featuring verified learner ratings, localized Hinglish quotes, and in-browser video testimonial capture.
-* **Programmatic Search Dominance:** Pre-rendered dynamic route network (`/sql/[topic]`) with automated Schema.org `TechArticle` structured metadata injection.
-* **Client-Side Telemetry:** Real-time query execution monitoring displaying millisecond latency, row counts, and browser memory utilization.
+> **Correction note (December 2026):** an earlier version of this file (written 3 October 2026) described v2.0/v2.5 features, such as a DuckDB-Wasm engine, Web Workers, zero-copy data transfer and a 60 FPS virtual grid, and a v1.5 Play Store production release, as if they had shipped. They had not, and the in-browser SQL engine has since been dropped (December 2026). This version corrects the record. The earlier text is still in git history.
 
 ---
 
-## [v2.5.0] - September 2026 (Core Isolation & Benchmarking)
+## [Unreleased]: v3.0 web app (October 2026 → now)
 
-### Added
-* **Web Worker RPC Layer:** Established typed message-passing protocol (`WorkerRequest` / `WorkerResponse`) for non-blocking asynchronous data execution.
-* **Zero-Copy Memory Interop:** Integrated columnar binary formats for sub-millisecond serialization between worker threads and UI grids.
-* **Dataset Hydration Pipeline:** Pre-compiled static sample datasets (E-commerce Transactions, Subscription Churn, RFM Cohorts) into compact binary assets.
-* **Virtualized Tabular Grid:** Integrated DOM node recycling capable of rendering 10,000+ data records smoothly at 60 FPS.
+Rebuilt from scratch in this repository. This is the first version whose code is public here.
 
----
+### Built
+- Next.js 16 App Router project with React 19, TypeScript and Tailwind CSS 4 (4 Oct 2026)
+- Dark landing page, login, onboarding, dashboard (7 Oct 2026)
+- Supabase Auth: email and Google sign-in, OAuth callback, server-side session refresh
+- 3-step onboarding that saves the learner profile to the Supabase `users` table
+- Help, settings, privacy and terms pages (22 Nov 2026)
 
-## [v2.0.0] - August 2026 (Scalability & Sandbox Pivot)
+### Prototype
+- Learning hub (subjects → modules → lessons) on static demo content (`src/lib/demo/courses.ts`)
+- Per-user lesson progress stored in browser `localStorage` (`src/lib/demo/progress.ts`)
+- Practice and interview prep screens (static data)
+- Tutor profiles, tutor booking and "My bookings" screens (static data; now dropped, to be removed)
+- Admin area: dashboard, learners, tutor bookings, settings (UI; client-side access check)
+- 29 HTML mockups of all v3.0 screens (`mockups/`, 7 Oct 2026)
 
-### Changed
-* **Architectural Pivot:** Identified server-side compute bottlenecks in multi-tenant cloud databases; re-architected platform to shift 100% of analytical execution onto client-side WebAssembly.
-* **Local State Persistence:** Migrated user quiz scores, streaks, query histories, and bookmarks to client-side IndexedDB for complete data sovereignty.
-* **Privacy-by-Design Alignment:** Refactored analytical pipelines so customer queries and file uploads are processed entirely in browser memory, supporting compliance with India's DPDP Act 2023.
+### Planned
+Scope is now four things: **notes, MCQ tests, interview Q&A and video lectures**.
+- Notes, MCQs, interview Q&A and progress stored in Supabase with Row Level Security
+- Video lectures, one per lesson, based on my own notes
+- Founder support for learners who need help: book a call or email the founder
+- Server-side admin authorisation
+- Public deployment
 
----
-
-## [v1.5.0] - July 2026 (Web Platform Launch & Marketplace)
-
-### Added
-* **Universal Web Platform:** Launched browser-accessible ecosystem at `data247.co.in`, replicating all mobile features for desktop and tablet users.
-* **Verified Tutor Marketplace:** Introduced on-demand expert micro-session scheduling with verified professional credentials and booking-authenticated reviews.
-* **Client-Side Career Story Maker:** High-resolution story card generator (1080x1920) executing 100% in-browser via HTML5 Canvas (photos never transmitted to remote servers).
-* **Automated ATS Resume Reviewer:** Form-based CV analysis tool evaluating keyword density, formatting, and role alignment.
-* **Bilingual Note Reader:** Dual-language reader interface with instant toggles between English and localized phonetic Hinglish notes.
-* **Security Hardening:** Enforced Row-Level Security (RLS) across all database entities, strict role-based access control, and automated session timeouts.
-
-### Changed
-* **Google Play Store:** Progressed from Closed Testing to Production submission.
+### Dropped (December 2026)
+- In-browser SQL playground (DuckDB-Wasm), programmatic SEO pages, resume reviewer, career story maker, community video-review wall, and the tutor marketplace (the existing tutor/booking prototype screens will be removed). Dropped to keep the product focused on the four core features.
 
 ---
 
-## [v1.0.0] - June 2026 (Mobile Application Launch)
+## v2.0 / v2.5: research and re-planning (August–September 2026)
 
-### Added
-* **Mobile Application Release:** Launched the mobile application and entered Google Play Store Closed Testing for Android devices in India.
-* **Core Evaluation Engine:** Deployed 720+ diagnostic multiple-choice questions across 12 question-bank modules with 3 difficulty tiers.
-* **Foundational Curriculum:** Authored 48 bilingual study guides (SQL and Python) available in parallel English and Hinglish editions.
-* **Gamified Daily Drills:** Implemented Morning Drill 5-question daily streak tracking, interactive flashcards, and diagnostic Job-Ready quizzes.
-* **External Security Audit:** Completed static application security testing (SAST) of the mobile application with no critical vulnerabilities found.
-* **Compliance Documentation:** Published transparent Privacy Policy, Terms of Service, and explicit Account Deletion workflows aligned with DPDP Act 2023 requirements.
+**No code was written in this period.** I used it for research and re-planning:
+- Ran live surveys with coaching-class students, and a survey of coaching institutes. <!-- TODO(Vijeta): add summary / link to results -->
+- Considered an in-browser SQL engine (WebAssembly). Never built; dropped in December 2026.
+- Decided to rebuild on a new stack rather than keep extending v1.
+- The resulting v3.0 requirements, architecture and design-system documents were written on 3 Oct 2026 (`docs/`).
 
 ---
 
-## [Planning Phase] - May 2026 (Compliance & Architecture)
+## v1.5: web-first version and tutor marketplace (July 2026): Paused
 
-* Formulated comprehensive product specifications and bilingual content strategy for Tier-2, Tier-3, and rural Indian learners.
-* Designed modular question banks, interview preparation guides (HR, Technical, Behavioral, Managerial), and role-based roadmaps.
-* Configured core database schema with comprehensive Row-Level Security policies.
-
----
-
-## [Project Initiation] - April 2026 (Discovery & Vision)
-
-* Project conceptualized and founded by Vijetasingh Rajput.
-* Conducted market research identifying critical preparation barriers for non-traditional learners in India.
-* Established founding vision: practical, affordable, and bilingual career readiness for data roles.
+- **Why:** feedback from v1.0 testers was that taking test series and reading notes is more comfortable on a PC than on a phone. So I moved from the mobile app to a web app.
+- Designed a tutor-booking marketplace (30-minute paid sessions), an ATS-style resume reviewer and a career story-card maker.
+- **Outcome:** development paused before a public launch, so I could first run live surveys with coaching-class students and validate what to build. The code for this version is not in this repository.
 
 ---
 
-*Changelog maintained by Vijetasingh Rajput — Founder & Product Lead, DATA247*  
-*© 2026 DATA247. All rights reserved.*
+## v1.0: mobile app (April–June 2026): Discontinued
+
+- Mobile-first Progressive Web App packaged for Android with a Trusted Web Activity (package `app.data247.prep`). Built on React and Supabase (PostgreSQL with Row Level Security), using low-code and AI-assisted development tools.
+- Content I wrote myself: 720+ MCQs across 12 modules and 3 difficulty levels, 48 study notes in English and Hinglish, and HR/Technical/Behavioural/Managerial interview guides.
+- Features: MCQ practice, flashcards, a 5-question Morning Drill with streaks, a Job-Ready quiz, a salary calculator, a 12-week roadmap, bookmarks, referrals and a founder-only admin panel.
+- Security: paid a cybersecurity professional (a personal contact) to run a MobSF v4.5.0 static scan on the APK (8 June 2026). Score 52/100, with 1 high, 5 warning and 2 info findings. Two were fixed; see `security/SECURITY_NOTES.md`.
+- Compliance: privacy policy, terms and an account-deletion flow written with India's DPDP Act 2023 in mind.
+- **Feedback:** testers found long test series and notes hard to use on a phone.
+- **Outcome:** reached Google Play closed testing with 20 testers. It was never released to production, and I later withdrew the app from the Play Store. A web build of it is still online. <!-- TODO(Vijeta): add URL --> The code for this version is not in this repository; screenshots are in `screenshots/`.
+
+---
+
+## Planning (April–May 2026)
+
+- Market research and competitor review (InterviewBit, GeeksforGeeks, Adda247).
+- Product plan, version roadmap, development record and pricing plan. These spreadsheets are kept unchanged in `docs/legacy/planning/`, as written at the time.
+
+---
+
+## Lessons learned
+
+1. **Listen to how learners actually study.** Tester feedback (tests and notes are easier on a PC) changed the platform from mobile to web.
+2. **Validate before packaging.** Play Store packaging, store compliance and security hardening took effort before I knew whether learners wanted the product.
+3. **Core loop first.** v1.5 tried to add a marketplace and tools at once so I paused to survey real students before building further. v3.0 builds the learning flow first, in small steps.
+4. **Keep the record honest.** Docs now separate what is built from what is planned.
+
+---
+
+*Maintained by Vijetasingh Rajput.*

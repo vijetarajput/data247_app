@@ -1,4 +1,8 @@
-# DATA247 — Security Audit Notes
+# DATA247: Security Notes
+
+This file has two parts: the v1.0 mobile app scan (historical) and the current v3.0 web app.
+
+# Part 1: v1.0 mobile app (June 2026, historical)
 
 ---
 
@@ -7,16 +11,18 @@
 | Field | Detail |
 |---|---|
 | Tool | MobSF v4.5.0 (Mobile Security Framework) |
+| Run by | A cybersecurity professional (personal contact, paid engagement) |
 | Date | June 8, 2026 |
 | Score | 52 / 100 |
 | File Scanned | DATA247.apk |
-| Full Report | docs/security/DATA247_Security_Report.pdf |
+| Full Report | [security/DATA247_Security_Report.pdf](DATA247_Security_Report.pdf) |
+| Applies to | v1.0 Android app (TWA). Discontinued; app withdrawn from Play Store |
 
 ---
 
 ## What Is Already Good ✅
 
-These were confirmed secure at the time of audit and remain in place:
+These were confirmed secure at the time of the scan (June 2026):
 
 - HTTPS enforced on all network connections — all data encrypted in transit
 - No hardcoded passwords or API keys found in the codebase
@@ -31,11 +37,11 @@ These were confirmed secure at the time of audit and remain in place:
 | # | Issue | Severity | Status | Fixed In |
 |---|---|---|---|---|
 | 1 | App supports Android 6.0 (minSdkVersion=23) — old Android versions have unpatched vulnerabilities | 🔴 HIGH | ✅ Fixed | V1.0 |
-| 2 | v1 signature scheme (Janus vulnerability) — old signing method allows APK tampering | 🟡 WARNING | ⏳ Planned | V2.0 |
-| 3 | android:allowBackup=true — app data can be copied via USB | 🟡 WARNING | ⏳ Planned | V2.0 |
-| 4 | DelegationService exported — accessible to any other app on device | 🟡 WARNING | ⏳ Planned | V2.0 |
-| 5 | ProfileInstallReceiver permission not properly defined | 🟡 WARNING | ⏳ Planned | V2.0 |
-| 6 | java.util.Random used — predictable random number generator | 🟡 WARNING | ⏳ Planned | V2.0 |
+| 2 | v1 signature scheme (Janus vulnerability) — old signing method allows APK tampering | 🟡 WARNING | ❌ Not fixed (app discontinued) | n/a |
+| 3 | android:allowBackup=true — app data can be copied via USB | 🟡 WARNING | ❌ Not fixed (app discontinued) | n/a |
+| 4 | DelegationService exported — accessible to any other app on device | 🟡 WARNING | ❌ Not fixed (app discontinued) | n/a |
+| 5 | ProfileInstallReceiver permission not properly defined | 🟡 WARNING | ❌ Not fixed (app discontinued) | n/a |
+| 6 | java.util.Random used — predictable random number generator | 🟡 WARNING | ❌ Not fixed (app discontinued) | n/a |
 | 7 | Sensitive information written to Android logs | 🔵 INFO | ✅ Fixed | V1.0 |
 
 ---
@@ -50,9 +56,9 @@ All Log.d and Log.e calls wrapped in BuildConfig.DEBUG check — sensitive infor
 
 ---
 
-## Planned for V2.0
+## Not fixed (app discontinued)
 
-The following 5 medium-severity issues are documented and scheduled for resolution in V2.0 (Early 2027). None of these are critical vulnerabilities — they represent standard hardening improvements.
+The 5 warning-level issues below were planned for a later Android release. That release never happened because the Android app was discontinued, so they were **not fixed**. They are kept here as a record of what the scan found and what the fix would have been.
 
 **Issue 2 — v1 Signing (Janus Vulnerability)**
 Will disable v1 signing and enable v2/v3 signing only in build.gradle signingConfigs during V2.0 build process.
@@ -71,11 +77,11 @@ Will replace java.util.Random with java.security.SecureRandom in J/b.java for cr
 
 ---
 
-## Web Platform Security (V1.5 — July 2026)
+## v1.5 web version (July 2026, historical)
 
-Additional security measures implemented on the web platform (data247.co.in):
+Measures described for the v1.5 web version (React + Supabase). That code is not in this repository, so these points cannot be verified from this repo:
 
-- Row Level Security (RLS) on all Supabase tables — admin access gated to data247official@gmail.com only
+- Row Level Security (RLS) on all Supabase tables — admin access restricted to the founder account
 - PII (email, phone, UPI ID) protected via database view layer — not exposed in public queries
 - Server-side functions for restricted operations — tutor photo upload, dropdown additions, email duplicate check — no direct client-side access to sensitive operations
 - SECURITY DEFINER trigger EXECUTE permission revoked from anon and authenticated roles
@@ -85,8 +91,27 @@ Additional security measures implemented on the web platform (data247.co.in):
 
 ---
 
-*Security audit conducted by an independent cybersecurity professional using MobSF v4.5.0.*
 
-*Document maintained by Vijetasingh Rajput — Founder, DATA247*
+---
 
-*© 2026 DATA247. All rights reserved.*
+# Part 2: v3.0 web app (this repository, December 2026)
+
+## In place
+- Supabase Auth (email + Google OAuth); sessions refreshed server-side in `src/proxy.ts`.
+- Secrets are not committed: `.env*` files are git-ignored, and `.env.example` holds placeholders only.
+- Only the Supabase **anon** key is used in the browser. No service-role key is in the code.
+
+## Known gaps (being fixed before any public launch)
+
+| # | Gap | Risk | Plan |
+|---|---|---|---|
+| 1 | Admin access is checked in the browser by comparing the user's email with `NEXT_PUBLIC_ADMIN_EMAIL`. | A client-side check can be bypassed; the admin email is visible in the JS bundle. Admin pages show demo data today, so no real data is exposed. | Store an `admin` role in Supabase and enforce it with Row Level Security and a server-side check. |
+| 2 | RLS policies for the `users` table are not stored in this repo. | Reviewers can't verify them. | Add SQL migrations (schema + RLS) under `supabase/migrations/`. |
+| 3 | Lesson progress lives in `localStorage`. | Not a security risk, but not durable. | Move it to Supabase with per-user RLS. |
+| 4 | No security headers (CSP etc.) configured yet. | Weaker XSS defence. | Add headers in `next.config.ts`. |
+
+No automated security scan has been run on v3.0 yet.
+
+---
+
+*Maintained by Vijetasingh Rajput.*

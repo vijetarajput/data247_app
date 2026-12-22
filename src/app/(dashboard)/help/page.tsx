@@ -1,24 +1,23 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 export const metadata: Metadata = { title: 'Help & Support' }
 
 const FAQ = [
   {
     q: 'How do I track my progress?',
-    a: 'Open any lesson and press “Mark as Completed”. Your progress appears on My Learning and on your dashboard.',
+    a: 'Open a note and press “Mark as completed”. Completed notes and MCQ scores appear on your dashboard, on every device you sign in from.',
   },
   {
-    q: 'Why do some lessons say “Coming Soon”?',
-    a: 'Hindi video lectures and PDF resources are being prepared. Lesson outlines and notes are available now.',
+    q: 'Which language are the Hindi notes in?',
+    a: 'They are in Hinglish: Hindi written in English letters.',
   },
   {
-    q: 'Is my progress saved on other devices?',
-    a: 'Not yet. In this demo, progress is saved in the browser you are using.',
+    q: 'Why do some sections say “Coming soon”?',
+    a: 'That content is still being prepared. It will appear in the same place when it is ready.',
   },
   {
-    q: 'When will Data Science be available?',
-    a: 'The Data Science track is planned for a later release.',
+    q: 'Do I have to pay for video lectures?',
+    a: 'No. They are free during launch.',
   },
 ]
 
@@ -26,7 +25,7 @@ export default function HelpPage() {
   return (
     <div className="p-6 md:p-8 max-w-3xl">
       <h1 className="text-[#00236f] font-bold text-[28px]">Help &amp; Support</h1>
-      <p className="text-[#444651] text-sm mt-1">Answers to common questions about the demo.</p>
+      <p className="text-[#444651] text-sm mt-1">Answers to common questions.</p>
 
       <div className="mt-6 space-y-3">
         {FAQ.map((item) => (
@@ -38,10 +37,13 @@ export default function HelpPage() {
       </div>
 
       <p className="mt-6 text-sm text-[#444651]">
-        Need one-to-one help? Browse our{' '}
-        <Link href="/tutors" className="text-[#0051d5] font-medium hover:underline">
-          expert tutors
-        </Link>
+        Need more help? Write to{' '}
+        <a
+          href="mailto:data247official@gmail.com"
+          className="text-[#0051d5] font-medium hover:underline"
+        >
+          data247official@gmail.com
+        </a>
         .
       </p>
     </div>

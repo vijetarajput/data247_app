@@ -25,7 +25,7 @@ export default function SettingsPage() {
   return (
     <div className="p-6 md:p-8 max-w-2xl">
       <h1 className="text-[#00236f] font-bold text-[28px]">Settings</h1>
-      <p className="text-[#444651] text-sm mt-1">Your account in the DATA247 demo.</p>
+      <p className="text-[#444651] text-sm mt-1">Your DATA247 account.</p>
 
       <section className="mt-6 bg-white rounded-xl border border-[#e2e7ff] p-5">
         <h2 className="text-[#131b2e] font-semibold text-sm mb-3">Account</h2>
@@ -39,9 +39,6 @@ export default function SettingsPage() {
             <dd className="text-[#131b2e] break-all">{user?.email ?? '—'}</dd>
           </div>
         </dl>
-        <p className="mt-4 text-xs text-[#757682]">
-          Profile editing and notification preferences are coming soon.
-        </p>
       </section>
 
       <button

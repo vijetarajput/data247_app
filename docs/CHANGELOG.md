@@ -18,24 +18,23 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - 3-step onboarding that saves the learner profile to the Supabase `users` table
 - Help, settings, privacy and terms pages (22 Nov 2026)
 
-### Prototype
-- Learning hub (subjects → modules → lessons) on static demo content (`src/lib/demo/courses.ts`)
-- Per-user lesson progress stored in browser `localStorage` (`src/lib/demo/progress.ts`)
-- Practice and interview prep screens (static data)
-- Tutor profiles, tutor booking and "My bookings" screens (static data; now dropped, to be removed)
-- Admin area: dashboard, learners, tutor bookings, settings (UI; client-side access check)
-- 29 HTML mockups of all v3.0 screens (`mockups/`, 7 Oct 2026)
+- Notes, MCQ practice and video lecture sections by module, on Supabase with Row Level Security (22 Dec 2026)
+- Notes in Hindi and English sections, with progress saved per learner (22 Dec 2026)
+- 29 HTML mockups of the original v3.0 screens (`mockups/`, 7 Oct 2026)
+
+### Removed (22 December 2026)
+- Tutor, booking and demo admin screens, demo course content, and the placeholder interview prep screens
 
 ### Planned
 Scope is now four things: **notes, MCQ tests, interview Q&A and video lectures**.
-- Notes, MCQs, interview Q&A and progress stored in Supabase with Row Level Security
-- Video lectures, one per lesson, based on my own notes
+- MCQ questions and video lectures for each module
+- Interview Q&A
+- Password reset and account deletion
 - Founder support for learners who need help: book a call or email the founder
-- Server-side admin authorisation
 - Public deployment
 
 ### Dropped (December 2026)
-- In-browser SQL playground (DuckDB-Wasm), programmatic SEO pages, resume reviewer, career story maker, community video-review wall, and the tutor marketplace (the existing tutor/booking prototype screens will be removed). Dropped to keep the product focused on the four core features.
+- In-browser SQL playground (DuckDB-Wasm), programmatic SEO pages, resume reviewer, career story maker, community video-review wall, and the tutor marketplace (the tutor/booking prototype screens have been removed). Dropped to keep the product focused on the four core features.
 
 ---
 

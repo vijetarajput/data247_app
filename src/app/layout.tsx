@@ -7,8 +7,8 @@ export const metadata: Metadata = {
     default: 'DATA247 — Learn Data Analytics',
     template: '%s | DATA247',
   },
-  description: 'Bilingual data analytics learning: Excel, SQL, Python, Power BI and Statistics.',
-  metadataBase: new URL('https://yourdomain.com'),
+  description: 'Data analytics notes, MCQs and video lectures in Hindi and English: SQL, Python, Excel and Power BI.',
+  metadataBase: new URL('https://data247.co.in'),
 }
 
 export const viewport: Viewport = {

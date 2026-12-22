@@ -10,35 +10,31 @@ This document describes what is actually in this repository today.
 ## Current architecture (built)
 
 ```
-Browser (React 19 client components)
-   │  Supabase JS client (anon key)
+Browser
+   │
    ▼
 Next.js 16 App Router  ── src/proxy.ts refreshes the Supabase session cookie on each request
    │
-   ├─ (public)     /login, /onboarding, /forgot-password, /privacy, /terms
-   ├─ (dashboard)  /dashboard, /learning/[subject]/[lesson], /practice, /interview-prep,
-   │               /tutors/[id]/book, /bookings, /settings, /help
-   ├─ admin        /admin/dashboard, /learners, /tutor-bookings, /settings
-   └─ auth         /auth/callback (OAuth code exchange, then route by profile/admin)
+   ├─ (public)     /, /login, /onboarding, /forgot-password, /privacy, /terms
+   ├─ (dashboard)  /dashboard, /notes/[module]/[id], /mcq/[module], /videos/[module],
+   │               /settings, /help
+   └─ auth         /auth/callback (OAuth code exchange, then route by profile)
    │
    ▼
-Supabase: Auth (email + Google) and Postgres `users` table (learner profile from onboarding)
+Supabase: Auth, Postgres (Row Level Security) and a private Storage bucket for note PDFs
 ```
 
 | Concern | How it works today | File(s) |
 |---|---|---|
-| Auth | Supabase Auth with `@supabase/ssr`. Browser and server clients are separate. | `src/lib/supabase/client.ts`, `server.ts` |
-| Session refresh | Next.js 16 `proxy` (formerly middleware) calls `auth.getUser()` per request. | `src/proxy.ts` |
-| Current user | React hook that wraps the Supabase session. | `src/lib/auth/use-current-user.ts` |
-| Learner profile | Onboarding upserts into `users`. Types are in `database.types.ts`. | `src/app/(public)/onboarding/page.tsx` |
-| Course content | Static TypeScript catalogue (demo). Same types will be kept when it moves to the database. | `src/lib/demo/courses.ts` |
-| Progress | `localStorage`, keyed by user ID, exposed via `useSyncExternalStore`. | `src/lib/demo/progress.ts` |
-| Admin gate | Client-side email check (temporary; see `security/SECURITY_NOTES.md`). | `src/app/admin/layout.tsx` |
+| Auth | Supabase Auth with `@supabase/ssr`. Learner pages check the session on the server. | `src/lib/supabase`, `src/lib/auth/require-user.ts` |
+| Modules | Fixed list: SQL, Python, Excel, Power BI. Slugs match the `module` column. | `src/lib/modules.ts` |
+| Content | `notes`, `mcqs` and `video_lectures`. Learners can read published rows only. Managed from the Supabase dashboard. | `supabase/migrations` |
+| Note files | Private bucket. The server creates a link that expires after one hour, and the page draws the PDF. | `src/app/(dashboard)/notes/[module]/[id]` |
+| Progress | `note_progress` and `mcq_answers`. Each learner can access only their own rows. | `supabase/migrations` |
+| Learner profile | Onboarding upserts into `users`. | `src/app/(public)/onboarding/page.tsx` |
 | Styling | Tailwind CSS 4, tokens from `docs/DESIGN_SYSTEM.md`. | `src/app/globals.css` |
 
-**Design decision:** demo data sits behind the same function signatures the real data layer will use (`getSubject`, `getLesson`, the progress hook). That lets the UI be built and tested now, and the backend swapped in later without page changes.
-
-**Next steps:** SQL migrations with RLS in the repo, server-side admin role, content and progress in Supabase, then a public deploy.
+**Note content is not in this repository**, because the repository is public.
 
 ---
 

@@ -12,8 +12,8 @@ export default function PrivacyPage() {
       </p>
       <p>
         In the meantime: we store your account details (name and email) and your onboarding
-        choices to personalise your learning experience. Lesson progress in the demo is saved in
-        your own browser only.
+        choices to personalise your learning experience. We also store which notes
+        you complete and your MCQ answers, to show your progress.
       </p>
     </InfoPage>
   )

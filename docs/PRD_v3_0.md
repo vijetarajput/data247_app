@@ -32,12 +32,12 @@ Full detail: [CHANGELOG.md](CHANGELOG.md).
 
 | Section | Feature | Status |
 | :--- | :--- | :--- |
-| 5.1 | Notes + video lectures (learning hub) | Prototype: subjects/modules/lessons on demo data; video/PDF "Coming Soon" |
-| 5.3 | MCQ tests | Prototype: UI only |
-| 5.4 | Interview Q&A | Prototype: UI only |
-| 5.5 | Founder support (book a call / email) | Planned. Replaces the earlier tutor-marketplace screens (prototype, to be removed) |
+| 5.1 | Notes + video lectures | Notes built, by language and module. Video section built, no lectures yet |
+| 5.3 | MCQ tests | Practice by module built; questions not added yet |
+| 5.4 | Interview Q&A | Planned (placeholder screens removed) |
+| 5.5 | Founder support (book a call / email) | Planned. Replaces the tutor-marketplace screens (removed) |
 | n/a | Auth, onboarding, dashboard | Built |
-| 6 | Security & compliance | Partly built: Supabase Auth, privacy/terms pages. Admin check still client-side |
+| 6 | Security & compliance | Partly built: Supabase Auth, privacy/terms pages. Row Level Security in `supabase/migrations` |
 
 **Out of scope (dropped December 2026):** SQL playground (DuckDB-Wasm), programmatic SEO pages, resume reviewer, career story maker, community video-review wall, tutor marketplace.
 

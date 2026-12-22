@@ -33,7 +33,7 @@ const COURSES: Option[] = [
     value: 'data-analytics',
     title: 'Data Analytics',
     subtitle: 'Master the tools used by Data Analysts daily',
-    tags: ['SQL', 'Excel', 'Power BI', 'Python', 'Statistics'],
+    tags: ['SQL', 'Python', 'Excel', 'Power BI'],
     icon: 'bar_chart',
     iconBg: 'bg-[#dae2fd]',
     iconColor: 'text-[#00236f]',

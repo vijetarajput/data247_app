@@ -100,15 +100,15 @@ Measures described for the v1.5 web version (React + Supabase). That code is not
 - Supabase Auth (email + Google OAuth); sessions refreshed server-side in `src/proxy.ts`.
 - Secrets are not committed: `.env*` files are git-ignored, and `.env.example` holds placeholders only.
 - Only the Supabase **anon** key is used in the browser. No service-role key is in the code.
+- Row Level Security on every table, in `supabase/migrations`. Learners read published content and only their own profile, progress and answers.
+- Note PDFs are in a private bucket and open through links that expire after one hour.
+- The browser-only admin check and the demo admin pages were removed. Content is managed from the Supabase dashboard.
 
 ## Known gaps (being fixed before any public launch)
 
 | # | Gap | Risk | Plan |
 |---|---|---|---|
-| 1 | Admin access is checked in the browser by comparing the user's email with `NEXT_PUBLIC_ADMIN_EMAIL`. | A client-side check can be bypassed; the admin email is visible in the JS bundle. Admin pages show demo data today, so no real data is exposed. | Store an `admin` role in Supabase and enforce it with Row Level Security and a server-side check. |
-| 2 | RLS policies for the `users` table are not stored in this repo. | Reviewers can't verify them. | Add SQL migrations (schema + RLS) under `supabase/migrations/`. |
-| 3 | Lesson progress lives in `localStorage`. | Not a security risk, but not durable. | Move it to Supabase with per-user RLS. |
-| 4 | No security headers (CSP etc.) configured yet. | Weaker XSS defence. | Add headers in `next.config.ts`. |
+| 1 | No security headers (CSP etc.) configured yet. | Weaker XSS defence. | Add headers in `next.config.ts`. |
 
 No automated security scan has been run on v3.0 yet.
 

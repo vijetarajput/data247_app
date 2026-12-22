@@ -10,11 +10,9 @@ import { useCurrentUser } from '@/lib/auth/use-current-user'
 
 const NAV_ITEMS = [
   { icon: 'space_dashboard', label: 'Dashboard', href: '/dashboard' },
-  { icon: 'school', label: 'Learning', href: '/learning' },
-  { icon: 'terminal', label: 'Practice', href: '/practice' },
-  { icon: 'quiz', label: 'Interview Prep', href: '/interview-prep' },
-  { icon: 'group', label: 'Tutors', href: '/tutors' },
-  { icon: 'event_note', label: 'My Bookings', href: '/bookings' },
+  { icon: 'menu_book', label: 'Notes', href: '/notes' },
+  { icon: 'quiz', label: 'MCQ Practice', href: '/mcq' },
+  { icon: 'play_circle', label: 'Video Lectures', href: '/videos' },
 ]
 
 const BOTTOM_ITEMS = [

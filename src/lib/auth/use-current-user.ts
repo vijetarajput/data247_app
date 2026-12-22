@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * Read-only view of the signed-in Supabase user for display and for scoping
- * demo data. It never signs in, signs out or changes the session.
+ * Read-only view of the signed-in Supabase user for display.
+ * It never signs in, signs out or changes the session.
  */
 
 import { useEffect, useSyncExternalStore } from 'react'
@@ -67,10 +67,4 @@ export function useCurrentUser(): CurrentUserState {
     () => state,
     () => LOADING
   )
-}
-
-/** "Priya Sharma" -> "Priya". Returns null when no name is known. */
-export function firstName(name: string | null | undefined): string | null {
-  const first = name?.trim().split(/\s+/)[0]
-  return first || null
 }

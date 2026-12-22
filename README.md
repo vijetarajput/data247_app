@@ -40,14 +40,15 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | Landing page (dark, responsive) | Built | `src/app/page.tsx` |
 | Email + Google sign-in, OAuth callback, session refresh | Built (Supabase Auth) | `src/app/(public)/login`, `src/app/auth/callback`, `src/proxy.ts` |
 | 3-step onboarding that saves a learner profile | Built (writes to Supabase `users` table) | `src/app/(public)/onboarding` |
-| Learner dashboard and navigation shell | Built | `src/app/(dashboard)` |
-| Learning hub: subjects → modules → lessons | Prototype: content is static demo data | `src/app/(dashboard)/learning`, `src/lib/demo/courses.ts` |
-| Per-user lesson progress | Prototype: browser `localStorage`, scoped to user ID | `src/lib/demo/progress.ts` |
-| MCQ practice and interview Q&A pages | Prototype: UI only, static data | `src/app/(dashboard)/practice`, `interview-prep` |
-| Tutor marketplace screens (tutors, bookings, admin tutor bookings) | Prototype from earlier scope. **Dropped**; to be replaced by simple founder support (book a call / email) | `src/app/(dashboard)/tutors`, `bookings`, `src/app/admin/tutor-bookings` |
-| Admin area (dashboard, learners, settings) | Prototype: UI. Access check is client-side for now (see [Security](security/SECURITY_NOTES.md)) | `src/app/admin` |
-| Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
-| Video lectures and PDF notes per lesson | Planned: UI shows "Coming Soon" | n/a |
+| Learner dashboard with saved progress | Built | `src/app/(dashboard)/dashboard` |
+| Notes: Hindi and English sections, by module, with an on-page PDF reader | Built. Content is uploaded to a private Supabase bucket, not to this repo | `src/app/(dashboard)/notes` |
+| MCQ practice by module, with explanations and saved answers | Built. Questions not added yet | `src/app/(dashboard)/mcq` |
+| Video lectures by module | Built: section only, no lectures yet. Planned price ₹399, free during launch | `src/app/(dashboard)/videos` |
+| Database tables, Row Level Security and storage rules | Built | `supabase/migrations` |
+| Help, settings, privacy, terms pages | Built. Privacy and terms are not final | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
+| Interview Q&A, password reset | Planned | n/a |
+
+The tutor, booking and demo admin screens were removed in December 2026.
 
 **Live demo:** none yet. <!-- TODO(Vijeta): add URL when deployed -->
 
@@ -96,7 +97,7 @@ Requirements: Node.js 20+ and a Supabase project (the free tier is fine).
 git clone https://github.com/vijetarajput/data247_app.git
 cd data247_app
 npm install
-cp .env.example .env.local   # then fill in the three values
+cp .env.example .env.local   # then fill in the two values
 npm run dev                  # http://localhost:3000
 ```
 
@@ -106,14 +107,20 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon (public) key |
-| `NEXT_PUBLIC_ADMIN_EMAIL` | Email that can open `/admin` (temporary, see Security) |
 
-The app expects a `users` table in Supabase. Its shape is in `src/lib/types/database.types.ts`. Google sign-in also needs the Google provider enabled in Supabase Auth.
+### Set up Supabase
+
+1. In the SQL Editor, run `supabase/migrations/20261222000000_learning_platform.sql`.
+2. In Storage, upload the note folders (`SQL_Hindi`, `Python_Hindi`, `Excel`, `PowerBI`) to the private `notes` bucket.
+3. Run `supabase/seed/notes.sql`. It lists the notes and publishes those whose PDF is uploaded.
+
+Google sign-in also needs the Google provider enabled in Supabase Auth.
 
 ## Repository map
 
 ```
 src/                 v3.0 Next.js app
+supabase/            Database tables, security rules and the notes list
 mockups/             29 HTML screen mockups for v3.0 (October 2026)
 docs/
   CHANGELOG.md       Honest version history, v1.0 → v3.0
@@ -128,12 +135,12 @@ assets/              Logo and banner
 
 ## Roadmap (next steps)
 
-1. Move notes, MCQs, interview Q&A and progress from demo data to Supabase tables with Row Level Security.
-2. Move the admin check from the client to the server (Supabase role + RLS).
-3. Deploy a public demo.
-4. Add video lectures to each lesson.
-5. Replace the tutor screens with simple founder support: book a call or send an email.
-6. Get the first real learners using notes → video → MCQ → interview Q&A, then measure.
+1. Add MCQs for each module.
+2. Add password reset, account deletion, and final privacy and terms pages.
+3. Deploy publicly.
+4. Add video lectures to each module.
+5. Add interview Q&A and simple founder support.
+6. Get the first real learners using notes → MCQ → video, then measure.
 
 ## Licence
 

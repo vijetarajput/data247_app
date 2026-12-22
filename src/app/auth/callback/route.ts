@@ -16,13 +16,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/login?error=auth_failed`)
   }
 
-  // The admin email is reserved for the admin login and cannot use the public flow.
-  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase()
-  if (adminEmail && data.user.email?.toLowerCase() === adminEmail) {
-    await supabase.auth.signOut()
-    return NextResponse.redirect(`${origin}/login?error=admin_reserved`)
-  }
-
   const { data: profile, error: profileError } = await supabase
     .from('users')
     .select('id')

@@ -15,10 +15,7 @@ type FieldErrors = {
   password?: string
 }
 
-const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase()
-
 const URL_ERRORS: Record<string, string> = {
-  admin_reserved: 'This email is reserved for admin access.',
   auth_failed: 'Sign in failed. Please try again.',
   profile_failed: 'We could not load your profile. Please try again.',
 }
@@ -27,17 +24,17 @@ const FEATURES = [
   {
     icon: 'menu_book',
     title: 'Bilingual Study Notes',
-    body: 'English + Hinglish notes for SQL, Python, Power BI and more',
+    body: 'Hindi and English notes for SQL, Python, Excel and Power BI',
   },
   {
     icon: 'terminal',
-    title: 'Practice & Test',
-    body: '500+ MCQ questions with detailed explanations',
+    title: 'MCQ Practice',
+    body: 'Module-wise questions with explanations',
   },
   {
-    icon: 'group',
-    title: '1:1 Expert Tutors',
-    body: 'Book verified industry professionals for personalised sessions',
+    icon: 'play_circle',
+    title: 'Video Lectures',
+    body: 'Module-wise lectures, free during launch',
   },
 ]
 
@@ -150,10 +147,6 @@ export default function LoginPage() {
     return Object.keys(errors).length === 0
   }
 
-  function isAdminEmail(value: string) {
-    return !!ADMIN_EMAIL && value.trim().toLowerCase() === ADMIN_EMAIL
-  }
-
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy) return
@@ -161,11 +154,6 @@ export default function LoginPage() {
     setError('')
     setNotice('')
     if (!validate()) return
-
-    if (isAdminEmail(email)) {
-      setError('This email is reserved for admin access.')
-      return
-    }
 
     setIsLoading(true)
     try {
@@ -261,7 +249,7 @@ export default function LoginPage() {
             Your Data Career Journey Starts Here
           </h2>
           <p className="mt-3 text-[#90a8ff] text-sm">
-            Join thousands of learners preparing for Data Analytics and Data Science careers.
+            Simple preparation for data analytics careers, in Hindi and English.
           </p>
 
           <ul className="mt-8 space-y-4">

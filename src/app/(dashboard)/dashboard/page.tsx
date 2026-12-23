@@ -95,10 +95,10 @@ export default async function DashboardPage() {
             </p>
           </div>
           <Link
-            href={`/notes/${next.module}/${next.id}`}
+            href={`/notes?lang=${next.language}`}
             className="shrink-0 self-start md:self-auto inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
           >
-            Read this note
+            Go to notes
             <Icon name="arrow_forward" className="text-[20px]" />
           </Link>
         </section>
@@ -128,7 +128,7 @@ export default async function DashboardPage() {
                 return (
                   <li key={m.slug}>
                     <Link
-                      href={`/notes/${m.slug}?lang=${list[0]?.language ?? 'hi'}`}
+                      href={`/notes?lang=${list[0]?.language ?? 'hi'}`}
                       className="block group"
                     >
                       <span className="flex justify-between text-[15px] mb-1.5">

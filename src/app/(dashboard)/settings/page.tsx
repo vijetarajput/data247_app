@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import SignOutButton from '@/components/SignOutButton'
 import { CARD, Page, PageHeader, TEXT_LINK } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import DeleteAccount from './DeleteAccount'
-import SignOutButton from './SignOutButton'
 
 export const metadata: Metadata = { title: 'Settings' }
 
@@ -32,7 +32,9 @@ export default async function SettingsPage() {
             </Link>
           </p>
         )}
-        <SignOutButton />
+        <div className="mt-4">
+          <SignOutButton />
+        </div>
       </section>
       <DeleteAccount />
     </Page>

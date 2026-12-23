@@ -23,7 +23,7 @@ export default function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={signingOut}
-      className={`${BTN_QUIET} mt-4`}
+      className={BTN_QUIET}
     >
       {signingOut ? 'Signing out…' : 'Sign out'}
     </button>

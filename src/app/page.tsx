@@ -378,6 +378,15 @@ function Footer() {
               data247official@gmail.com
             </a>
           </li>
+          <li>
+            <Link
+              href="/admin"
+              prefetch={false}
+              className="text-sm text-faint hover:text-navy transition-colors"
+            >
+              Admin
+            </Link>
+          </li>
         </ul>
       </div>
     </footer>

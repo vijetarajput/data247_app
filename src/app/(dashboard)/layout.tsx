@@ -4,7 +4,7 @@ import { LoadError, Page } from '@/components/ui'
 import { isAdmin, requireUser } from '@/lib/auth/require-user'
 import DashboardShell from './DashboardShell'
 
-/** Learner pages need a signed-in user who has completed onboarding. */
+/** Learner pages need a signed-in user who has completed onboarding. Admins may look around. */
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { supabase, user } = await requireUser()
   const [{ data: profile, error }, admin] = await Promise.all([
@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     isAdmin(),
   ])
 
-  if (!error && !profile) redirect('/onboarding')
+  if (!error && !profile && !admin) redirect('/onboarding')
 
   return (
     <DashboardShell

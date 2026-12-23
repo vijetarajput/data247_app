@@ -19,7 +19,7 @@ const BOTTOM_ITEMS = [
   { icon: 'settings', label: 'Settings', href: '/settings' },
 ]
 
-const ADMIN_ITEM = { icon: 'layers', label: 'Manage content', href: '/admin' }
+const ADMIN_ITEM = { icon: 'layers', label: 'Admin home', href: '/admin' }
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)

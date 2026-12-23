@@ -19,6 +19,8 @@ const BOTTOM_ITEMS = [
   { icon: 'settings', label: 'Settings', href: '/settings' },
 ]
 
+const ADMIN_ITEM = { icon: 'layers', label: 'Manage content', href: '/admin' }
+
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
@@ -66,9 +68,11 @@ function Avatar({ name }: { name: string }) {
 /** Sidebar on large screens; top bar and tabs on phones. */
 export default function DashboardShell({
   displayName,
+  isAdmin,
   children,
 }: {
   displayName: string
+  isAdmin: boolean
   children: ReactNode
 }) {
   const pathname = usePathname()
@@ -85,6 +89,7 @@ export default function DashboardShell({
           ))}
         </nav>
         <div className="p-3 space-y-1">
+          {isAdmin && <SideLink {...ADMIN_ITEM} pathname={pathname} />}
           {BOTTOM_ITEMS.map((item) => (
             <SideLink key={item.href} {...item} pathname={pathname} />
           ))}
@@ -100,6 +105,15 @@ export default function DashboardShell({
           <Logo />
         </Link>
         <div className="flex items-center gap-1">
+          {isAdmin && (
+            <Link
+              href={ADMIN_ITEM.href}
+              aria-label={ADMIN_ITEM.label}
+              className="w-11 h-11 flex items-center justify-center text-muted hover:text-navy"
+            >
+              <Icon name={ADMIN_ITEM.icon} />
+            </Link>
+          )}
           <Link
             href="/help"
             aria-label="Help & Support"

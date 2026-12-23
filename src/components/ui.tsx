@@ -12,6 +12,7 @@ export const BTN_QUIET = `${BTN} bg-white text-ink border border-line-strong hov
 /** For navy and blue sections. */
 export const BTN_ON_DARK = `${BTN} min-h-12 px-6 bg-white text-navy hover:bg-azure-soft active:bg-haze`
 export const BTN_DONE = `${BTN} bg-azure-soft text-azure`
+export const BTN_DANGER = `${BTN} bg-bad text-white hover:opacity-90`
 export const CARD = 'bg-white rounded-xl border border-line'
 export const TEXT_LINK = 'font-semibold text-azure hover:underline underline-offset-4'
 

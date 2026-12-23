@@ -23,6 +23,11 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Password reset by email, and full privacy and terms pages (23 Dec 2026)
 - 29 HTML mockups of the original v3.0 screens (`mockups/`, 7 Oct 2026)
 
+### Finishing the app (24 December 2026)
+- Owner-only page to upload MCQs from Excel, add YouTube lectures and add or replace note PDFs
+- Learners can delete their account and change their password in Settings
+- Clear pages for wrong links and errors, security headers, and a picture for shared links
+
 ### New look (23 December 2026)
 - White and blue throughout; red only for wrong answers and errors
 - Landing page with three questions that visitors can answer before joining
@@ -42,7 +47,6 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 Scope is now four things: **notes, MCQ tests, interview Q&A and video lectures**.
 - MCQ questions and video lectures for each module
 - Interview Q&A
-- Self-service account deletion
 - Founder support for learners who need help: book a call or email the founder
 - Public deployment
 

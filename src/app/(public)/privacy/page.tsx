@@ -71,9 +71,10 @@ export default function PrivacyPage() {
 
       <InfoSection title="How long we keep it">
         <p>
-          We keep your data while you have an account. When you ask us to delete the account, we
-          delete it with your profile, progress and answers, unless the law requires us to keep
-          something. Copies in backups and provider logs may remain for a limited time.
+          We keep your data while you have an account. You can delete your account in Settings, or
+          ask us to do it. Your profile, progress and answers are deleted with it, unless the law
+          requires us to keep something. Copies in backups and provider logs may remain for a
+          limited time.
         </p>
       </InfoSection>
 

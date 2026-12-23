@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
-import { CARD, Page, PageHeader } from '@/components/ui'
+import Link from 'next/link'
+import { CARD, Page, PageHeader, TEXT_LINK } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
+import DeleteAccount from './DeleteAccount'
 import SignOutButton from './SignOutButton'
 
 export const metadata: Metadata = { title: 'Settings' }
@@ -23,8 +25,16 @@ export default async function SettingsPage() {
             <dd className="font-semibold break-all">{user.email ?? 'Not set'}</dd>
           </div>
         </dl>
+        {user.hasPassword && (
+          <p className="pt-3">
+            <Link href="/reset-password" className={TEXT_LINK}>
+              Change password
+            </Link>
+          </p>
+        )}
         <SignOutButton />
       </section>
+      <DeleteAccount />
     </Page>
   )
 }

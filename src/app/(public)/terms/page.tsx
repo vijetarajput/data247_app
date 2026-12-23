@@ -56,7 +56,8 @@ export default function TermsPage() {
       <InfoSection title="Changes to the service">
         <p>
           We may add, change or remove content and features, and the website may sometimes be
-          unavailable. You can stop using it at any time, and ask us to delete your account.
+          unavailable. You can stop using it at any time, and delete your
+          account in Settings.
         </p>
       </InfoSection>
 

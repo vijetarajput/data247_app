@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Notes' }
 export default async function NotesPage() {
   const { supabase } = await requireUser()
   const [notes, progress] = await Promise.all([
-    supabase.from('notes').select('id, module, language'),
+    supabase.from('notes').select('id, module, language').eq('is_published', true),
     supabase.from('note_progress').select('note_id'),
   ])
   const done = new Set(progress.data?.map((p) => p.note_id))

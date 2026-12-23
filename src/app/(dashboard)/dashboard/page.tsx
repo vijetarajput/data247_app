@@ -32,7 +32,11 @@ export default async function DashboardPage() {
   const { supabase } = await requireUser()
   const week = lastSevenDays()
   const [notes, progress, answered, correct, recent] = await Promise.all([
-    supabase.from('notes').select('id, module, language, title').order('position'),
+    supabase
+      .from('notes')
+      .select('id, module, language, title')
+      .eq('is_published', true)
+      .order('position'),
     supabase
       .from('note_progress')
       .select('note_id, completed_at')
@@ -90,10 +94,10 @@ export default async function DashboardPage() {
             </p>
           </div>
           <Link
-            href={`/notes/${next.module}/${next.id}`}
+            href={`/notes?lang=${next.language}`}
             className={`${BTN_ON_DARK} shrink-0 self-start md:self-auto`}
           >
-            Read this note
+            Go to notes
           </Link>
         </section>
       ) : (
@@ -122,7 +126,7 @@ export default async function DashboardPage() {
                 return (
                   <li key={m.slug}>
                     <Link
-                      href={`/notes/${m.slug}?lang=${list[0]?.language ?? 'hi'}`}
+                      href={`/notes?lang=${list[0]?.language ?? 'hi'}`}
                       className="block group"
                     >
                       <span className="flex justify-between text-[15px] mb-2">

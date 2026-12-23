@@ -56,8 +56,7 @@ export default function PrivacyPage() {
             <strong>Vercel</strong> hosts the website.
           </li>
           <li>
-            <strong>Google</strong> provides Google sign-in, the website fonts and our email
-            inbox.
+            <strong>Google</strong> provides Google sign-in and our email inbox.
           </li>
         </ul>
         <p>

@@ -1,22 +1,24 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { LoadError, Page } from '@/components/ui'
-import { requireUser } from '@/lib/auth/require-user'
+import { isAdmin, requireUser } from '@/lib/auth/require-user'
 import DashboardShell from './DashboardShell'
 
 /** Learner pages need a signed-in user who has completed onboarding. */
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { supabase, user } = await requireUser()
-  const { data: profile, error } = await supabase
-    .from('users')
-    .select('id')
-    .eq('id', user.id)
-    .maybeSingle()
+  const [{ data: profile, error }, admin] = await Promise.all([
+    supabase.from('users').select('id').eq('id', user.id).maybeSingle(),
+    isAdmin(),
+  ])
 
   if (!error && !profile) redirect('/onboarding')
 
   return (
-    <DashboardShell displayName={user.name || user.email?.split('@')[0] || 'Student'}>
+    <DashboardShell
+      displayName={user.name || user.email?.split('@')[0] || 'Student'}
+      isAdmin={admin}
+    >
       {error ? (
         <Page>
           <LoadError />

@@ -25,6 +25,7 @@ export default async function ModuleMcqPage({ params }: Props) {
       'id, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_answer, explanation'
     )
     .eq('module', mod.slug)
+    .eq('is_published', true)
     .order('created_at')
     .order('id')
 

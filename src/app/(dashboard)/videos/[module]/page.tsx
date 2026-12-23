@@ -19,6 +19,7 @@ export default async function ModuleVideosPage({ params }: Props) {
     .from('video_lectures')
     .select('id, title, description, embed_url')
     .eq('module', mod.slug)
+    .eq('is_published', true)
     .order('position')
 
   return (

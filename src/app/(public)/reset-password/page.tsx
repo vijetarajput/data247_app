@@ -9,7 +9,7 @@ export default async function ResetPasswordPage() {
   const { user } = await requireUser()
 
   return (
-    <InfoPage title="Set a new password">
+    <InfoPage title="Set a new password" backHref="/settings" backLabel="Back to settings">
       <p>
         For <strong className="break-all">{user.email}</strong>
       </p>

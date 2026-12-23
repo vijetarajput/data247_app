@@ -38,6 +38,7 @@ export default async function ModuleNotesPage({ params, searchParams }: Props) {
       .from('notes')
       .select('id, title')
       .eq('module', mod.slug)
+      .eq('is_published', true)
       .eq('language', lang)
       .order('position'),
     supabase.from('note_progress').select('note_id'),

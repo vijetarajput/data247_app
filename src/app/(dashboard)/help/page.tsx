@@ -20,6 +20,10 @@ const FAQ = [
     q: 'Do I have to pay for video lectures?',
     a: 'No. They are free during launch.',
   },
+  {
+    q: 'How do I delete my account?',
+    a: 'Open Settings and choose “Delete account”. Your profile, progress and answers are deleted with it.',
+  },
 ]
 
 export default function HelpPage() {

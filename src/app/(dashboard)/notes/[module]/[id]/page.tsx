@@ -26,6 +26,7 @@ export default async function NotePage({
     .from('notes')
     .select('id, title, language, storage_path')
     .eq('module', slug)
+    .eq('is_published', true)
     .eq('id', id)
     .maybeSingle()
 
@@ -43,6 +44,7 @@ export default async function NotePage({
       .from('notes')
       .select('id, title')
       .eq('module', slug)
+      .eq('is_published', true)
       .eq('language', note.language)
       .order('position'),
     supabase.from('note_progress').select('note_id').eq('note_id', id).maybeSingle(),

@@ -32,7 +32,11 @@ export default async function DashboardPage() {
   const { supabase, user } = await requireUser()
   const week = lastSevenDays()
   const [notes, progress, answered, correct, recent] = await Promise.all([
-    supabase.from('notes').select('id, module, language, title').order('position'),
+    supabase
+      .from('notes')
+      .select('id, module, language, title')
+      .eq('is_published', true)
+      .order('position'),
     supabase
       .from('note_progress')
       .select('note_id, completed_at')

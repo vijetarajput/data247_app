@@ -9,7 +9,11 @@ export default async function McqPage() {
   const { supabase } = await requireUser()
   const counts = await Promise.all(
     MODULES.map((m) =>
-      supabase.from('mcqs').select('id', { count: 'exact', head: true }).eq('module', m.slug)
+      supabase
+        .from('mcqs')
+        .select('id', { count: 'exact', head: true })
+        .eq('module', m.slug)
+        .eq('is_published', true)
     )
   )
 

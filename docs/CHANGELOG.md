@@ -25,7 +25,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 
 ### Finishing the app (24 December 2026)
 - Owner-only page to upload MCQs from Excel, add YouTube lectures and add or replace note PDFs
-- Admins have their own home page after sign-in, and a small Admin link is in the footer
+- Admins have their own login page, password reset and home page, and a small Admin link is in the footer
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
 

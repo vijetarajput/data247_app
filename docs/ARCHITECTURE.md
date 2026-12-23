@@ -18,7 +18,7 @@ Next.js 16 App Router  ── src/proxy.ts refreshes the Supabase session cookie
    ├─ (public)     /, /login, /onboarding, /forgot-password, /privacy, /terms
    ├─ (dashboard)  /dashboard, /notes/[module]/[id], /mcq/[module], /videos/[module],
    │               /settings, /help
-   ├─ (admin)      /admin, /admin/mcqs, /admin/videos, /admin/notes
+   ├─ (admin)      /admin, /admin/mcqs, /admin/videos, /admin/notes, and /admin/login with its own password reset
    └─ auth         /auth/callback (OAuth code exchange), /auth/home (admin, learner or onboarding)
    │
    ▼

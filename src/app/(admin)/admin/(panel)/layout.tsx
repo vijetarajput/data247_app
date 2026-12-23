@@ -3,27 +3,14 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import SignOutButton from '@/components/SignOutButton'
 import { Logo, Page } from '@/components/ui'
-import { isAdmin, requireUser } from '@/lib/auth/require-user'
-import { InfoPage } from '../../(public)/_info-page'
+import { requireAdmin } from '@/lib/auth/require-user'
 import AdminTabs from './AdminTabs'
 
 export const metadata: Metadata = { title: 'Admin' }
 
 /** Admins only. The database also refuses changes from anyone who is not in `admins`. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const { user } = await requireUser()
-
-  if (!(await isAdmin())) {
-    return (
-      <InfoPage title="This is not an admin account" backHref="/dashboard" backLabel="Back to dashboard">
-        <p>
-          You are signed in as <strong className="break-all">{user.email}</strong>. To manage
-          content, sign out and sign in with the admin account.
-        </p>
-        <SignOutButton />
-      </InfoPage>
-    )
-  }
+  await requireAdmin()
 
   return (
     <div className="min-h-dvh">
@@ -33,7 +20,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <Logo onDark />
             <span className="text-haze font-semibold">Admin</span>
           </Link>
-          <SignOutButton />
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin/reset-password"
+              className="text-sm font-semibold text-haze hover:text-white"
+            >
+              Change password
+            </Link>
+            <SignOutButton to="/admin/login" />
+          </div>
         </div>
       </header>
       <AdminTabs />

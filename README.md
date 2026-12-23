@@ -47,7 +47,7 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | Database tables, Row Level Security and storage rules | Built | `supabase/migrations` |
 | Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
 | Password reset by email | Built | `src/app/(public)/forgot-password`, `reset-password` |
-| Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)/admin` |
+| Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)` |
 | Account deletion by the learner | Built | `src/app/(dashboard)/settings` |
 | Interview Q&A | Planned | n/a |
 

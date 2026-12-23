@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CARD, Icon, LoadError, PageHeader } from '@/components/ui'
-import { requireUser } from '@/lib/auth/require-user'
+import { requireAdmin } from '@/lib/auth/require-user'
 import { MODULES } from '@/lib/modules'
 
 const SECTIONS = [
@@ -16,7 +16,7 @@ const SECTIONS = [
 ]
 
 export default async function AdminHomePage() {
-  const { supabase } = await requireUser()
+  const { supabase } = await requireAdmin()
   const sections = await Promise.all(
     SECTIONS.map(async (section) => ({
       ...section,

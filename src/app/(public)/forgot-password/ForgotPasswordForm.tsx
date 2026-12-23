@@ -4,7 +4,12 @@ import { useState, type FormEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { FormError, INPUT_CLASS, LABEL_CLASS, SubmitButton } from '../_form'
 
-export default function ForgotPasswordForm() {
+/** `next` picks the page that the emailed link opens, from the list in /auth/callback. */
+export default function ForgotPasswordForm({
+  next = 'reset-password',
+}: {
+  next?: 'reset-password' | 'admin-reset'
+}) {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
@@ -15,7 +20,7 @@ export default function ForgotPasswordForm() {
     setBusy(true)
     setError('')
     const { error: resetError } = await createClient().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/auth/callback?next=reset-password`,
+      redirectTo: `${window.location.origin}/auth/callback?next=${next}`,
     })
     setBusy(false)
     if (resetError) {

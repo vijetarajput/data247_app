@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { BTN_QUIET } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
-export default function SignOutButton() {
+export default function SignOutButton({ to = '/login' }: { to?: string }) {
   const [signingOut, setSigningOut] = useState(false)
 
   async function handleSignOut() {
@@ -13,8 +13,8 @@ export default function SignOutButton() {
     try {
       await createClient().auth.signOut()
     } finally {
-      // A full page load clears this learner's pages from memory.
-      window.location.replace('/login')
+      // A full page load clears this person's pages from memory.
+      window.location.replace(to)
     }
   }
 

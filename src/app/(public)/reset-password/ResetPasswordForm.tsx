@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { FormError, INPUT_CLASS, LABEL_CLASS, SubmitButton } from '../_form'
 
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ onSaved }: { onSaved?: () => void }) {
   const router = useRouter()
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
@@ -26,7 +26,8 @@ export default function ResetPasswordForm() {
       setError(updateError.message)
       return
     }
-    router.replace('/dashboard')
+    if (onSaved) onSaved()
+    else router.replace('/dashboard')
   }
 
   return (
@@ -49,7 +50,7 @@ export default function ResetPasswordForm() {
       </div>
       <div>
         <label htmlFor="repeat" className={LABEL_CLASS}>
-          Repeat new password
+          Confirm new password
         </label>
         <input
           id="repeat"

@@ -11,14 +11,13 @@ export type LearnerUser = {
 }
 
 /**
- * Server-side gate for learner pages. Row Level Security protects the data itself.
- * getClaims checks the token's signature on this server, so it needs no network
- * call for each page, unlike getUser.
+ * The signed-in user, or null. getClaims checks the token's signature on
+ * this server, so it needs no network call for each page, unlike supabase.auth.getUser.
  */
-export const requireUser = cache(async () => {
+const getUser = cache(async () => {
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
-  if (!data) redirect('/login')
+  if (!data) return { supabase, user: null }
 
   const { sub, email, user_metadata: meta, app_metadata: app } = data.claims
   const name = String(meta?.full_name || meta?.name || '').trim() || null
@@ -27,9 +26,24 @@ export const requireUser = cache(async () => {
   return { supabase, user }
 })
 
+/** Server-side gate for learner pages. Row Level Security protects the data itself. */
+export async function requireUser() {
+  const { supabase, user } = await getUser()
+  if (!user) redirect('/login')
+  return { supabase, user }
+}
+
 /** Whether this user may manage content. The database enforces the same rule. */
 export const isAdmin = cache(async () => {
-  const { supabase, user } = await requireUser()
+  const { supabase, user } = await getUser()
+  if (!user) return false
   const { data } = await supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle()
   return !!data
 })
+
+/** Server-side gate for admin pages, which have their own sign-in page. */
+export async function requireAdmin() {
+  const { supabase, user } = await getUser()
+  if (!user || !(await isAdmin())) redirect('/admin/login')
+  return { supabase, user }
+}

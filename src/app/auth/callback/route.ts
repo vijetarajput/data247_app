@@ -10,8 +10,17 @@ const RESETS: Record<string, { page: string; failed: string }> = {
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
+  const tokenHash = searchParams.get('token_hash')
   const reset = RESETS[searchParams.get('next') ?? '']
   const failed = `${origin}${reset?.failed ?? '/login?error=auth_failed'}`
+
+  // The reset email carries a token that works in any browser. The page uses it only
+  // when the new password is saved, so opening the link twice does no harm.
+  if (reset && tokenHash) {
+    return NextResponse.redirect(
+      `${origin}${reset.page}?token_hash=${encodeURIComponent(tokenHash)}`
+    )
+  }
 
   if (!code) {
     return NextResponse.redirect(failed)

@@ -119,6 +119,8 @@ npm run dev                  # http://localhost:3000
 
 4. Run `supabase/migrations/20261224000000_admin_and_account.sql`. To manage content, add an email to the `admin_emails` table from the Supabase dashboard before that email signs up. It becomes an admin once verified, and sees only `/admin`.
 
+5. In Authentication > Emails, use `supabase/templates/recovery.html` as the body of the password reset email.
+
 Google sign-in also needs the Google provider enabled in Supabase Auth.
 
 ## Repository map

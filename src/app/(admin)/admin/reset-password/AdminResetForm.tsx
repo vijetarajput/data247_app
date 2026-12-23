@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/client'
 import ResetPasswordForm from '../../../(public)/reset-password/ResetPasswordForm'
 
-export default function AdminResetForm() {
+export default function AdminResetForm({ tokenHash }: { tokenHash?: string }) {
   async function handleSaved() {
     try {
       // Signs out every device, so the new password is needed everywhere.
@@ -14,5 +14,11 @@ export default function AdminResetForm() {
     }
   }
 
-  return <ResetPasswordForm onSaved={handleSaved} />
+  return (
+    <ResetPasswordForm
+      tokenHash={tokenHash}
+      forgotHref="/admin/forgot-password"
+      onSaved={handleSaved}
+    />
+  )
 }

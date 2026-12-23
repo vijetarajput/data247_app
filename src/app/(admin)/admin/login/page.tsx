@@ -11,15 +11,15 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<{ error?: string }>
 }) {
-  if (await isAdmin()) redirect('/admin')
   const resetFailed = (await searchParams).error === 'reset_failed'
+  if (!resetFailed && (await isAdmin())) redirect('/admin')
 
   return (
     <InfoPage title="Admin login" backHref="/" backLabel="Back to home page">
       <AdminLoginForm
         initialError={
           resetFailed
-            ? 'This reset link did not work. Ask for a new one, and open it in the same browser.'
+            ? 'This reset link is old or already used, so your password has not changed. Press “Forgot or change password” for a new link.'
             : ''
         }
       />

@@ -4,19 +4,24 @@ import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { TEXT_LINK } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
-import { FormError, INPUT_CLASS, LABEL_CLASS, SubmitButton } from '../../../(public)/_form'
+import {
+  FormError,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  PasswordField,
+  SubmitButton,
+} from '../../../(public)/_form'
 
 export default function AdminLoginForm({ initialError }: { initialError: string }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(initialError)
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const values = new FormData(e.currentTarget)
     setBusy(true)
     setError('')
-    const message = await signIn()
+    const message = await signIn(String(values.get('email')).trim(), String(values.get('password')))
     if (message) {
       setError(message)
       setBusy(false)
@@ -27,10 +32,10 @@ export default function AdminLoginForm({ initialError }: { initialError: string 
   }
 
   /** Returns what went wrong, or null. */
-  async function signIn(): Promise<string | null> {
+  async function signIn(email: string, password: string): Promise<string | null> {
     const supabase = createClient()
     const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email,
       password,
     })
     if (signInError) {
@@ -58,28 +63,14 @@ export default function AdminLoginForm({ initialError }: { initialError: string 
         </label>
         <input
           id="email"
+          name="email"
           type="email"
           required
           autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
           className={INPUT_CLASS}
         />
       </div>
-      <div>
-        <label htmlFor="password" className={LABEL_CLASS}>
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={INPUT_CLASS}
-        />
-      </div>
+      <PasswordField name="password" label="Password" autoComplete="current-password" />
       <FormError message={error} />
       <SubmitButton busy={busy}>Login</SubmitButton>
       <p>

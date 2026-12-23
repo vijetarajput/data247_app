@@ -5,7 +5,23 @@ import AdminResetForm from './AdminResetForm'
 
 export const metadata: Metadata = { title: 'New Admin Password' }
 
-export default async function AdminResetPasswordPage() {
+type Props = { searchParams: Promise<{ token_hash?: string }> }
+
+export default async function AdminResetPasswordPage({ searchParams }: Props) {
+  const { token_hash: tokenHash } = await searchParams
+
+  if (tokenHash) {
+    return (
+      <InfoPage
+        title="Set a new admin password"
+        backHref="/admin/login"
+        backLabel="Back to admin login"
+      >
+        <AdminResetForm tokenHash={tokenHash} />
+      </InfoPage>
+    )
+  }
+
   const { user } = await requireAdmin()
 
   return (

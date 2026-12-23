@@ -37,8 +37,8 @@ export default function ForgotPasswordForm({
   if (sent) {
     return (
       <p role="status" className="rounded-lg bg-azure-soft text-navy p-4">
-        If an account exists for this email, a reset link is on its way. Open it in this same
-        browser. Check your spam folder too.
+        If an account exists for this email, a reset link is on its way. Use the
+        newest email if there is more than one, and check your spam folder too.
       </p>
     )
   }

@@ -22,6 +22,11 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Notes in Hindi and English sections, with progress saved per learner (22 Dec 2026)
 - 29 HTML mockups of the original v3.0 screens (`mockups/`, 7 Oct 2026)
 
+### Faster pages (23 December 2026)
+- The server now runs in Singapore, next to the database
+- Hindi and English switch at once on the Notes page
+- Fewer calls to Supabase for each click, a loading screen, and a much smaller icon font
+
 ### Removed (22 December 2026)
 - Tutor, booking and demo admin screens, demo course content, and the placeholder interview prep screens
 

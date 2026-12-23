@@ -45,7 +45,7 @@ export default async function DashboardPage() {
       .eq('is_correct', true),
   ])
   const failed = [notes, done, answered, correct].some((r) => r.error)
-  const name = firstName(user.user_metadata?.full_name || user.user_metadata?.name)
+  const name = firstName(user.name)
 
   const stats = [
     { label: 'Notes completed', value: `${done.count ?? 0}/${notes.count ?? 0}` },

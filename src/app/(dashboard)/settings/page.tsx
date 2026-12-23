@@ -1,26 +1,11 @@
-'use client'
+import type { Metadata } from 'next'
+import { requireUser } from '@/lib/auth/require-user'
+import SignOutButton from './SignOutButton'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { useCurrentUser } from '@/lib/auth/use-current-user'
+export const metadata: Metadata = { title: 'Settings' }
 
-export default function SettingsPage() {
-  const router = useRouter()
-  const current = useCurrentUser()
-  const [signingOut, setSigningOut] = useState(false)
-
-  const user = current.status === 'signed-in' ? current.user : null
-
-  async function handleSignOut() {
-    if (signingOut) return
-    setSigningOut(true)
-    try {
-      await createClient().auth.signOut()
-    } finally {
-      router.replace('/login')
-    }
-  }
+export default async function SettingsPage() {
+  const { user } = await requireUser()
 
   return (
     <div className="p-6 md:p-8 max-w-2xl">
@@ -32,23 +17,16 @@ export default function SettingsPage() {
         <dl className="space-y-3 text-sm">
           <div>
             <dt className="text-xs text-[#757682]">Name</dt>
-            <dd className="text-[#131b2e]">{user?.name ?? 'Not set'}</dd>
+            <dd className="text-[#131b2e]">{user.name ?? 'Not set'}</dd>
           </div>
           <div>
             <dt className="text-xs text-[#757682]">Email</dt>
-            <dd className="text-[#131b2e] break-all">{user?.email ?? '—'}</dd>
+            <dd className="text-[#131b2e] break-all">{user.email ?? '—'}</dd>
           </div>
         </dl>
       </section>
 
-      <button
-        type="button"
-        onClick={handleSignOut}
-        disabled={signingOut}
-        className="mt-6 text-sm font-semibold px-5 py-2.5 rounded-lg border border-[#c5c5d3] text-[#131b2e] bg-white hover:bg-[#f2f3ff] transition-colors disabled:opacity-50"
-      >
-        {signingOut ? 'Signing out…' : 'Sign out'}
-      </button>
+      <SignOutButton />
     </div>
   )
 }

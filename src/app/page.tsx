@@ -2,8 +2,11 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { Plus_Jakarta_Sans } from 'next/font/google'
 import { Icon } from '@/components/ui'
 import { MODULES, VIDEO_PRICE_INR } from '@/lib/modules'
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: '700' })
 
 /* ---------- Helpers ---------- */
 
@@ -135,7 +138,9 @@ function Hero() {
   return (
     <section className="py-16 lg:py-24 bg-gradient-to-b from-[#faf8ff] via-[#f2f3ff]/40 to-[#faf8ff]">
       <div className="max-w-5xl mx-auto px-4 md:px-6 lg:px-10 space-y-6">
-        <h1 className="text-[40px] leading-[48px] md:text-[48px] md:leading-[56px] tracking-tight font-bold text-[#00236f] font-[Plus_Jakarta_Sans]">
+        <h1
+          className={`${jakarta.className} text-[40px] leading-[48px] md:text-[48px] md:leading-[56px] tracking-tight font-bold text-[#00236f]`}
+        >
           Learn. Practice. Prepare.
           <span className="block text-[#0051d5]">Data analytics, in Hindi and English.</span>
         </h1>

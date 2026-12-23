@@ -1,6 +1,19 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import { ReactNode } from 'react'
+import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
+
+// Fonts are served from this site, so pages do not wait for another server.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+
+// Holds only the icons in use (5 KB, the full set is 318 KB).
+// To use a new icon, follow src/app/fonts/README.md.
+const icons = localFont({
+  src: './fonts/material-symbols.woff2',
+  variable: '--font-icons',
+  display: 'block',
+})
 
 export const metadata: Metadata = {
   title: {
@@ -22,16 +35,7 @@ export default function RootLayout({
   children: ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* Preconnect and preload for Google Fonts or your preferred font provider */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Example: Inter font, replace/harden as needed */}
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
-        {/* Set rendering/antialias config for performance */}
-        <meta httpEquiv="Content-Type" content="text/html; charset=utf-8" />
-      </head>
+    <html lang="en" className={`${inter.variable} ${icons.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased bg-white text-black" suppressHydrationWarning>
         {children}
       </body>

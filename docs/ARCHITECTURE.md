@@ -26,7 +26,8 @@ Supabase: Auth, Postgres (Row Level Security) and a private Storage bucket for n
 
 | Concern | How it works today | File(s) |
 |---|---|---|
-| Auth | Supabase Auth with `@supabase/ssr`. Learner pages check the session on the server. | `src/lib/supabase`, `src/lib/auth/require-user.ts` |
+| Auth | Supabase Auth with `@supabase/ssr`. Learner pages check the session token on the server, without a call to Supabase. | `src/lib/supabase`, `src/lib/auth/require-user.ts` |
+| Speed | The server runs in Singapore (`sin1`), next to the database. Fonts are served from this site. | `vercel.json`, `src/app/layout.tsx` |
 | Modules | Fixed list: SQL, Python, Excel, Power BI. Slugs match the `module` column. | `src/lib/modules.ts` |
 | Content | `notes`, `mcqs` and `video_lectures`. Learners can read published rows only. Managed from the Supabase dashboard. | `supabase/migrations` |
 | Note files | Private bucket. The server creates a link that expires after one hour, and the page draws the PDF. | `src/app/(dashboard)/notes/[module]/[id]` |

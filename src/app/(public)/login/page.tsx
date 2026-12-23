@@ -199,7 +199,8 @@ export default function LoginPage() {
         return
       }
 
-      router.push(profile ? '/dashboard' : '/onboarding')
+      // A full page load, so pages preloaded while signed out are not reused.
+      window.location.assign(profile ? '/dashboard' : '/onboarding')
     } catch {
       setError('Something went wrong. Please try again.')
     } finally {

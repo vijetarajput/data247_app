@@ -25,7 +25,8 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  await supabase.auth.getUser()
+  // Refreshes an expired session. The token is checked here, without a call to Supabase.
+  await supabase.auth.getClaims()
   return supabaseResponse
 }
 

@@ -300,7 +300,7 @@ export default function OnboardingPage() {
           .maybeSingle()
 
         if (profile?.is_enrolled) {
-          router.replace('/dashboard')
+          window.location.replace('/dashboard')
           return
         }
 
@@ -343,7 +343,8 @@ export default function OnboardingPage() {
         return
       }
 
-      router.push('/dashboard')
+      // A full page load, so pages preloaded while signed out are not reused.
+      window.location.assign('/dashboard')
     } catch {
       setError('Something went wrong. Please try again.')
       setIsSaving(false)

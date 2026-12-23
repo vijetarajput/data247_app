@@ -160,8 +160,7 @@ function Modules() {
             return (
               <Link
                 key={module.slug}
-                href={`/notes/${module.slug}?lang=${lang}`}
-                prefetch={false}
+                href="/login"
                 className={`${CARD} p-6 sm:p-7 flex flex-col hover:border-azure transition-colors`}
               >
                 <div className="flex items-start gap-4">

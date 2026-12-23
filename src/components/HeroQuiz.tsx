@@ -7,27 +7,27 @@ import { BTN_PRIMARY, Icon } from '@/components/ui'
 const QUESTIONS = [
   {
     topic: 'SQL: Aggregate functions',
-    question: 'Table me 100 rows hain, aur 20 rows me phone NULL hai. COUNT(phone) kya dega?',
+    question: 'A table has 100 rows, and phone is NULL in 20 of them. What does COUNT(phone) return?',
     options: ['100', '80', '20', 'NULL'],
     answer: 1,
     explanation:
-      'COUNT(column) sirf NOT NULL values ginta hai, isliye 100 - 20 = 80. COUNT(*) saari 100 rows ginta.',
+      'COUNT(column) counts only the values that are not NULL, so 100 - 20 = 80. COUNT(*) would count all 100 rows.',
   },
   {
     topic: 'SQL: JOINs',
-    question: 'Sirf woh rows chahiye jo DONO tables me match karein. Kaunsa JOIN?',
+    question: 'You need only the rows that match in both tables. Which JOIN do you use?',
     options: ['LEFT JOIN', 'INNER JOIN', 'FULL OUTER JOIN', 'CROSS JOIN'],
     answer: 1,
     explanation:
-      'INNER JOIN sirf matching rows deta hai. LEFT JOIN left table ki saari rows deta hai, match na ho to NULL.',
+      'INNER JOIN returns only matching rows. LEFT JOIN returns every row of the left table, with NULL where nothing matches.',
   },
   {
     topic: 'SQL: Window functions',
-    question: 'Salaries 90000, 90000, 85000 hain. DENSE_RANK() kya dega?',
+    question: 'The salaries are 90000, 90000 and 85000. What does DENSE_RANK() return?',
     options: ['1, 2, 3', '1, 1, 3', '1, 1, 2', '0, 0, 1'],
     answer: 2,
     explanation:
-      'DENSE_RANK tie par same rank deta hai aur agla number skip nahi karta: 1, 1, 2. RANK() 1, 1, 3 deta.',
+      'DENSE_RANK gives ties the same rank and does not skip the next number: 1, 1, 2. RANK() would give 1, 1, 3.',
   },
 ]
 
@@ -149,7 +149,7 @@ export default function HeroQuiz() {
           <>
             <p className="text-[15px] text-muted">
               <strong className={selected === q.answer ? 'text-azure' : 'text-bad'}>
-                {selected === q.answer ? 'Sahi jawab! ' : `Sahi jawab: ${q.options[q.answer]}. `}
+                {selected === q.answer ? 'Correct! ' : `The answer is ${q.options[q.answer]}. `}
               </strong>
               {q.explanation}
             </p>

@@ -33,12 +33,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <Logo onDark />
             <span className="text-haze font-semibold">Admin</span>
           </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="text-sm font-semibold text-haze hover:text-white">
-              Student site
-            </Link>
-            <SignOutButton />
-          </div>
+          <SignOutButton />
         </div>
       </header>
       <AdminTabs />

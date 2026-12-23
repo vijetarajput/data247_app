@@ -275,14 +275,13 @@ export default function OnboardingPage() {
           return
         }
 
-        const { data: profile } = await supabase
-          .from('users')
-          .select('is_enrolled')
-          .eq('id', data.user.id)
-          .maybeSingle()
+        const [{ data: profile }, { data: admin }] = await Promise.all([
+          supabase.from('users').select('is_enrolled').eq('id', data.user.id).maybeSingle(),
+          supabase.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle(),
+        ])
 
-        if (profile?.is_enrolled) {
-          window.location.replace('/dashboard')
+        if (admin || profile?.is_enrolled) {
+          window.location.replace(admin ? '/admin' : '/dashboard')
           return
         }
 

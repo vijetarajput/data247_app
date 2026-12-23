@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { TEXT_LINK } from '@/components/ui'
 import { VIDEO_PRICE_INR } from '@/lib/modules'
 import { ContactEmail, InfoPage, InfoSection } from '../_info-page'
 
@@ -70,7 +71,7 @@ export default function TermsPage() {
         <p>
           The laws of India apply to these terms. If we change them, we will update this page and
           its date. How we handle personal data is explained in our{' '}
-          <Link href="/privacy" className="text-[#0051d5] font-medium hover:underline">
+          <Link href="/privacy" className={TEXT_LINK}>
             Privacy Policy
           </Link>
           . For questions or complaints, write to <ContactEmail />.

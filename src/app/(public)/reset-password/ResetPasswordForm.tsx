@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { FormError, INPUT_CLASS, SubmitButton } from '../_form'
+import { FormError, INPUT_CLASS, LABEL_CLASS, SubmitButton } from '../_form'
 
 export default function ResetPasswordForm() {
   const router = useRouter()
@@ -30,34 +30,38 @@ export default function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <label htmlFor="password" className="block text-xs font-medium text-[#131b2e]">
-        New password
-      </label>
-      <input
-        id="password"
-        type="password"
-        required
-        minLength={8}
-        autoComplete="new-password"
-        placeholder="At least 8 characters"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className={INPUT_CLASS}
-      />
-      <label htmlFor="repeat" className="block text-xs font-medium text-[#131b2e]">
-        Repeat new password
-      </label>
-      <input
-        id="repeat"
-        type="password"
-        required
-        minLength={8}
-        autoComplete="new-password"
-        value={repeat}
-        onChange={(e) => setRepeat(e.target.value)}
-        className={INPUT_CLASS}
-      />
+    <form onSubmit={handleSubmit} className="space-y-4 py-2">
+      <div>
+        <label htmlFor="password" className={LABEL_CLASS}>
+          New password
+        </label>
+        <input
+          id="password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={INPUT_CLASS}
+        />
+      </div>
+      <div>
+        <label htmlFor="repeat" className={LABEL_CLASS}>
+          Repeat new password
+        </label>
+        <input
+          id="repeat"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          value={repeat}
+          onChange={(e) => setRepeat(e.target.value)}
+          className={INPUT_CLASS}
+        />
+      </div>
       <FormError message={error} />
       <SubmitButton busy={busy}>Save new password</SubmitButton>
     </form>

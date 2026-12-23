@@ -1,13 +1,12 @@
+import { BTN_PRIMARY } from '@/components/ui'
+
 export const INPUT_CLASS =
-  'w-full border border-[#c5c5d3] focus:border-[#0051d5] focus:ring-1 focus:ring-[#0051d5] rounded-lg px-3 py-2.5 text-sm focus:outline-none bg-white placeholder-[#757682]'
+  'w-full border border-line-strong rounded-lg px-3.5 min-h-11 text-base text-ink bg-white placeholder-faint'
+export const LABEL_CLASS = 'block text-sm font-semibold text-ink mb-1.5'
 
 export function SubmitButton({ busy, children }: { busy: boolean; children: string }) {
   return (
-    <button
-      type="submit"
-      disabled={busy}
-      className="w-full bg-[#00236f] text-white font-semibold text-sm py-3 rounded-lg hover:bg-[#1e3a8a] transition-colors disabled:opacity-70"
-    >
+    <button type="submit" disabled={busy} className={`${BTN_PRIMARY} w-full`}>
       {busy ? 'Please wait…' : children}
     </button>
   )
@@ -16,7 +15,7 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: stri
 export function FormError({ message }: { message: string }) {
   if (!message) return null
   return (
-    <p role="alert" className="text-[#ba1a1a] text-xs">
+    <p role="alert" className="text-bad text-sm">
       {message}
     </p>
   )

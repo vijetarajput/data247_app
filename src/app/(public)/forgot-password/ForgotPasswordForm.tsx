@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { FormError, INPUT_CLASS, SubmitButton } from '../_form'
+import { FormError, INPUT_CLASS, LABEL_CLASS, SubmitButton } from '../_form'
 
 export default function ForgotPasswordForm() {
   const [email, setEmail] = useState('')
@@ -31,7 +31,7 @@ export default function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <p role="status" className="rounded-lg bg-[#d8f3dc] text-[#004a31] p-4">
+      <p role="status" className="rounded-lg bg-azure-soft text-navy p-4">
         If an account exists for this email, a reset link is on its way. Open it in this same
         browser. Check your spam folder too.
       </p>
@@ -39,20 +39,22 @@ export default function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <label htmlFor="email" className="block text-xs font-medium text-[#131b2e]">
-        Email address
-      </label>
-      <input
-        id="email"
-        type="email"
-        required
-        autoComplete="email"
-        placeholder="you@example.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className={INPUT_CLASS}
-      />
+    <form onSubmit={handleSubmit} className="space-y-4 py-2">
+      <div>
+        <label htmlFor="email" className={LABEL_CLASS}>
+          Email address
+        </label>
+        <input
+          id="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={INPUT_CLASS}
+        />
+      </div>
       <FormError message={error} />
       <SubmitButton busy={busy}>Send reset link</SubmitButton>
     </form>

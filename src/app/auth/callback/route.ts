@@ -22,6 +22,15 @@ export async function GET(request: NextRequest) {
     )
   }
 
+  if (searchParams.get('next') === 'email-confirmed') {
+    // Supabase adds a code only once the email is confirmed. The code signs the student in
+    // if this is the browser they signed up with. In any other, the page asks them to log in.
+    if (!code) return NextResponse.redirect(`${origin}/email-confirmed?error=old_link`)
+    const supabase = await createClient()
+    await supabase.auth.exchangeCodeForSession(code)
+    return NextResponse.redirect(`${origin}/email-confirmed`)
+  }
+
   if (!code) {
     return NextResponse.redirect(failed)
   }

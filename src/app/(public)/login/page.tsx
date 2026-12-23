@@ -144,7 +144,10 @@ export default function LoginPage() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { data: { full_name: name.trim() } },
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=email-confirmed`,
+          },
         })
         if (signUpError) {
           setError(signUpError.message)

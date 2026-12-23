@@ -14,7 +14,7 @@ export type LearnerUser = {
  * The signed-in user, or null. getClaims checks the token's signature on
  * this server, so it needs no network call for each page, unlike supabase.auth.getUser.
  */
-const getUser = cache(async () => {
+export const getUser = cache(async () => {
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   if (!data) return { supabase, user: null }

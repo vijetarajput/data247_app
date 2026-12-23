@@ -47,7 +47,7 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | Database tables, Row Level Security and storage rules | Built | `supabase/migrations` |
 | Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
 | Password reset by email | Built | `src/app/(public)/forgot-password`, `reset-password` |
-| Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(dashboard)/admin` |
+| Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)/admin` |
 | Account deletion by the learner | Built | `src/app/(dashboard)/settings` |
 | Interview Q&A | Planned | n/a |
 
@@ -117,7 +117,7 @@ npm run dev                  # http://localhost:3000
 2. In Storage, upload the note folders (`SQL_Hindi`, `Python_Hindi`, `Excel`, `PowerBI`) to the private `notes` bucket.
 3. Run `supabase/seed/notes.sql`. It lists the notes and publishes those whose PDF is uploaded.
 
-4. Run `supabase/migrations/20261224000000_admin_and_account.sql`. To manage content, sign up on the site, then add your account to the `admins` table from the Supabase dashboard.
+4. Run `supabase/migrations/20261224000000_admin_and_account.sql`. To manage content, add an email to the `admin_emails` table from the Supabase dashboard before that email signs up. It becomes an admin once verified, and sees only `/admin`.
 
 Google sign-in also needs the Google provider enabled in Supabase Auth.
 

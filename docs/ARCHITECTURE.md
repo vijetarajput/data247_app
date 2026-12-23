@@ -18,7 +18,8 @@ Next.js 16 App Router  ── src/proxy.ts refreshes the Supabase session cookie
    ├─ (public)     /, /login, /onboarding, /forgot-password, /privacy, /terms
    ├─ (dashboard)  /dashboard, /notes/[module]/[id], /mcq/[module], /videos/[module],
    │               /settings, /help
-   └─ auth         /auth/callback (OAuth code exchange, then route by profile)
+   ├─ (admin)      /admin, /admin/mcqs, /admin/videos, /admin/notes
+   └─ auth         /auth/callback (OAuth code exchange), /auth/home (admin, learner or onboarding)
    │
    ▼
 Supabase: Auth, Postgres (Row Level Security) and a private Storage bucket for note PDFs

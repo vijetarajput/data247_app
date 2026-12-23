@@ -22,15 +22,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/reset-password`)
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from('users')
-    .select('id')
-    .eq('id', data.user.id)
-    .maybeSingle()
-
-  if (profileError) {
-    return NextResponse.redirect(`${origin}/login?error=profile_failed`)
-  }
-
-  return NextResponse.redirect(`${origin}${profile ? '/dashboard' : '/onboarding'}`)
+  return NextResponse.redirect(`${origin}/auth/home`)
 }

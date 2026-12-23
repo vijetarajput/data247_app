@@ -2,8 +2,8 @@
 -- Safe to run more than once.
 
 -- ------------------------------------------------------------------ admins
--- People who can add and change content. Rows are added only from the Supabase
--- dashboard: nobody can write to this table through the public API.
+-- People who can add and change content. Rows come only from the trigger below:
+-- nobody can write to this table through the public API.
 create table if not exists public.admins (
   user_id uuid primary key references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
@@ -16,6 +16,43 @@ grant select on public.admins to authenticated;
 drop policy if exists "admins see their own row" on public.admins;
 create policy "admins see their own row" on public.admins
   for select to authenticated using ((select auth.uid()) = user_id);
+
+-- Emails reserved for admins, in small letters. Changed only from the Supabase
+-- dashboard, and not readable through the public API.
+create table if not exists public.admin_emails (
+  email text primary key check (email = lower(email))
+);
+
+alter table public.admin_emails enable row level security;
+revoke all on public.admin_emails from anon, authenticated;
+
+-- Makes a reserved email an admin as soon as it is verified, so its first sign-in
+-- already opens the admin home. Keep "Confirm email" on in Supabase Auth: without
+-- it, anyone could sign up with a reserved email.
+create or replace function public.sync_admin()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.email_confirmed_at is not null
+    and exists (select 1 from public.admin_emails e where e.email = lower(new.email))
+  then
+    insert into public.admins (user_id) values (new.id) on conflict do nothing;
+  else
+    delete from public.admins where user_id = new.id;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.sync_admin() from public, anon, authenticated;
+
+drop trigger if exists sync_admin on auth.users;
+create trigger sync_admin
+  after insert or update of email, email_confirmed_at on auth.users
+  for each row execute function public.sync_admin();
 
 -- ----------------------------------------------------------------- content
 -- The grant is needed for admins. The policies below refuse everyone else.

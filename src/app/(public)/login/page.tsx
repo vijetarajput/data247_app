@@ -168,19 +168,8 @@ export default function LoginPage() {
         return
       }
 
-      const { data: profile, error: profileError } = await supabase
-        .from('users')
-        .select('id')
-        .eq('id', data.user.id)
-        .maybeSingle()
-
-      if (profileError) {
-        setError('We could not load your profile. Please try again.')
-        return
-      }
-
       // A full page load, so pages preloaded while signed out are not reused.
-      window.location.assign(profile ? '/dashboard' : '/onboarding')
+      window.location.assign('/auth/home')
     } catch {
       setError('Something went wrong. Please try again.')
     } finally {

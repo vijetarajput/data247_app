@@ -18,6 +18,8 @@ type FieldErrors = {
 
 const URL_ERRORS: Record<string, string> = {
   auth_failed: 'Sign in failed. Please try again.',
+  reset_failed:
+    'This reset link did not work. Request a new one, and open it in the same browser.',
   profile_failed: 'We could not load your profile. Please try again.',
 }
 

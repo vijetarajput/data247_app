@@ -45,8 +45,9 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | MCQ practice by module, with explanations and saved answers | Built. Questions not added yet | `src/app/(dashboard)/mcq` |
 | Video lectures by module | Built: section only, no lectures yet. Planned price ₹399, free during launch | `src/app/(dashboard)/videos` |
 | Database tables, Row Level Security and storage rules | Built | `supabase/migrations` |
-| Help, settings, privacy, terms pages | Built. Privacy and terms are not final | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
-| Interview Q&A, password reset | Planned | n/a |
+| Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
+| Password reset by email | Built | `src/app/(public)/forgot-password`, `reset-password` |
+| Interview Q&A | Planned | n/a |
 
 The tutor, booking and demo admin screens were removed in December 2026.
 
@@ -136,7 +137,7 @@ assets/              Logo and banner
 ## Roadmap (next steps)
 
 1. Add MCQs for each module.
-2. Add password reset, account deletion, and final privacy and terms pages.
+2. Add self-service account deletion. Until then, learners ask by email.
 3. Deploy publicly.
 4. Add video lectures to each module.
 5. Add interview Q&A and simple founder support.

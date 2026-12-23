@@ -20,6 +20,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 
 - Notes, MCQ practice and video lecture sections by module, on Supabase with Row Level Security (22 Dec 2026)
 - Notes in Hindi and English sections, with progress saved per learner (22 Dec 2026)
+- Password reset by email, and full privacy and terms pages (23 Dec 2026)
 - 29 HTML mockups of the original v3.0 screens (`mockups/`, 7 Oct 2026)
 
 ### New look (23 December 2026)
@@ -40,7 +41,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 Scope is now four things: **notes, MCQ tests, interview Q&A and video lectures**.
 - MCQ questions and video lectures for each module
 - Interview Q&A
-- Password reset and account deletion
+- Self-service account deletion
 - Founder support for learners who need help: book a call or email the founder
 - Public deployment
 

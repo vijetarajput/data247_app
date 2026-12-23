@@ -1,6 +1,23 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { Logo } from '@/components/ui'
+import { Logo, TEXT_LINK } from '@/components/ui'
+
+export function InfoSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="pt-2 space-y-2">
+      <h2 className="text-navy font-bold text-lg">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+export function ContactEmail() {
+  return (
+    <a href="mailto:data247official@gmail.com" className={TEXT_LINK}>
+      data247official@gmail.com
+    </a>
+  )
+}
 
 export function InfoPage({
   title,
@@ -14,7 +31,7 @@ export function InfoPage({
   backLabel?: string
 }) {
   return (
-    <div className="min-h-screen bg-ground flex items-start sm:items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen bg-ground flex items-start justify-center p-4 sm:p-6">
       <div className="w-full max-w-xl bg-white rounded-xl border border-line p-6 sm:p-8">
         <Link href="/" className="inline-block mb-6">
           <Logo />

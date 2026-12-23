@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, EmptyState, Icon, LoadError } from '@/components/ui'
+import { BackLink, BTN_QUIET, EmptyState, Icon, LoadError, Page } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule } from '@/lib/modules'
 import CompleteButton from './CompleteButton'
@@ -31,9 +31,9 @@ export default async function NotePage({
 
   if (error) {
     return (
-      <div className="p-6 md:p-8 max-w-4xl">
+      <Page>
         <LoadError />
-      </div>
+      </Page>
     )
   }
   if (!note) notFound()
@@ -55,47 +55,96 @@ export default async function NotePage({
   const next = list[index + 1]
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl">
-      <BackLink href={`/notes/${slug}?lang=${note.language}`}>{mod.name} notes</BackLink>
+    <Page>
+      <div className="grid xl:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start">
+        <article className="min-w-0">
+          <BackLink href={`/notes/${slug}?lang=${note.language}`}>{mod.name} notes</BackLink>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <h1 className="text-[#00236f] font-bold text-2xl">{note.title}</h1>
-        {file.data && (
-          <a
-            href={file.data.signedUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center gap-1 text-sm font-medium text-[#0051d5] hover:underline"
-          >
-            <Icon name="open_in_new" className="text-[18px]" />
-            Open PDF
-          </a>
-        )}
-      </div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+            <div>
+              {index >= 0 && (
+                <p className="text-sm font-semibold text-muted">
+                  Note {index + 1} of {list.length}
+                </p>
+              )}
+              <h1 className="font-display font-extrabold text-[26px] lg:text-[32px] leading-tight tracking-tight text-navy">
+                {note.title}
+              </h1>
+            </div>
+            {file.data && (
+              <a
+                href={file.data.signedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${BTN_QUIET} shrink-0 self-start sm:self-auto`}
+              >
+                <Icon name="open_in_new" className="text-[18px]" />
+                Open PDF
+              </a>
+            )}
+          </div>
 
-      {file.data ? (
-        <PdfViewer url={file.data.signedUrl} />
-      ) : (
-        <EmptyState icon="description" title="This note could not be opened">
-          Please try again in a while.
-        </EmptyState>
-      )}
-
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <CompleteButton key={id} noteId={id} initialDone={!!progress.data} />
-        <div className="flex gap-4 text-sm font-medium text-[#0051d5]">
-          {prev && (
-            <Link href={`/notes/${slug}/${prev.id}`} title={prev.title} className="hover:underline">
-              ← Previous
-            </Link>
+          {file.data ? (
+            <PdfViewer url={file.data.signedUrl} />
+          ) : (
+            <EmptyState icon="description" title="This note could not be opened">
+              Please try again in a while.
+            </EmptyState>
           )}
-          {next && (
-            <Link href={`/notes/${slug}/${next.id}`} title={next.title} className="hover:underline">
-              Next →
-            </Link>
-          )}
-        </div>
+
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <CompleteButton key={id} noteId={id} initialDone={!!progress.data} />
+            <div className="flex gap-3">
+              {prev && (
+                <Link
+                  href={`/notes/${slug}/${prev.id}`}
+                  title={prev.title}
+                  className={`${BTN_QUIET} flex-1`}
+                >
+                  <Icon name="arrow_back" className="text-[18px]" />
+                  Previous
+                </Link>
+              )}
+              {next && (
+                <Link
+                  href={`/notes/${slug}/${next.id}`}
+                  title={next.title}
+                  className={`${BTN_QUIET} flex-1`}
+                >
+                  Next
+                  <Icon name="arrow_forward" className="text-[18px]" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </article>
+
+        <nav
+          aria-label={`${mod.name} notes`}
+          className="hidden xl:block sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white rounded-2xl shadow-card p-3"
+        >
+          <p className="font-display font-bold text-navy px-3 py-2">{mod.name} notes</p>
+          <ol>
+            {list.map((n, i) => (
+              <li key={n.id}>
+                <Link
+                  href={`/notes/${slug}/${n.id}`}
+                  prefetch={false}
+                  aria-current={n.id === id ? 'page' : undefined}
+                  className={`flex gap-3 rounded-lg px-3 py-2.5 text-sm ${
+                    n.id === id
+                      ? 'bg-brand-soft font-bold text-navy'
+                      : 'text-muted hover:bg-ground hover:text-ink'
+                  }`}
+                >
+                  <span className="w-5 shrink-0 text-right tabular-nums">{i + 1}</span>
+                  {n.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </div>
-    </div>
+    </Page>
   )
 }

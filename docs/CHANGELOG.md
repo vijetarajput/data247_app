@@ -22,6 +22,12 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Notes in Hindi and English sections, with progress saved per learner (22 Dec 2026)
 - 29 HTML mockups of the original v3.0 screens (`mockups/`, 7 Oct 2026)
 
+### New look (23 December 2026)
+- Navy and orange from the DATA247 logo, Montserrat headings, and a coloured cover for each module
+- Landing page with three questions that visitors can answer before joining
+- Dashboard shows the next note to read, progress by module and the last 7 days
+- Bottom tabs on phones, a list of notes beside the reader, and topics to revise after an MCQ round
+
 ### Faster pages (23 December 2026)
 - The server now runs in Singapore, next to the database
 - Hindi and English switch at once on the Notes page

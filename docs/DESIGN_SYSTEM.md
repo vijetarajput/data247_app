@@ -5,6 +5,9 @@
 **Written:** October 2026  
 **Status:** Colour tokens and dark theme are used in the v3.0 app. Layout 3.1 (`/playground`) is **dropped** (kept only as a record of the earlier idea). Layout 3.3 (reviews wall) is also **dropped**.  
 
+
+> **Update (23 December 2026):** the app now uses the navy and orange of the DATA247 logo on a light ground. The colours, fonts and shadows in use are in `src/app/globals.css`, module covers in `src/components/cover-art.tsx`, and shared parts in `src/components/ui.tsx`. The dark theme below is the October 2026 design, kept as a record.
+
 ---
 
 ## 1. Visual Identity & High-Contrast Aesthetic

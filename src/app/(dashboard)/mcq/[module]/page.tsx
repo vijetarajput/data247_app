@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, EmptyState, LoadError, PageHeader } from '@/components/ui'
+import { BackLink, EmptyState, LoadError, ModuleBanner, Page, TEXT_LINK } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule } from '@/lib/modules'
 import Practice from './Practice'
@@ -29,27 +29,25 @@ export default async function ModuleMcqPage({ params }: Props) {
     .order('id')
 
   // Easier questions first.
-  questions?.sort(
-    (a, b) => LEVEL_ORDER.indexOf(a.difficulty) - LEVEL_ORDER.indexOf(b.difficulty)
-  )
+  questions?.sort((a, b) => LEVEL_ORDER.indexOf(a.difficulty) - LEVEL_ORDER.indexOf(b.difficulty))
 
   return (
-    <div className="p-6 md:p-8 max-w-3xl">
+    <Page narrow>
       <BackLink href="/mcq">All modules</BackLink>
-      <PageHeader title={`${mod.name} MCQs`} subtitle={mod.tagline} />
+      <ModuleBanner module={mod} title={`${mod.name} MCQs`} subtitle={mod.tagline} />
       {error ? (
         <LoadError />
       ) : questions.length === 0 ? (
         <EmptyState icon="quiz" title={`${mod.name} questions are coming soon`}>
           Until then,{' '}
-          <Link href="/notes" className="text-[#0051d5] font-medium hover:underline">
+          <Link href="/notes" className={TEXT_LINK}>
             read the notes
           </Link>
           .
         </EmptyState>
       ) : (
-        <Practice questions={questions} />
+        <Practice questions={questions} moduleSlug={mod.slug} />
       )}
-    </div>
+    </Page>
   )
 }

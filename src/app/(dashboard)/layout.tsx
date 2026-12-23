@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
-import { LoadError } from '@/components/ui'
+import { LoadError, Page } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import DashboardShell from './DashboardShell'
 
@@ -18,9 +18,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <DashboardShell displayName={user.name || user.email?.split('@')[0] || 'Student'}>
       {error ? (
-        <div className="p-6 md:p-8 max-w-5xl">
+        <Page>
           <LoadError />
-        </div>
+        </Page>
       ) : (
         children
       )}

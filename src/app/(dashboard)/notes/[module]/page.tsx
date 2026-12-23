@@ -1,7 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, EmptyState, Icon, LoadError, PageHeader } from '@/components/ui'
+import {
+  BackLink,
+  CARD,
+  EmptyState,
+  Icon,
+  LoadError,
+  ModuleBanner,
+  Page,
+  TEXT_LINK,
+} from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule, LANGUAGES, parseLanguage } from '@/lib/modules'
 
@@ -33,49 +42,71 @@ export default async function ModuleNotesPage({ params, searchParams }: Props) {
     supabase.from('note_progress').select('note_id'),
   ])
   const done = new Set(progress.data?.map((p) => p.note_id))
+  const list = notes.data ?? []
+  const doneCount = list.filter((n) => done.has(n.id)).length
+  const nextId = list.find((n) => !done.has(n.id))?.id
 
   return (
-    <div className="p-6 md:p-8 max-w-3xl">
+    <Page>
       <BackLink href={`/notes?lang=${lang}`}>All notes</BackLink>
-      <PageHeader title={`${mod.name} Notes`} subtitle={`${language} · ${mod.tagline}`} />
+      <ModuleBanner
+        module={mod}
+        title={`${mod.name} notes`}
+        subtitle={`${language} · ${mod.tagline}`}
+      >
+        {list.length > 0 && !progress.error && (
+          <p className="mt-4 font-bold">
+            {doneCount} of {list.length} notes done
+          </p>
+        )}
+      </ModuleBanner>
 
       {notes.error || progress.error ? (
         <LoadError />
-      ) : notes.data.length === 0 ? (
+      ) : list.length === 0 ? (
         <EmptyState icon="menu_book" title={`${language} notes are coming soon`}>
-          <Link
-            href={`/notes/${mod.slug}?lang=${other.value}`}
-            className="text-[#0051d5] font-medium hover:underline"
-          >
+          <Link href={`/notes/${mod.slug}?lang=${other.value}`} className={TEXT_LINK}>
             Check {mod.name} notes in {other.label}
           </Link>
         </EmptyState>
       ) : (
-        <ol className="bg-white rounded-xl border border-[#e2e7ff] shadow-sm divide-y divide-[#e2e7ff]">
-          {notes.data.map((note, i) => (
-            <li key={note.id}>
-              <Link
-                href={`/notes/${mod.slug}/${note.id}`}
-                className="flex items-center gap-4 p-4 hover:bg-[#f2f3ff] transition-colors"
-              >
-                <span className="w-7 shrink-0 text-center text-xs font-semibold text-[#757682]">
-                  {i + 1}
-                </span>
-                <span className="flex-1 min-w-0 text-sm font-medium text-[#131b2e]">
-                  {note.title}
-                </span>
-                {done.has(note.id) && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#004a31]">
-                    <Icon name="check_circle" className="text-[18px]" />
-                    Done
+        <ol className={`${CARD} overflow-hidden divide-y divide-line`}>
+          {list.map((note, i) => {
+            const isDone = done.has(note.id)
+            const isNext = note.id === nextId
+            return (
+              <li key={note.id}>
+                <Link
+                  href={`/notes/${mod.slug}/${note.id}`}
+                  className={`flex items-center gap-4 px-4 sm:px-6 py-4 transition-colors ${
+                    isNext ? 'bg-brand-soft' : 'hover:bg-ground'
+                  }`}
+                >
+                  <span
+                    className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-display font-bold ${
+                      isDone
+                        ? 'bg-good-soft text-good'
+                        : isNext
+                          ? 'bg-brand text-navy-deep'
+                          : 'bg-ground text-muted'
+                    }`}
+                  >
+                    {isDone ? <Icon name="check" className="text-[22px]" /> : i + 1}
                   </span>
-                )}
-                <Icon name="chevron_right" className="text-[#757682] text-[20px]" />
-              </Link>
-            </li>
-          ))}
+                  <span className="flex-1 min-w-0 font-semibold">{note.title}</span>
+                  {isDone && <span className="text-sm font-semibold text-good">Done</span>}
+                  {isNext && (
+                    <span className="text-sm font-bold text-brand-ink">
+                      {doneCount > 0 ? 'Up next' : 'Start here'}
+                    </span>
+                  )}
+                  <Icon name="chevron_right" className="text-faint text-[22px]" />
+                </Link>
+              </li>
+            )
+          })}
         </ol>
       )}
-    </div>
+    </Page>
   )
 }

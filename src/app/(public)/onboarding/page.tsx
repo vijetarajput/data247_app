@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
+import { BTN_PRIMARY, CARD, Icon, Logo } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 /* ---------- Types & data ---------- */
@@ -35,8 +36,8 @@ const COURSES: Option[] = [
     subtitle: 'Master the tools used by Data Analysts daily',
     tags: ['SQL', 'Python', 'Excel', 'Power BI'],
     icon: 'bar_chart',
-    iconBg: 'bg-[#dae2fd]',
-    iconColor: 'text-[#00236f]',
+    iconBg: 'bg-azure-soft',
+    iconColor: 'text-navy',
   },
   {
     value: 'data-science',
@@ -44,8 +45,8 @@ const COURSES: Option[] = [
     subtitle: 'Build ML models and work with advanced data',
     tags: ['Python', 'Statistics', 'ML', 'Deep Learning', 'AI'],
     icon: 'psychology',
-    iconBg: 'bg-[#d8f3dc]',
-    iconColor: 'text-[#004a31]',
+    iconBg: 'bg-good-soft',
+    iconColor: 'text-good',
     comingSoon: true,
   },
   {
@@ -54,8 +55,8 @@ const COURSES: Option[] = [
     subtitle: 'Complete preparation for any data role',
     tags: ['All modules included', 'Best value'],
     icon: 'layers',
-    iconBg: 'bg-[#fff3e0]',
-    iconColor: 'text-[#e65100]',
+    iconBg: 'bg-brand-soft',
+    iconColor: 'text-brand-ink',
     badge: 'Popular',
     comingSoon: true,
   },
@@ -68,8 +69,8 @@ const LEVELS: Option[] = [
     subtitle: 'No prior experience in data or analytics',
     tags: ['Starting from scratch', 'Needs full curriculum'],
     icon: 'school',
-    iconBg: 'bg-[#dae2fd]',
-    iconColor: 'text-[#00236f]',
+    iconBg: 'bg-azure-soft',
+    iconColor: 'text-navy',
   },
   {
     value: 'intermediate',
@@ -77,8 +78,8 @@ const LEVELS: Option[] = [
     subtitle: 'Some knowledge, looking to go deeper',
     tags: ['Knows basics', 'Needs depth'],
     icon: 'trending_up',
-    iconBg: 'bg-[#d8f3dc]',
-    iconColor: 'text-[#004a31]',
+    iconBg: 'bg-good-soft',
+    iconColor: 'text-good',
   },
   {
     value: 'advanced',
@@ -86,21 +87,21 @@ const LEVELS: Option[] = [
     subtitle: 'Strong foundation, need interview readiness',
     tags: ['Interview prep focus', 'Advanced topics'],
     icon: 'workspace_premium',
-    iconBg: 'bg-[#fff3e0]',
-    iconColor: 'text-[#e65100]',
+    iconBg: 'bg-brand-soft',
+    iconColor: 'text-brand-ink',
   },
 ]
 
 const GOALS: GoalOption[] = [
-  { value: 'new-job', title: 'Get a new job', icon: 'work', iconColor: 'text-[#00236f]' },
-  { value: 'switch-careers', title: 'Switch careers', icon: 'sync_alt', iconColor: 'text-[#004a31]' },
+  { value: 'new-job', title: 'Get a new job', icon: 'work', iconColor: 'text-navy' },
+  { value: 'switch-careers', title: 'Switch careers', icon: 'sync_alt', iconColor: 'text-good' },
   {
     value: 'upskill',
     title: 'Upskill at current job',
     icon: 'trending_up',
-    iconColor: 'text-[#e65100]',
+    iconColor: 'text-brand-ink',
   },
-  { value: 'freelancing', title: 'Freelancing', icon: 'laptop', iconColor: 'text-[#6200ea]' },
+  { value: 'freelancing', title: 'Freelancing', icon: 'laptop', iconColor: 'text-azure' },
 ]
 
 const PROGRESS_WIDTH: Record<Step, string> = {
@@ -111,33 +112,25 @@ const PROGRESS_WIDTH: Record<Step, string> = {
 
 /* ---------- Small components ---------- */
 
-function Icon({ name, className = '' }: { name: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
-      {name}
-    </span>
-  )
-}
-
 function Spinner() {
   return (
     <span
       aria-hidden="true"
-      className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4"
+      className="animate-spin border-2 border-navy-deep border-t-transparent rounded-full w-4 h-4"
     />
   )
 }
 
 function cardState(selected: boolean) {
   return selected
-    ? 'border-[#0051d5] bg-[#eaedff]'
-    : 'border-[#e2e7ff] bg-white hover:border-[#0051d5]/40 hover:bg-[#f2f3ff]'
+    ? 'border-brand bg-brand-soft'
+    : 'border-line bg-white hover:border-line-strong hover:bg-ground'
 }
 
 function CheckBadge() {
   return (
-    <span className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#0051d5] flex items-center justify-center">
-      <Icon name="check" className="text-white text-[14px]" />
+    <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-brand flex items-center justify-center">
+      <Icon name="check" className="text-navy-deep text-[16px]" />
     </span>
   )
 }
@@ -162,7 +155,7 @@ function OptionCard({
       onClick={disabled ? undefined : onSelect}
       className={`relative w-full p-4 rounded-xl border-2 transition-all text-left ${
         disabled
-          ? 'border-[#e2e7ff] bg-white opacity-50 cursor-not-allowed'
+          ? 'border-line bg-white opacity-60 cursor-not-allowed'
           : `cursor-pointer ${cardState(selected)}`
       }`}
     >
@@ -175,25 +168,25 @@ function OptionCard({
         </div>
         <div className="pr-6">
           <div className="flex items-center">
-            <p className="font-semibold text-[#131b2e] text-sm">{option.title}</p>
+            <p className="font-bold text-ink">{option.title}</p>
             {option.comingSoon ? (
-              <span className="text-[10px] bg-[#e2e7ff] text-[#757682] px-2 py-0.5 rounded-full font-medium ml-2">
+              <span className="text-[13px] bg-line text-muted px-2 py-0.5 rounded-md font-semibold ml-2">
                 Coming Soon
               </span>
             ) : (
               option.badge && (
-                <span className="bg-[#0051d5] text-white text-[10px] px-2 py-0.5 rounded-full ml-2">
+                <span className="bg-brand text-navy-deep text-[13px] font-semibold px-2 py-0.5 rounded-md ml-2">
                   {option.badge}
                 </span>
               )
             )}
           </div>
-          <p className="text-xs text-[#444651] mt-0.5">{option.subtitle}</p>
+          <p className="text-sm text-muted mt-0.5">{option.subtitle}</p>
           <div className="flex flex-wrap gap-1 mt-2">
             {option.tags.map((tag) => (
               <span
                 key={tag}
-                className="text-[10px] px-2 py-0.5 rounded-full bg-[#eaedff] text-[#00236f] font-medium"
+                className="text-[13px] px-2.5 py-0.5 rounded-md bg-ground text-muted font-medium"
               >
                 {tag}
               </span>
@@ -205,22 +198,13 @@ function OptionCard({
   )
 }
 
-function StepHeader({
-  step,
-  title,
-  subtitle,
-}: {
-  step: Step
-  title: string
-  subtitle: string
-}) {
+function StepHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <>
-      <p className="text-xs text-[#0051d5] font-semibold uppercase tracking-wider">
-        Step {step} of 3
-      </p>
-      <h1 className="text-[#00236f] font-bold text-[22px] leading-[28px] mt-1">{title}</h1>
-      <p className="text-[#444651] text-sm mt-1 mb-6">{subtitle}</p>
+      <h1 className="font-display font-extrabold text-[26px] leading-tight tracking-tight text-navy">
+        {title}
+      </h1>
+      <p className="text-muted mt-1.5 mb-6">{subtitle}</p>
     </>
   )
 }
@@ -241,7 +225,7 @@ function PrimaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
-      className="w-full mt-6 bg-[#00236f] text-white font-semibold text-sm py-3 rounded-lg hover:bg-[#1e3a8a] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+      className={`${BTN_PRIMARY} w-full mt-6`}
     >
       {loading && <Spinner />}
       {children}
@@ -256,7 +240,7 @@ function BackButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="text-[#444651] text-sm underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        className="text-muted min-h-11 underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Back
       </button>
@@ -353,43 +337,37 @@ export default function OnboardingPage() {
 
   if (isChecking) {
     return (
-      <div className="min-h-screen bg-[#faf8ff] flex items-center justify-center">
+      <div className="min-h-dvh bg-ground flex items-center justify-center">
         <span
           role="status"
           aria-label="Loading"
-          className="animate-spin border-2 border-[#0051d5] border-t-transparent rounded-full w-6 h-6"
+          className="animate-spin border-2 border-brand border-t-transparent rounded-full w-6 h-6"
         />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#faf8ff] flex flex-col">
+    <div className="min-h-dvh bg-ground flex flex-col">
       {/* Top bar */}
-      <header className="h-16 border-b border-[#e2e7ff] bg-white px-4 md:px-10 flex items-center justify-between">
-        <div className="flex items-center">
-          <div className="w-7 h-7 rounded-lg bg-[#00236f] flex items-center justify-center">
-            <span className="text-white font-bold text-sm">D</span>
-          </div>
-          <span className="text-[#00236f] font-bold text-base ml-2">DATA247</span>
-        </div>
-        <span className="text-xs text-[#757682] font-medium">Step {currentStep} of 3</span>
+      <header className="h-16 bg-navy px-4 sm:px-6 lg:px-10 flex items-center justify-between">
+        <Logo onDark />
+        <span className="text-sm text-haze font-semibold">Step {currentStep} of 3</span>
       </header>
 
       {/* Progress bar */}
-      <div className="w-full h-1 bg-[#e2e7ff]">
+      <div className="w-full h-1.5 bg-navy-soft">
         <div
-          className={`h-full bg-[#0051d5] transition-all duration-500 ${PROGRESS_WIDTH[currentStep]}`}
+          className={`h-full bg-brand transition-all duration-500 ${PROGRESS_WIDTH[currentStep]}`}
         />
       </div>
 
       {/* Content */}
-      <main className="flex-1 flex items-center justify-center p-6">
-        <div className="bg-white rounded-xl shadow-sm border border-[#e2e7ff] p-8 w-full max-w-lg">
+      <main className="flex-1 flex items-center justify-center px-4 py-8">
+        <div className={`${CARD} p-6 sm:p-8 w-full max-w-xl`}>
           {currentStep === 1 && (
             <>
               <StepHeader
-                step={1}
                 title="Which course do you want to start with?"
                 subtitle="You can always switch tracks later."
               />
@@ -407,7 +385,7 @@ export default function OnboardingPage() {
                 disabled={selectedCourse !== 'data-analytics'}
                 onClick={() => setCurrentStep(2)}
               >
-                Continue →
+                Continue
               </PrimaryButton>
             </>
           )}
@@ -415,7 +393,6 @@ export default function OnboardingPage() {
           {currentStep === 2 && (
             <>
               <StepHeader
-                step={2}
                 title="What's your current experience level?"
                 subtitle="We'll personalise your learning path based on this."
               />
@@ -430,7 +407,7 @@ export default function OnboardingPage() {
                 ))}
               </div>
               <PrimaryButton disabled={!selectedLevel} onClick={() => setCurrentStep(3)}>
-                Continue →
+                Continue
               </PrimaryButton>
               <BackButton onClick={() => setCurrentStep(1)} />
             </>
@@ -439,7 +416,6 @@ export default function OnboardingPage() {
           {currentStep === 3 && (
             <>
               <StepHeader
-                step={3}
                 title="What's your main goal?"
                 subtitle="This helps us show you the most relevant content."
               />
@@ -459,20 +435,16 @@ export default function OnboardingPage() {
                     >
                       {selected && <CheckBadge />}
                       <Icon name={goal.icon} className={`${goal.iconColor} text-[28px]`} />
-                      <span className="text-xs text-[#444651]">{goal.title}</span>
+                      <span className="text-[15px] font-semibold text-ink">{goal.title}</span>
                     </button>
                   )
                 })}
               </div>
-              <PrimaryButton
-                disabled={!selectedGoal}
-                loading={isSaving}
-                onClick={handleFinish}
-              >
-                Get Started →
+              <PrimaryButton disabled={!selectedGoal} loading={isSaving} onClick={handleFinish}>
+                Get started
               </PrimaryButton>
               {error && (
-                <p role="alert" className="text-[#ba1a1a] text-xs mt-1 text-center">
+                <p role="alert" className="text-bad text-sm mt-1 text-center">
                   {error}
                 </p>
               )}

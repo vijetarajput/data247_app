@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { CARD, Page, PageHeader, TEXT_LINK } from '@/components/ui'
 
 export const metadata: Metadata = { title: 'Help & Support' }
 
@@ -23,29 +24,23 @@ const FAQ = [
 
 export default function HelpPage() {
   return (
-    <div className="p-6 md:p-8 max-w-3xl">
-      <h1 className="text-[#00236f] font-bold text-[28px]">Help &amp; Support</h1>
-      <p className="text-[#444651] text-sm mt-1">Answers to common questions.</p>
-
-      <div className="mt-6 space-y-3">
+    <Page narrow>
+      <PageHeader title="Help & Support" subtitle="Answers to common questions." />
+      <div className={`${CARD} px-6 divide-y divide-line`}>
         {FAQ.map((item) => (
-          <div key={item.q} className="bg-white rounded-xl border border-[#e2e7ff] p-5">
-            <h2 className="text-[#131b2e] font-semibold text-sm">{item.q}</h2>
-            <p className="text-sm text-[#444651] mt-1">{item.a}</p>
+          <div key={item.q} className="py-5">
+            <h2 className="font-bold text-lg text-navy">{item.q}</h2>
+            <p className="text-muted mt-1">{item.a}</p>
           </div>
         ))}
       </div>
-
-      <p className="mt-6 text-sm text-[#444651]">
+      <p className="mt-6 text-muted">
         Need more help? Write to{' '}
-        <a
-          href="mailto:data247official@gmail.com"
-          className="text-[#0051d5] font-medium hover:underline"
-        >
+        <a href="mailto:data247official@gmail.com" className={TEXT_LINK}>
           data247official@gmail.com
         </a>
         .
       </p>
-    </div>
+    </Page>
   )
 }

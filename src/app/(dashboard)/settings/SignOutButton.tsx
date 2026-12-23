@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { BTN_QUIET } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 export default function SignOutButton() {
@@ -22,7 +23,7 @@ export default function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={signingOut}
-      className="mt-6 text-sm font-semibold px-5 py-2.5 rounded-lg border border-[#c5c5d3] text-[#131b2e] bg-white hover:bg-[#f2f3ff] transition-colors disabled:opacity-50"
+      className={`${BTN_QUIET} mt-4`}
     >
       {signingOut ? 'Signing out…' : 'Sign out'}
     </button>

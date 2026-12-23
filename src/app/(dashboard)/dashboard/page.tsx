@@ -1,105 +1,211 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Icon, LoadError } from '@/components/ui'
+import { CoverArt } from '@/components/cover-art'
+import {
+  BTN_PRIMARY,
+  CARD,
+  Icon,
+  LoadError,
+  Page,
+  ProgressBar,
+  ProgressRing,
+} from '@/components/ui'
 import { firstName } from '@/lib/auth/names'
 import { requireUser } from '@/lib/auth/require-user'
+import { getModule, MODULES } from '@/lib/modules'
+import { lastSevenDays, dayKey } from '@/lib/week'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
-const SECTIONS = [
-  {
-    icon: 'menu_book',
-    iconBg: 'bg-[#dae2fd]',
-    iconColor: 'text-[#00236f]',
-    title: 'Notes',
-    subtitle: 'Hindi and English',
-    href: '/notes',
-  },
-  {
-    icon: 'quiz',
-    iconBg: 'bg-[#d8f3dc]',
-    iconColor: 'text-[#004a31]',
-    title: 'MCQ Practice',
-    subtitle: 'Module-wise questions',
-    href: '/mcq',
-  },
-  {
-    icon: 'play_circle',
-    iconBg: 'bg-[#fff3e0]',
-    iconColor: 'text-[#e65100]',
-    title: 'Video Lectures',
-    subtitle: 'Free during launch',
-    href: '/videos',
-  },
-]
+type Note = { id: string; module: string; language: string; title: string }
+
+/** The first unread note of the track read last, or of any track. */
+function findNext(notes: Note[], done: Set<string>, lastId: string | undefined) {
+  const last = notes.find((n) => n.id === lastId)
+  const unread = notes.filter((n) => !done.has(n.id))
+  return (
+    unread.find((n) => n.module === last?.module && n.language === last.language) ??
+    MODULES.map((m) => unread.find((n) => n.module === m.slug)).find((n) => n)
+  )
+}
 
 export default async function DashboardPage() {
   const { supabase, user } = await requireUser()
-  const [notes, done, answered, correct] = await Promise.all([
-    supabase.from('notes').select('id', { count: 'exact', head: true }),
-    supabase.from('note_progress').select('note_id', { count: 'exact', head: true }),
+  const week = lastSevenDays()
+  const [notes, progress, answered, correct, recent] = await Promise.all([
+    supabase.from('notes').select('id, module, language, title').order('position'),
+    supabase
+      .from('note_progress')
+      .select('note_id, completed_at')
+      .order('completed_at', { ascending: false }),
     supabase.from('mcq_answers').select('mcq_id', { count: 'exact', head: true }),
     supabase
       .from('mcq_answers')
       .select('mcq_id', { count: 'exact', head: true })
       .eq('is_correct', true),
+    supabase.from('mcq_answers').select('answered_at').gte('answered_at', week.since),
   ])
-  const failed = [notes, done, answered, correct].some((r) => r.error)
-  const name = firstName(user.name)
 
-  const stats = [
-    { label: 'Notes completed', value: `${done.count ?? 0}/${notes.count ?? 0}` },
-    { label: 'MCQs answered', value: `${answered.count ?? 0}` },
-    { label: 'MCQs correct', value: `${correct.count ?? 0}` },
-  ]
+  if (notes.error || progress.error || answered.error || correct.error || recent.error) {
+    return (
+      <Page>
+        <LoadError />
+      </Page>
+    )
+  }
+
+  const name = firstName(user.name)
+  const all: Note[] = notes.data
+  const done = new Set(progress.data.map((p) => p.note_id as string))
+  const doneCount = all.filter((n) => done.has(n.id)).length
+  const next = findNext(all, done, progress.data[0]?.note_id)
+  const nextModule = next && getModule(next.module)
+
+  const activeDays = new Set([
+    ...progress.data.map((p) => dayKey(new Date(p.completed_at))),
+    ...recent.data.map((a) => dayKey(new Date(a.answered_at))),
+  ])
+  const answeredCount = answered.count ?? 0
+  const correctCount = correct.count ?? 0
 
   return (
-    <div className="p-6 md:p-8 max-w-5xl space-y-8">
-      <div>
-        <h1 className="text-[#00236f] font-bold text-[28px]">
-          {name ? `Welcome, ${name}` : 'Welcome'}
-        </h1>
-        <p className="text-[#444651] text-sm mt-1">Continue your data career preparation.</p>
-      </div>
+    <Page>
+      <h1 className="font-display font-extrabold text-[28px] lg:text-[34px] leading-tight tracking-tight text-navy mb-6">
+        {name ? `Namaste, ${name}` : 'Namaste'}
+      </h1>
 
-      <section aria-label="Sections" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {SECTIONS.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="bg-white rounded-xl p-5 border border-[#e2e7ff] shadow-sm hover:shadow-md hover:border-[#0051d5]/30 transition-all flex sm:flex-col items-center sm:items-start gap-4 sm:gap-3"
-          >
-            <div
-              className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${item.iconBg}`}
+      {next && nextModule ? (
+        <section
+          aria-label="Next note"
+          className={`relative overflow-hidden rounded-2xl ${nextModule.cover} ${nextModule.coverText}`}
+        >
+          <CoverArt
+            slug={nextModule.slug}
+            className="hidden md:block absolute right-10 top-8 w-[340px] h-auto"
+          />
+          <div className="relative p-6 sm:p-8 md:pr-[400px] md:min-h-60 flex flex-col items-start justify-center">
+            <p className="font-semibold">
+              {doneCount > 0 ? 'Continue' : 'Start with'} {nextModule.name}
+            </p>
+            <h2 className="font-display font-extrabold text-[26px] sm:text-[32px] leading-tight mt-1">
+              {next.title}
+            </h2>
+            <Link
+              href={`/notes/${next.module}/${next.id}`}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white text-navy font-bold px-6 min-h-12 hover:bg-azure-soft transition-colors"
             >
-              <Icon name={item.icon} className={`${item.iconColor} text-[22px]`} />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-[#131b2e]">{item.title}</h2>
-              <p className="text-xs text-[#444651]">{item.subtitle}</p>
-            </div>
+              Read this note
+              <Icon name="arrow_forward" className="text-[20px]" />
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-2xl bg-navy text-white p-6 sm:p-8">
+          <h2 className="font-display font-extrabold text-[26px]">
+            {all.length > 0 ? 'You have completed every note' : 'Notes are on their way'}
+          </h2>
+          <Link href="/mcq" className={`${BTN_PRIMARY} mt-5`}>
+            Practise MCQs
           </Link>
-        ))}
-      </section>
+        </section>
+      )}
 
-      <section>
-        <h2 className="text-[#131b2e] font-semibold text-base mb-3">Your progress</h2>
-        {failed ? (
-          <LoadError />
-        ) : (
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="bg-white rounded-xl p-4 border border-[#e2e7ff] shadow-sm"
-              >
-                <dt className="text-xs text-[#444651] font-medium">{stat.label}</dt>
-                <dd className="text-[#00236f] font-bold text-[28px] mt-1">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </section>
-    </div>
+      <div className="grid lg:grid-cols-[1.15fr_1fr] gap-5 mt-5">
+        <section className={`${CARD} p-6 flex flex-col`}>
+          <h2 className="font-display font-bold text-xl text-navy">Your notes</h2>
+          <div className="mt-5 flex-1 flex flex-col sm:flex-row items-center gap-7">
+            <ProgressRing value={doneCount} total={all.length} className="w-36 h-36">
+              <span className="font-display font-extrabold text-3xl text-navy">{doneCount}</span>
+              <span className="text-sm text-muted">of {all.length}</span>
+            </ProgressRing>
+            <ul className="w-full space-y-3.5">
+              {MODULES.map((m) => {
+                const list = all.filter((n) => n.module === m.slug)
+                const count = list.filter((n) => done.has(n.id)).length
+                return (
+                  <li key={m.slug}>
+                    <Link
+                      href={`/notes/${m.slug}?lang=${list[0]?.language ?? 'hi'}`}
+                      className="block group"
+                    >
+                      <span className="flex justify-between text-[15px] mb-1.5">
+                        <span className="font-semibold group-hover:underline">{m.name}</span>
+                        <span className="text-muted tabular-nums">
+                          {count}/{list.length}
+                        </span>
+                      </span>
+                      <ProgressBar
+                        value={count}
+                        total={list.length}
+                        label={`${m.name} notes completed`}
+                      />
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </section>
+
+        <div className="grid gap-5">
+          <section className={`${CARD} p-6`}>
+            <h2 className="font-display font-bold text-xl text-navy">Last 7 days</h2>
+            <ol className="mt-4 grid grid-cols-7 gap-1.5">
+              {week.days.map((day) => {
+                const active = activeDays.has(day.key)
+                return (
+                  <li key={day.key} className="text-center">
+                    <span
+                      className={`mx-auto w-9 h-9 rounded-full flex items-center justify-center ${
+                        active ? 'bg-brand text-navy-deep' : 'bg-ground text-faint'
+                      }`}
+                    >
+                      {active ? (
+                        <Icon name="check" className="text-[20px]" />
+                      ) : (
+                        <span className="text-sm">{day.date}</span>
+                      )}
+                    </span>
+                    <span className="block text-[13px] text-muted mt-1.5">{day.label}</span>
+                    <span className="sr-only">{active ? 'studied' : 'no study yet'}</span>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+
+          <section className={`${CARD} p-6`}>
+            <h2 className="font-display font-bold text-xl text-navy">MCQ practice</h2>
+            {answeredCount > 0 ? (
+              <>
+                <p className="mt-2 text-muted">
+                  <strong className="font-display font-extrabold text-3xl text-navy mr-1.5">
+                    {correctCount}
+                  </strong>
+                  correct out of {answeredCount} answered
+                </p>
+                <ProgressBar
+                  value={correctCount}
+                  total={answeredCount}
+                  label="Correct answers"
+                  className="mt-3"
+                />
+              </>
+            ) : (
+              <p className="mt-2 text-muted">
+                Your score will appear here after the first question.
+              </p>
+            )}
+            <Link
+              href="/mcq"
+              className="mt-3 inline-flex items-center gap-1 min-h-10 font-semibold text-azure hover:underline underline-offset-4"
+            >
+              Go to MCQs
+              <Icon name="arrow_forward" className="text-[18px]" />
+            </Link>
+          </section>
+        </div>
+      </div>
+    </Page>
   )
 }

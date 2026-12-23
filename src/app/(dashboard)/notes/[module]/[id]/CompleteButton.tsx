@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Icon } from '@/components/ui'
+import { BTN_DONE, BTN_PRIMARY, Icon } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 export default function CompleteButton({
@@ -40,17 +40,13 @@ export default function CompleteButton({
         onClick={toggle}
         disabled={saving}
         aria-pressed={done}
-        className={`inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors disabled:opacity-50 ${
-          done
-            ? 'bg-[#d8f3dc] text-[#004a31] hover:bg-[#c5ebcc]'
-            : 'bg-[#0051d5] text-white hover:bg-[#00236f]'
-        }`}
+        className={`${done ? BTN_DONE : BTN_PRIMARY} w-full sm:w-auto`}
       >
         <Icon name={done ? 'check_circle' : 'task_alt'} className="text-[18px]" />
         {done ? 'Completed (undo)' : 'Mark as completed'}
       </button>
       {failed && (
-        <p role="alert" className="text-xs text-[#ba1a1a] mt-1">
+        <p role="alert" className="text-sm text-bad mt-1">
           Could not save. Please try again.
         </p>
       )}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { LoadError, PageHeader } from '@/components/ui'
+import { LoadError, Page, PageHeader } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import NotesByLanguage from './NotesByLanguage'
 
@@ -7,12 +7,26 @@ export const metadata: Metadata = { title: 'Notes' }
 
 export default async function NotesPage() {
   const { supabase } = await requireUser()
-  const { data: notes, error } = await supabase.from('notes').select('module, language')
+  const [notes, progress] = await Promise.all([
+    supabase.from('notes').select('id, module, language'),
+    supabase.from('note_progress').select('note_id'),
+  ])
+  const done = new Set(progress.data?.map((p) => p.note_id))
 
   return (
-    <div className="p-6 md:p-8 max-w-5xl">
+    <Page>
       <PageHeader title="Notes" subtitle="Pick a language, then a module." />
-      {error ? <LoadError /> : <NotesByLanguage notes={notes} />}
-    </div>
+      {notes.error || progress.error ? (
+        <LoadError />
+      ) : (
+        <NotesByLanguage
+          notes={notes.data.map((n) => ({
+            module: n.module,
+            language: n.language,
+            done: done.has(n.id),
+          }))}
+        />
+      )}
+    </Page>
   )
 }

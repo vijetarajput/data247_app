@@ -1,17 +1,17 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Icon } from '@/components/ui'
+import { Icon, Logo } from '@/components/ui'
 
 /* ---------- Data ---------- */
 
 const NAV_ITEMS = [
-  { icon: 'space_dashboard', label: 'Dashboard', href: '/dashboard' },
-  { icon: 'menu_book', label: 'Notes', href: '/notes' },
-  { icon: 'quiz', label: 'MCQ Practice', href: '/mcq' },
-  { icon: 'play_circle', label: 'Video Lectures', href: '/videos' },
+  { icon: 'space_dashboard', label: 'Dashboard', short: 'Home', href: '/dashboard' },
+  { icon: 'menu_book', label: 'Notes', short: 'Notes', href: '/notes' },
+  { icon: 'quiz', label: 'MCQ Practice', short: 'MCQs', href: '/mcq' },
+  { icon: 'play_circle', label: 'Video Lectures', short: 'Videos', href: '/videos' },
 ]
 
 const BOTTOM_ITEMS = [
@@ -19,98 +19,49 @@ const BOTTOM_ITEMS = [
   { icon: 'settings', label: 'Settings', href: '/settings' },
 ]
 
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
 /* ---------- Components ---------- */
 
-function NavLink({
+function SideLink({
   icon,
   label,
   href,
   pathname,
-  onNavigate,
 }: {
   icon: string
   label: string
   href: string
   pathname: string
-  onNavigate?: () => void
 }) {
-  const active = pathname === href || pathname.startsWith(`${href}/`)
-
+  const active = isActive(pathname, href)
   return (
     <Link
       href={href}
-      onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
-      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-all text-sm font-medium ${
-        active
-          ? 'bg-[#eaedff] text-[#00236f]'
-          : 'text-[#444651] hover:bg-[#f2f3ff] hover:text-[#131b2e]'
+      className={`flex items-center gap-3 px-3.5 min-h-12 rounded-xl text-[15px] font-semibold transition-colors ${
+        active ? 'bg-white text-navy' : 'text-haze hover:bg-navy-soft hover:text-white'
       }`}
     >
-      <Icon name={icon} className="text-[22px]" />
+      <Icon name={icon} className={`text-[22px] ${active ? 'text-brand-ink' : ''}`} />
       {label}
     </Link>
   )
 }
 
-function Logo() {
+function Avatar({ name }: { name: string }) {
   return (
-    <div className="flex items-center">
-      <div className="w-8 h-8 rounded-lg bg-[#00236f] flex items-center justify-center">
-        <span className="text-white font-bold">D</span>
-      </div>
-      <span className="text-[#00236f] font-bold text-base ml-2">DATA247</span>
-    </div>
-  )
-}
-
-function SidebarContent({
-  pathname,
-  displayName,
-  onNavigate,
-}: {
-  pathname: string
-  displayName: string
-  onNavigate?: () => void
-}) {
-  return (
-    <>
-      <div className="p-5 border-b border-[#e2e7ff]">
-        <Logo />
-      </div>
-
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Main">
-        <p className="text-[10px] font-semibold text-[#757682] uppercase tracking-wider px-3 mb-2">
-          Core Navigation
-        </p>
-        {NAV_ITEMS.map((item) => (
-          <NavLink key={item.href} {...item} pathname={pathname} onNavigate={onNavigate} />
-        ))}
-      </nav>
-
-      <div className="p-3 border-t border-[#e2e7ff] space-y-1">
-        {BOTTOM_ITEMS.map((item) => (
-          <NavLink key={item.href} {...item} pathname={pathname} onNavigate={onNavigate} />
-        ))}
-        <Link
-          href="/settings"
-          onClick={onNavigate}
-          className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f2f3ff] transition-all"
-        >
-          <div className="w-8 h-8 rounded-full bg-[#dae2fd] flex items-center justify-center text-[#00236f] font-bold text-xs shrink-0">
-            {displayName.charAt(0).toUpperCase()}
-          </div>
-          <span className="text-sm font-medium text-[#131b2e] truncate">{displayName}</span>
-          <Icon name="chevron_right" className="text-[#757682] text-[18px] ml-auto" />
-        </Link>
-      </div>
-    </>
+    <span className="w-9 h-9 shrink-0 rounded-full bg-brand text-navy-deep font-bold flex items-center justify-center">
+      {name.charAt(0).toUpperCase()}
+    </span>
   )
 }
 
 /* ---------- Shell ---------- */
 
-/** Sidebar and mobile menu around every learner page. */
+/** Sidebar on large screens; top bar and tabs on phones. */
 export default function DashboardShell({
   displayName,
   children,
@@ -119,56 +70,80 @@ export default function DashboardShell({
   children: ReactNode
 }) {
   const pathname = usePathname()
-  const [mobileOpen, setMobileOpen] = useState(false)
-
-  // Close the mobile drawer whenever the route changes.
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#faf8ff]">
-      {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 shrink-0 bg-white border-r border-[#e2e7ff] flex-col h-full">
-        <SidebarContent pathname={pathname} displayName={displayName} />
+    <div className="min-h-dvh lg:pl-64">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 bg-navy text-white flex-col">
+        <Link href="/dashboard" className="px-6 h-20 flex items-center">
+          <Logo onDark className="text-2xl" />
+        </Link>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 space-y-1">
+          {NAV_ITEMS.map((item) => (
+            <SideLink key={item.href} {...item} pathname={pathname} />
+          ))}
+        </nav>
+        <div className="p-3 space-y-1">
+          {BOTTOM_ITEMS.map((item) => (
+            <SideLink key={item.href} {...item} pathname={pathname} />
+          ))}
+          <div className="flex items-center gap-3 px-3 pt-4 pb-2 mt-2 border-t border-navy-soft">
+            <Avatar name={displayName} />
+            <span className="font-semibold truncate">{displayName}</span>
+          </div>
+        </div>
       </aside>
 
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
-          <aside className="w-64 shrink-0 bg-white border-r border-[#e2e7ff] flex flex-col h-full shadow-xl">
-            <SidebarContent
-              pathname={pathname}
-              displayName={displayName}
-              onNavigate={() => setMobileOpen(false)}
-            />
-          </aside>
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMobileOpen(false)}
-            className="flex-1 bg-black/40"
-          />
-        </div>
-      )}
-
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile top bar */}
-        <header className="md:hidden h-14 shrink-0 bg-white border-b border-[#e2e7ff] px-4 flex items-center justify-between">
-          <Logo />
-          <button
-            type="button"
-            aria-label="Open menu"
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(true)}
-            className="flex items-center justify-center w-9 h-9 rounded-lg text-[#444651] hover:bg-[#f2f3ff] transition-colors"
+      <header className="lg:hidden sticky top-0 z-40 h-14 bg-navy text-white px-4 flex items-center justify-between">
+        <Link href="/dashboard">
+          <Logo onDark />
+        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href="/help"
+            aria-label="Help & Support"
+            className="w-11 h-11 flex items-center justify-center text-haze hover:text-white"
           >
-            <Icon name="menu" />
-          </button>
-        </header>
+            <Icon name="help_outline" />
+          </Link>
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className="w-11 h-11 flex items-center justify-center"
+          >
+            <Avatar name={displayName} />
+          </Link>
+        </div>
+      </header>
 
-        <main className="flex-1 overflow-y-auto">{children}</main>
-      </div>
+      <main className="pb-24 lg:pb-0">{children}</main>
+
+      <nav
+        aria-label="Main"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line grid grid-cols-4 pb-[env(safe-area-inset-bottom)]"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = isActive(pathname, item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              className={`h-16 flex flex-col items-center justify-center gap-0.5 text-[13px] font-semibold ${
+                active ? 'text-navy' : 'text-faint'
+              }`}
+            >
+              <span
+                className={`h-8 w-14 rounded-full flex items-center justify-center transition-colors ${
+                  active ? 'bg-brand text-navy-deep' : ''
+                }`}
+              >
+                <Icon name={item.icon} />
+              </span>
+              {item.short}
+            </Link>
+          )
+        })}
+      </nav>
     </div>
   )
 }

@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { BTN_DARK, BTN_QUIET, Icon, Logo } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 /* ---------- Types & constants ---------- */
@@ -20,33 +22,7 @@ const URL_ERRORS: Record<string, string> = {
   profile_failed: 'We could not load your profile. Please try again.',
 }
 
-const FEATURES = [
-  {
-    icon: 'menu_book',
-    title: 'Bilingual Study Notes',
-    body: 'Hindi and English notes for SQL, Python, Excel and Power BI',
-  },
-  {
-    icon: 'terminal',
-    title: 'MCQ Practice',
-    body: 'Module-wise questions with explanations',
-  },
-  {
-    icon: 'play_circle',
-    title: 'Video Lectures',
-    body: 'Module-wise lectures, free during launch',
-  },
-]
-
 /* ---------- Small components ---------- */
-
-function Icon({ name, className = '' }: { name: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
-      {name}
-    </span>
-  )
-}
 
 function Spinner({ className = 'border-white' }: { className?: string }) {
   return (
@@ -82,16 +58,14 @@ function GoogleLogo() {
 
 function inputClass(hasError: boolean) {
   return `w-full border ${
-    hasError
-      ? 'border-[#ba1a1a]'
-      : 'border-[#c5c5d3] focus:border-[#0051d5] focus:ring-1 focus:ring-[#0051d5]'
-  } rounded-lg px-3 py-2.5 text-sm focus:outline-none bg-white placeholder-[#757682]`
+    hasError ? 'border-bad' : 'border-line-strong'
+  } rounded-xl px-4 min-h-12 text-base bg-white placeholder-faint`
 }
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <p role="alert" className="text-[#ba1a1a] text-xs mt-1">
+    <p role="alert" className="text-bad text-sm mt-1.5">
       {message}
     </p>
   )
@@ -235,213 +209,209 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen">
-      {/* LEFT PANEL */}
-      <aside className="hidden lg:flex lg:w-5/12 bg-[#00236f] h-full min-h-screen flex-col justify-between p-10">
-        <div>
-          <div className="flex items-center">
-            <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-              <span className="text-white font-bold">D</span>
-            </div>
-            <span className="text-white font-bold text-lg ml-2">DATA247</span>
-          </div>
-
-          <h2 className="mt-12 text-white font-bold text-[28px] leading-[36px] max-w-xs">
-            Your Data Career Journey Starts Here
+    <div className="min-h-dvh lg:grid lg:grid-cols-2 bg-white">
+      <aside className="hidden lg:flex bg-navy text-white flex-col p-10 xl:p-14">
+        <Link href="/" className="self-start">
+          <Logo onDark className="text-2xl" />
+        </Link>
+        <div className="flex-1 flex flex-col justify-center w-full max-w-[460px] mx-auto py-8">
+          <Image
+            src="/student.webp"
+            alt=""
+            width={1100}
+            height={971}
+            sizes="460px"
+            preload
+            className="w-full h-auto rounded-3xl"
+          />
+          <h2 className="mt-8 font-display font-extrabold text-[40px] leading-[1.05] tracking-tight">
+            From college to cabin
           </h2>
-          <p className="mt-3 text-[#90a8ff] text-sm">
-            Simple preparation for data analytics careers, in Hindi and English.
+          <p className="mt-3 text-lg text-haze">
+            SQL, Python, Excel aur Power BI, aasaan Hinglish aur English mein.
           </p>
-
-          <ul className="mt-8 space-y-4">
-            {FEATURES.map((feature) => (
-              <li key={feature.title} className="flex items-start gap-3">
-                <div className="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center">
-                  <Icon name={feature.icon} className="text-white text-[18px]" />
-                </div>
-                <div>
-                  <p className="text-white text-sm font-semibold">{feature.title}</p>
-                  <p className="text-[#90a8ff] text-xs">{feature.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
-
-        <p className="text-[#444651] text-xs">© 2026 DATA247</p>
       </aside>
 
-      {/* RIGHT PANEL */}
-      <main className="w-full lg:w-7/12 bg-[#faf8ff] min-h-screen flex items-center justify-center p-6 md:p-12">
-        <div className="bg-white rounded-xl shadow-sm border border-[#e2e7ff] p-8 w-full max-w-md">
-          <h1 className="text-[#00236f] font-bold text-[22px]">Welcome to DATA247</h1>
-          <p className="text-[#444651] text-sm mt-1">
-            Sign in to your account or create a new one
-          </p>
+      <div className="min-h-dvh flex flex-col">
+        <header className="lg:hidden bg-navy h-16 px-4 sm:px-6 flex items-center">
+          <Link href="/">
+            <Logo onDark />
+          </Link>
+        </header>
+        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
+          <div className="w-full max-w-md">
+            <h1 className="font-display font-extrabold text-[30px] leading-tight tracking-tight text-navy">
+              {isSignUp ? 'Create your free account' : 'Welcome back'}
+            </h1>
+            <p className="text-muted mt-1.5">
+              {isSignUp ? 'Notes and MCQs are free.' : 'Log in and continue where you stopped.'}
+            </p>
 
-          <div role="tablist" className="mt-6 flex gap-6 border-b border-[#e2e7ff]">
-            {(
-              [
-                ['signin', 'Sign In'],
-                ['signup', 'Sign Up'],
-              ] as const
-            ).map(([tab, label]) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab}
-                onClick={() => switchTab(tab)}
-                className={
-                  activeTab === tab
-                    ? 'border-b-2 border-[#00236f] text-[#00236f] font-semibold text-sm pb-2 -mb-px'
-                    : 'text-[#444651] text-sm pb-2 hover:text-[#131b2e] transition-colors'
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+            <button
+              type="button"
+              onClick={handleGoogle}
+              disabled={busy}
+              className={`${BTN_QUIET} w-full mt-6`}
+            >
+              {isGoogleLoading ? <Spinner className="border-navy" /> : <GoogleLogo />}
+              Continue with Google
+            </button>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-6">
-            {isSignUp && (
-              <div>
-                <label htmlFor="name" className="block text-xs font-medium text-[#131b2e] mb-1">
-                  Full Name
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Your full name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value)
-                    clearField('name')
-                  }}
-                  aria-invalid={!!fieldErrors.name}
-                  className={inputClass(!!fieldErrors.name)}
-                />
-                <FieldError message={fieldErrors.name} />
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="email" className="block text-xs font-medium text-[#131b2e] mb-1">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value)
-                  clearField('email')
-                }}
-                aria-invalid={!!fieldErrors.email}
-                className={inputClass(!!fieldErrors.email)}
-              />
-              <FieldError message={fieldErrors.email} />
+            <div className="flex items-center gap-3 my-5">
+              <div className="flex-1 h-px bg-line" />
+              <span className="text-sm text-faint">or use email</span>
+              <div className="flex-1 h-px bg-line" />
             </div>
 
-            <div>
-              <div className="flex justify-between mb-1">
-                <label htmlFor="password" className="text-xs font-medium text-[#131b2e]">
-                  Password
+            <div
+              role="tablist"
+              aria-label="Account"
+              className="grid grid-cols-2 p-1 rounded-xl bg-line"
+            >
+              {(
+                [
+                  ['signin', 'Sign In'],
+                  ['signup', 'Sign Up'],
+                ] as const
+              ).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  onClick={() => switchTab(tab)}
+                  className={`min-h-11 rounded-lg font-bold text-[15px] transition-colors ${
+                    activeTab === tab
+                      ? 'bg-white text-navy shadow-card'
+                      : 'text-muted hover:text-navy'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-6">
+              {isSignUp && (
+                <div>
+                  <label htmlFor="name" className="block text-sm font-semibold text-ink mb-1.5">
+                    Full Name
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Your full name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value)
+                      clearField('name')
+                    }}
+                    aria-invalid={!!fieldErrors.name}
+                    className={inputClass(!!fieldErrors.name)}
+                  />
+                  <FieldError message={fieldErrors.name} />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="email" className="block text-sm font-semibold text-ink mb-1.5">
+                  Email address
                 </label>
-                {!isSignUp && (
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs text-[#0051d5] hover:underline"
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    clearField('email')
+                  }}
+                  aria-invalid={!!fieldErrors.email}
+                  className={inputClass(!!fieldErrors.email)}
+                />
+                <FieldError message={fieldErrors.email} />
+              </div>
+
+              <div>
+                <div className="flex justify-between mb-1.5">
+                  <label htmlFor="password" className="text-sm font-semibold text-ink">
+                    Password
+                  </label>
+                  {!isSignUp && (
+                    <Link
+                      href="/forgot-password"
+                      className="text-sm font-semibold text-azure hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      clearField('password')
+                    }}
+                    aria-invalid={!!fieldErrors.password}
+                    className={`${inputClass(!!fieldErrors.password)} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((show) => !show)}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-faint hover:text-ink transition-colors"
                   >
-                    Forgot password?
-                  </Link>
+                    <Icon
+                      name={showPassword ? 'visibility_off' : 'visibility'}
+                      className="text-[18px]"
+                    />
+                  </button>
+                </div>
+                {isSignUp && !fieldErrors.password && (
+                  <p className="text-sm text-faint mt-1.5">Minimum 8 characters</p>
+                )}
+                <FieldError message={fieldErrors.password} />
+              </div>
+
+              <div>
+                <button type="submit" disabled={busy} className={`${BTN_DARK} w-full mt-1`}>
+                  {isLoading && <Spinner />}
+                  {isSignUp ? 'Create Account' : 'Sign In'}
+                </button>
+                {error && (
+                  <p role="alert" className="text-bad text-sm mt-1.5">
+                    {error}
+                  </p>
+                )}
+                {notice && (
+                  <p role="status" className="text-good text-sm mt-1.5">
+                    {notice}
+                  </p>
                 )}
               </div>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    clearField('password')
-                  }}
-                  aria-invalid={!!fieldErrors.password}
-                  className={`${inputClass(!!fieldErrors.password)} pr-10`}
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword((show) => !show)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-[#757682] cursor-pointer hover:text-[#131b2e] transition-colors"
-                >
-                  <Icon
-                    name={showPassword ? 'visibility_off' : 'visibility'}
-                    className="text-[18px]"
-                  />
-                </button>
-              </div>
-              {isSignUp && !fieldErrors.password && (
-                <p className="text-xs text-[#757682] mt-1">Minimum 8 characters</p>
-              )}
-              <FieldError message={fieldErrors.password} />
-            </div>
+            </form>
 
-            <div>
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full mt-2 bg-[#00236f] text-white font-semibold text-sm py-3 rounded-lg hover:bg-[#1e3a8a] transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isLoading && <Spinner />}
-                {isSignUp ? 'Create Account' : 'Sign In'}
-              </button>
-              {error && (
-                <p role="alert" className="text-[#ba1a1a] text-xs mt-1">
-                  {error}
-                </p>
-              )}
-              {notice && (
-                <p role="status" className="text-[#004a31] text-xs mt-1">
-                  {notice}
-                </p>
-              )}
-            </div>
-          </form>
-
-          <div className="flex items-center gap-3 my-4">
-            <div className="flex-1 h-px bg-[#e2e7ff]" />
-            <span className="text-xs text-[#757682]">or</span>
-            <div className="flex-1 h-px bg-[#e2e7ff]" />
+            <p className="mt-6 text-center text-sm text-muted">
+              By continuing, you agree to our{' '}
+              <Link href="/privacy" className="text-azure hover:underline">
+                Privacy Policy
+              </Link>{' '}
+              and{' '}
+              <Link href="/terms" className="text-azure hover:underline">
+                Terms of Service
+              </Link>
+            </p>
           </div>
-
-          <button
-            type="button"
-            onClick={handleGoogle}
-            disabled={busy}
-            className="w-full border border-[#c5c5d3] bg-white text-[#131b2e] text-sm font-medium py-2.5 rounded-lg hover:bg-[#f2f3ff] transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            {isGoogleLoading ? <Spinner className="border-[#00236f]" /> : <GoogleLogo />}
-            Continue with Google
-          </button>
-
-          <p className="mt-4 text-center text-xs text-[#444651]">
-            By continuing, you agree to our{' '}
-            <Link href="/privacy" className="text-[#0051d5] hover:underline">
-              Privacy Policy
-            </Link>{' '}
-            and{' '}
-            <Link href="/terms" className="text-[#0051d5] hover:underline">
-              Terms of Service
-            </Link>
-          </p>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

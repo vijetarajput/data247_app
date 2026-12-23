@@ -1,12 +1,14 @@
 export type Language = 'hi' | 'en'
 
+export type ModuleSlug = 'sql' | 'python' | 'excel' | 'power-bi'
+
 export type Module = {
-  slug: string
+  slug: ModuleSlug
   name: string
   tagline: string
-  icon: string
-  iconBg: string
-  iconColor: string
+  /** Cover colour, and a text colour that is readable on it. */
+  cover: string
+  coverText: string
 }
 
 /** Slugs match the `module` column in the notes, mcqs and video_lectures tables. */
@@ -15,33 +17,29 @@ export const MODULES: Module[] = [
     slug: 'sql',
     name: 'SQL',
     tagline: 'Queries, JOINs, CTEs and window functions',
-    icon: 'storage',
-    iconBg: 'bg-[#dae2fd]',
-    iconColor: 'text-[#00236f]',
+    cover: 'bg-sql',
+    coverText: 'text-white',
   },
   {
     slug: 'python',
     name: 'Python',
     tagline: 'Basics, Pandas, NumPy and charts',
-    icon: 'code',
-    iconBg: 'bg-[#fff3e0]',
-    iconColor: 'text-[#e65100]',
+    cover: 'bg-python',
+    coverText: 'text-white',
   },
   {
     slug: 'excel',
     name: 'Excel',
     tagline: 'Business case studies, solved in Excel',
-    icon: 'table_chart',
-    iconBg: 'bg-[#d8f3dc]',
-    iconColor: 'text-[#004a31]',
+    cover: 'bg-excel',
+    coverText: 'text-white',
   },
   {
     slug: 'power-bi',
     name: 'Power BI',
     tagline: 'Data models, DAX and dashboards',
-    icon: 'bar_chart',
-    iconBg: 'bg-[#fce4ec]',
-    iconColor: 'text-[#c2185b]',
+    cover: 'bg-powerbi',
+    coverText: 'text-navy-deep',
   },
 ]
 

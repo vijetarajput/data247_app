@@ -9,57 +9,65 @@ import { LANGUAGES, MODULES, parseLanguage } from '@/lib/modules'
 export default function NotesByLanguage({
   notes,
 }: {
-  notes: { module: string; language: string }[]
+  notes: { module: string; language: string; done: boolean }[]
 }) {
   const lang = parseLanguage(useSearchParams().get('lang') ?? undefined)
 
+  const other = LANGUAGES.find((l) => l.value !== lang)!
+
   return (
     <>
-      <nav aria-label="Language" className="flex gap-2 mb-2">
-        {LANGUAGES.map((l) => {
-          const href = `/notes?lang=${l.value}`
-          return (
-            <Link
-              key={l.value}
-              href={href}
-              prefetch={false}
-              onNavigate={(e) => {
-                e.preventDefault()
-                window.history.replaceState(null, '', href)
-              }}
-              aria-current={l.value === lang ? 'page' : undefined}
-              className={`text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors ${
-                l.value === lang
-                  ? 'bg-[#00236f] text-white'
-                  : 'bg-white border border-[#e2e7ff] text-[#444651] hover:bg-[#f2f3ff]'
-              }`}
-            >
-              {l.label}
-            </Link>
-          )
-        })}
-      </nav>
-      <p className="text-xs text-[#757682] mb-6">
-        {lang === 'hi'
-          ? 'Hindi notes are written in Hinglish (Hindi in English letters).'
-          : 'Notes written in English.'}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-6">
+        <nav aria-label="Language" className="inline-flex p-1 rounded-xl bg-line">
+          {LANGUAGES.map((l) => {
+            const href = `/notes?lang=${l.value}`
+            return (
+              <Link
+                key={l.value}
+                href={href}
+                prefetch={false}
+                onNavigate={(e) => {
+                  e.preventDefault()
+                  window.history.replaceState(null, '', href)
+                }}
+                aria-current={l.value === lang ? 'page' : undefined}
+                className={`inline-flex items-center min-h-11 px-6 rounded-lg text-[15px] font-bold transition-colors ${
+                  l.value === lang ? 'bg-navy text-white' : 'text-muted hover:text-navy'
+                }`}
+              >
+                {l.label}
+              </Link>
+            )
+          })}
+        </nav>
+        <p className="text-sm text-muted">
+          {lang === 'hi'
+            ? 'Hindi notes are written in Hinglish (Hindi in English letters).'
+            : 'Notes written in English.'}
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {MODULES.map((module) => {
-          const count = notes.filter(
-            (n) => n.module === module.slug && n.language === lang
-          ).length
+          const list = notes.filter((n) => n.module === module.slug && n.language === lang)
+          const inOther = notes.some((n) => n.module === module.slug && n.language === other.value)
+          const useOther = list.length === 0 && inOther
+          const done = list.filter((n) => n.done).length
           return (
             <ModuleCard
               key={module.slug}
               module={module}
-              href={`/notes/${module.slug}?lang=${lang}`}
+              href={`/notes/${module.slug}?lang=${useOther ? other.value : lang}`}
+              progress={{ done, total: list.length }}
               status={
-                count > 0 ? (
-                  `${count} ${count === 1 ? 'note' : 'notes'}`
+                useOther ? (
+                  `Available in ${other.label}`
+                ) : list.length === 0 ? (
+                  <span className="text-faint">Coming soon</span>
+                ) : done > 0 ? (
+                  `${done} of ${list.length} notes done`
                 ) : (
-                  <span className="text-[#757682]">Coming soon</span>
+                  `${list.length} ${list.length === 1 ? 'note' : 'notes'}`
                 )
               }
             />

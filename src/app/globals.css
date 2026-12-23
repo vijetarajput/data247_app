@@ -1,14 +1,62 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-html,
-body {
-  overscroll-behavior: none;
+/* Brand colours come from the DATA247 logo: navy ground, white wordmark, orange tagline. */
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
+
+  --color-navy: #16264f;
+  --color-navy-soft: #243c66;
+  --color-navy-deep: #0f1b3a;
+  --color-haze: #b9c6e6;
+
+  /* Orange buttons take navy text. For orange text on white, use brand-ink. */
+  --color-brand: #ff7f3f;
+  --color-brand-hover: #ff9259;
+  --color-brand-soft: #fff0e7;
+  --color-brand-ink: #b4450c;
+
+  --color-azure: #1f5bd0;
+  --color-azure-soft: #e7eefc;
+
+  --color-ink: #14203c;
+  --color-muted: #505b75;
+  --color-faint: #667089;
+  --color-line: #e3e6ed;
+  --color-line-strong: #c9cfdc;
+  --color-ground: #f5f6f9;
+
+  --color-good: #0b6b45;
+  --color-good-soft: #dff5e9;
+  --color-bad: #b92525;
+  --color-bad-soft: #fde9e8;
+
+  /* One colour for each module, used on its cover everywhere. */
+  --color-sql: #2a62e0;
+  --color-python: #6547d9;
+  --color-excel: #0d7f54;
+  --color-powerbi: #ffc53a;
+
+  --shadow-card: 0 1px 2px rgb(20 32 60 / 0.05), 0 6px 20px -8px rgb(20 32 60 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(20 32 60 / 0.06), 0 18px 36px -14px rgb(20 32 60 / 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: #faf8ff;
-  color: #131b2e;
-  font-family: var(--font-inter), sans-serif;
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 @layer components {
@@ -29,6 +77,15 @@ body {
   }
 }
 
-::-webkit-scrollbar {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

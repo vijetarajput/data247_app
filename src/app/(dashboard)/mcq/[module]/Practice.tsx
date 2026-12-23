@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { BTN_PRIMARY, BTN_QUIET, CARD, Icon, ProgressBar, ProgressRing } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 export type Question = {
@@ -18,14 +20,18 @@ export type Question = {
 
 const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced']
 
-const PRIMARY =
-  'bg-[#0051d5] text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-[#00236f] transition-colors'
-
-export default function Practice({ questions }: { questions: Question[] }) {
+export default function Practice({
+  questions,
+  moduleSlug,
+}: {
+  questions: Question[]
+  moduleSlug: string
+}) {
   const [level, setLevel] = useState('All')
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [score, setScore] = useState(0)
+  const [toRevise, setToRevise] = useState<string[]>([])
   const [saveFailed, setSaveFailed] = useState(false)
 
   const list = level === 'All' ? questions : questions.filter((q) => q.difficulty === level)
@@ -36,6 +42,7 @@ export default function Practice({ questions }: { questions: Question[] }) {
     setIndex(0)
     setSelected(null)
     setScore(0)
+    setToRevise([])
     setSaveFailed(false)
   }
 
@@ -44,22 +51,27 @@ export default function Practice({ questions }: { questions: Question[] }) {
     const isCorrect = letter === current.correct_answer
     setSelected(letter)
     if (isCorrect) setScore((s) => s + 1)
-    const { error } = await createClient()
-      .from('mcq_answers')
-      .upsert({
-        mcq_id: current.id,
-        selected: letter,
-        is_correct: isCorrect,
-        answered_at: new Date().toISOString(),
-      })
+    else if (current.topic) setToRevise((t) => [...new Set([...t, current.topic])])
+    const { error } = await createClient().from('mcq_answers').upsert({
+      mcq_id: current.id,
+      selected: letter,
+      is_correct: isCorrect,
+      answered_at: new Date().toISOString(),
+    })
     setSaveFailed(!!error)
   }
 
   function optionStyle(letter: string) {
-    if (!selected) return 'border-[#e2e7ff] bg-white hover:border-[#0051d5]/40 hover:bg-[#f2f3ff]'
-    if (letter === current.correct_answer) return 'border-[#004a31] bg-[#d8f3dc]'
-    if (letter === selected) return 'border-[#ba1a1a] bg-[#ffdad6]'
-    return 'border-[#e2e7ff] bg-white opacity-60'
+    if (!selected) return 'border-line-strong bg-white hover:border-navy hover:bg-ground'
+    if (letter === current.correct_answer) return 'border-good bg-good-soft'
+    if (letter === selected) return 'border-bad bg-bad-soft'
+    return 'border-line bg-white text-faint'
+  }
+
+  function letterStyle(letter: string) {
+    if (selected && letter === current.correct_answer) return 'bg-good text-white'
+    if (selected === letter) return 'bg-bad text-white'
+    return 'bg-ground text-navy'
   }
 
   return (
@@ -71,10 +83,8 @@ export default function Practice({ questions }: { questions: Question[] }) {
             type="button"
             aria-pressed={l === level}
             onClick={() => restart(l)}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-              l === level
-                ? 'bg-[#00236f] text-white'
-                : 'bg-white border border-[#e2e7ff] text-[#444651] hover:bg-[#f2f3ff]'
+            className={`text-sm font-bold px-4 min-h-11 rounded-full transition-colors ${
+              l === level ? 'bg-navy text-white' : 'bg-white text-muted shadow-card hover:text-navy'
             }`}
           >
             {l}
@@ -83,26 +93,43 @@ export default function Practice({ questions }: { questions: Question[] }) {
       </div>
 
       {current ? (
-        <div className="bg-white rounded-xl border border-[#e2e7ff] shadow-sm p-5 md:p-6">
-          <p className="text-xs text-[#757682]">
-            Question {index + 1} of {list.length}
-            {current.topic && ` · ${current.topic}`} · {current.difficulty}
+        <div className={`${CARD} p-5 sm:p-8`}>
+          <div className="flex items-center justify-between gap-4 text-sm font-semibold text-muted">
+            <p>
+              Question {index + 1} of {list.length}
+            </p>
+            <p>{score} correct</p>
+          </div>
+          <ProgressBar
+            value={index + (selected ? 1 : 0)}
+            total={list.length}
+            label="Questions answered"
+            className="mt-2.5"
+          />
+
+          <p className="mt-6 text-sm font-semibold text-brand-ink">
+            {current.topic && `${current.topic} · `}
+            {current.difficulty}
           </p>
-          <h2 className="text-[#131b2e] font-semibold text-base mt-2 whitespace-pre-line">
+          <h2 className="font-semibold text-xl leading-snug mt-1.5 whitespace-pre-line">
             {current.question}
           </h2>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-6 space-y-3">
             {(['A', 'B', 'C', 'D'] as const).map((letter) => (
               <button
                 key={letter}
                 type="button"
                 disabled={!!selected}
                 onClick={() => choose(letter)}
-                className={`w-full flex items-start gap-3 text-left text-sm text-[#131b2e] p-3 rounded-lg border-2 transition-colors ${optionStyle(letter)}`}
+                className={`w-full flex items-center gap-4 text-left p-3 rounded-xl border-2 transition-colors ${optionStyle(letter)}`}
               >
-                <span className="font-semibold">{letter}.</span>
-                <span className="whitespace-pre-line">
+                <span
+                  className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center font-bold ${letterStyle(letter)}`}
+                >
+                  {letter}
+                </span>
+                <span className="min-w-0 break-words whitespace-pre-line">
                   {current[`option_${letter.toLowerCase()}` as keyof Question]}
                 </span>
               </button>
@@ -110,21 +137,30 @@ export default function Practice({ questions }: { questions: Question[] }) {
           </div>
 
           {selected && (
-            <div role="status" className="mt-4 rounded-lg bg-[#f2f3ff] p-4 text-sm text-[#444651]">
+            <div
+              role="status"
+              className={`mt-5 rounded-xl p-5 ${
+                selected === current.correct_answer ? 'bg-good-soft' : 'bg-bad-soft'
+              }`}
+            >
               <p
-                className={`font-semibold ${
-                  selected === current.correct_answer ? 'text-[#004a31]' : 'text-[#ba1a1a]'
+                className={`font-bold text-lg flex items-center gap-2 ${
+                  selected === current.correct_answer ? 'text-good' : 'text-bad'
                 }`}
               >
+                <Icon
+                  name={selected === current.correct_answer ? 'check_circle' : 'close'}
+                  className="text-[22px]"
+                />
                 {selected === current.correct_answer
                   ? 'Correct!'
                   : `Not quite. The answer is ${current.correct_answer}.`}
               </p>
               {current.explanation && (
-                <p className="mt-1 whitespace-pre-line">{current.explanation}</p>
+                <p className="mt-1.5 whitespace-pre-line">{current.explanation}</p>
               )}
               {saveFailed && (
-                <p className="mt-2 text-xs text-[#ba1a1a]">This answer was not saved.</p>
+                <p className="mt-2 text-sm font-semibold text-bad">This answer was not saved.</p>
               )}
             </div>
           )}
@@ -132,26 +168,50 @@ export default function Practice({ questions }: { questions: Question[] }) {
           {selected && (
             <button
               type="button"
-              className={`${PRIMARY} mt-4`}
+              className={`${BTN_PRIMARY} mt-5 w-full sm:w-auto`}
               onClick={() => {
                 setIndex(index + 1)
                 setSelected(null)
                 setSaveFailed(false)
               }}
             >
-              {index + 1 < list.length ? 'Next question →' : 'See result →'}
+              {index + 1 < list.length ? 'Next question' : 'See result'}
+              <Icon name="arrow_forward" className="text-[20px]" />
             </button>
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-[#e2e7ff] shadow-sm p-8 text-center">
-          <p className="text-sm text-[#444651]">Your score</p>
-          <p className="text-[#00236f] font-bold text-[40px]">
-            {score}/{list.length}
-          </p>
-          <button type="button" className={`${PRIMARY} mt-4`} onClick={() => restart(level)}>
-            Practice again
-          </button>
+        <div className={`${CARD} p-6 sm:p-10 flex flex-col items-center text-center`}>
+          <ProgressRing value={score} total={list.length} className="w-44 h-44">
+            <span className="font-display font-extrabold text-4xl text-navy">
+              {score}/{list.length}
+            </span>
+            <span className="text-muted">correct</span>
+          </ProgressRing>
+          {toRevise.length > 0 ? (
+            <>
+              <h2 className="font-display font-bold text-xl text-navy mt-6">Revise these topics</h2>
+              <ul className="mt-3 flex flex-wrap justify-center gap-2">
+                {toRevise.map((topic) => (
+                  <li key={topic} className="rounded-lg bg-brand-soft px-3 py-1.5 font-semibold">
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            score === list.length && (
+              <h2 className="font-display font-bold text-xl text-navy mt-6">All answers correct</h2>
+            )
+          )}
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <button type="button" className={BTN_PRIMARY} onClick={() => restart(level)}>
+              Practice again
+            </button>
+            <Link href={`/notes/${moduleSlug}`} className={BTN_QUIET}>
+              Open notes
+            </Link>
+          </div>
         </div>
       )}
     </div>

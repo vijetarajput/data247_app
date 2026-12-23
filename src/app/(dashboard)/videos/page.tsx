@@ -20,7 +20,7 @@ export default async function VideosPage() {
             status={
               <>
                 <s className="text-faint font-normal">₹{VIDEO_PRICE_INR}</s>{' '}
-                <span className="text-good">Free during launch</span>
+                <span className="text-azure">Free during launch</span>
               </>
             }
           />

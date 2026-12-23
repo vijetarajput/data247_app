@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { BackLink, CARD, EmptyState, LoadError, ModuleBanner, Page } from '@/components/ui'
+import { BackLink, CARD, EmptyState, LoadError, ModuleHeader, Page } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule, VIDEO_PRICE_INR } from '@/lib/modules'
 
@@ -24,21 +24,21 @@ export default async function ModuleVideosPage({ params }: Props) {
   return (
     <Page narrow>
       <BackLink href="/videos">All modules</BackLink>
-      <ModuleBanner module={mod} title={`${mod.name} video lectures`} subtitle={mod.tagline} />
+      <ModuleHeader module={mod} title={`${mod.name} video lectures`} subtitle={mod.tagline} />
 
       <section
         aria-label="Price"
-        className="mb-6 bg-navy text-white rounded-2xl p-5 sm:px-8 flex flex-wrap items-center justify-between gap-3"
+        className="mb-6 bg-azure-soft rounded-xl p-6 flex flex-wrap items-center justify-between gap-3"
       >
         <div>
-          <p className="font-display font-bold text-xl">Free during launch</p>
-          <p className="text-haze mt-0.5">
+          <p className="font-bold text-lg text-navy">Free during launch</p>
+          <p className="text-muted mt-0.5">
             Planned price ₹{VIDEO_PRICE_INR}. No payment needed now.
           </p>
         </div>
-        <p className="flex items-baseline gap-3 font-display">
-          <s className="text-haze text-xl">₹{VIDEO_PRICE_INR}</s>
-          <span className="text-brand font-extrabold text-[40px] leading-none">₹0</span>
+        <p className="flex items-baseline gap-3">
+          <s className="text-faint text-lg">₹{VIDEO_PRICE_INR}</s>
+          <span className="text-azure font-bold text-3xl leading-none">₹0</span>
         </p>
       </section>
 
@@ -60,7 +60,7 @@ export default async function ModuleVideosPage({ params }: Props) {
                 allowFullScreen
                 className="w-full aspect-video rounded-xl bg-navy-deep"
               />
-              <h2 className="font-display font-bold text-lg text-navy mt-4">
+              <h2 className="font-bold text-lg text-navy mt-4">
                 {i + 1}. {video.title}
               </h2>
               {video.description && <p className="text-muted mt-1">{video.description}</p>}

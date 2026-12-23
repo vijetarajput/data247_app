@@ -3,42 +3,26 @@
 /* Brand colours come from the DATA247 logo: navy ground, white wordmark, orange tagline. */
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
 
-  --color-navy: #16264f;
-  --color-navy-soft: #243c66;
-  --color-navy-deep: #0f1b3a;
-  --color-haze: #b9c6e6;
+  /* White and blue only. Red is kept for wrong answers and errors. */
+  --color-navy: #0c2a5c;
+  --color-navy-soft: #1b3f7d;
+  --color-navy-deep: #071d42;
+  --color-haze: #c3d4f0;
 
-  /* Orange buttons take navy text. For orange text on white, use brand-ink. */
-  --color-brand: #ff7f3f;
-  --color-brand-hover: #ff9259;
-  --color-brand-soft: #fff0e7;
-  --color-brand-ink: #b4450c;
+  --color-azure: #1a5cd0;
+  --color-azure-dark: #1449a8;
+  --color-azure-soft: #eaf1fd;
 
-  --color-azure: #1f5bd0;
-  --color-azure-soft: #e7eefc;
+  --color-ink: #14213a;
+  --color-muted: #4c5a75;
+  --color-faint: #64718b;
+  --color-line: #dfe5ef;
+  --color-line-strong: #c3ccdc;
+  --color-ground: #f6f8fc;
 
-  --color-ink: #14203c;
-  --color-muted: #505b75;
-  --color-faint: #667089;
-  --color-line: #e3e6ed;
-  --color-line-strong: #c9cfdc;
-  --color-ground: #f5f6f9;
-
-  --color-good: #0b6b45;
-  --color-good-soft: #dff5e9;
-  --color-bad: #b92525;
-  --color-bad-soft: #fde9e8;
-
-  /* One colour for each module, used on its cover everywhere. */
-  --color-sql: #2a62e0;
-  --color-python: #6547d9;
-  --color-excel: #0d7f54;
-  --color-powerbi: #ffc53a;
-
-  --shadow-card: 0 1px 2px rgb(20 32 60 / 0.05), 0 6px 20px -8px rgb(20 32 60 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(20 32 60 / 0.06), 0 18px 36px -14px rgb(20 32 60 / 0.28);
+  --color-bad: #b3261e;
+  --color-bad-soft: #fcedec;
 }
 
 html {
@@ -55,7 +39,7 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-brand);
+  outline: 3px solid var(--color-azure);
   outline-offset: 2px;
 }
 

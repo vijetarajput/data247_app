@@ -36,14 +36,14 @@ export default function PdfViewer({ url }: { url: string }) {
 
   if (failed) {
     return (
-      <p role="alert" className="bg-white rounded-2xl shadow-card p-8 text-muted">
+      <p role="alert" className="bg-white rounded-xl border border-line p-8 text-muted">
         This note could not be shown here. Use “Open PDF” above.
       </p>
     )
   }
   if (!doc) {
     return (
-      <p role="status" className="bg-white rounded-2xl shadow-card p-8 text-muted">
+      <p role="status" className="bg-white rounded-xl border border-line p-8 text-muted">
         Loading note…
       </p>
     )
@@ -102,7 +102,7 @@ function PdfPage({ doc, number }: { doc: PDFDocumentProxy; number: number }) {
       ref={canvasRef}
       role="img"
       aria-label={`Page ${number} of ${doc.numPages}`}
-      className="block w-full bg-white rounded-xl shadow-card"
+      className="block w-full bg-white rounded-xl border border-line"
       style={{ aspectRatio: '210 / 297' }}
     />
   )

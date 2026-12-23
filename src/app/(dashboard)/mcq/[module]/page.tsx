@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, EmptyState, LoadError, ModuleBanner, Page, TEXT_LINK } from '@/components/ui'
+import { BackLink, EmptyState, LoadError, ModuleHeader, Page, TEXT_LINK } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule } from '@/lib/modules'
 import Practice from './Practice'
@@ -34,7 +34,7 @@ export default async function ModuleMcqPage({ params }: Props) {
   return (
     <Page narrow>
       <BackLink href="/mcq">All modules</BackLink>
-      <ModuleBanner module={mod} title={`${mod.name} MCQs`} subtitle={mod.tagline} />
+      <ModuleHeader module={mod} title={`${mod.name} MCQs`} subtitle={mod.tagline} />
       {error ? (
         <LoadError />
       ) : questions.length === 0 ? (

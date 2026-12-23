@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { BTN_DARK, Icon } from '@/components/ui'
+import { BTN_PRIMARY, Icon } from '@/components/ui'
 
 const QUESTIONS = [
   {
@@ -31,53 +31,67 @@ const QUESTIONS = [
   },
 ]
 
-/** What the question describes, drawn. Shown until the visitor answers. */
-function QuestionPicture({ index }: { index: number }) {
-  if (index === 0) {
-    return (
-      <div className="flex items-center gap-4">
-        <div aria-hidden="true" className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-1 flex-1">
-          {Array.from({ length: 100 }, (_, i) => (
-            <span
-              key={i}
-              className={`aspect-square rounded-[3px] ${
-                i % 20 < 16 ? 'bg-sql' : 'border-[1.5px] border-line-strong'
-              }`}
-            />
-          ))}
-        </div>
-        <p className="w-24 text-sm text-muted leading-snug">
-          <strong className="text-sql">Blue</strong> rows me phone hai, khaali me NULL
-        </p>
-      </div>
-    )
-  }
-  if (index === 1) {
-    return (
-      <div className="flex items-center justify-center gap-5">
-        <svg viewBox="0 0 180 100" aria-hidden="true" className="h-24">
-          <circle cx="62" cy="50" r="46" className="fill-sql" fillOpacity="0.2" />
-          <circle cx="118" cy="50" r="46" className="fill-sql" fillOpacity="0.2" />
-          <path d="M90 13.5a46 46 0 0 1 0 73 46 46 0 0 1 0-73" className="fill-brand" />
-        </svg>
-        <p className="w-28 text-sm text-muted leading-snug">
-          Sirf <strong className="text-brand-ink">orange</strong> hissa chahiye
-        </p>
-      </div>
-    )
-  }
+type Sample = { caption: string; head: string[]; rows: string[][] }
+
+/** Sample rows for each question, shown until the visitor answers. */
+const SAMPLES: Sample[] = [
+  {
+    caption: 'customers (3 of 100 rows)',
+    head: ['id', 'name', 'phone'],
+    rows: [
+      ['1', 'Riya', '98xxx xxx01'],
+      ['2', 'Karan', 'NULL'],
+      ['3', 'Meera', '98xxx xxx03'],
+    ],
+  },
+  {
+    caption: 'customers and orders',
+    head: ['customers.id', 'orders.customer_id', 'match'],
+    rows: [
+      ['1', '1', 'yes'],
+      ['2', '', 'no'],
+      ['', '7', 'no'],
+    ],
+  },
+  {
+    caption: 'employees',
+    head: ['name', 'salary', 'dense_rank'],
+    rows: [
+      ['Riya', '90000', '?'],
+      ['Karan', '90000', '?'],
+      ['Meera', '85000', '?'],
+    ],
+  },
+]
+
+function SampleTable({ sample }: { sample: Sample }) {
   return (
-    <ul className="space-y-2 text-sm font-semibold tabular-nums">
-      {[90000, 90000, 85000].map((salary, i) => (
-        <li key={i} className="flex items-center gap-3">
-          <span className="w-12">{salary}</span>
-          <span className="flex-1">
-            <span className="block h-6 rounded-md bg-sql" style={{ width: `${salary / 1000}%` }} />
-          </span>
-          <span className="w-6 text-center text-brand-ink">?</span>
-        </li>
-      ))}
-    </ul>
+    <table className="w-full text-left text-[13px] sm:text-sm">
+      <caption className="text-left text-sm text-faint pb-2">{sample.caption}</caption>
+      <thead>
+        <tr className="bg-azure-soft text-navy">
+          {sample.head.map((h) => (
+            <th key={h} scope="col" className="font-semibold px-3 py-1.5">
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {sample.rows.map((row, i) => (
+          <tr key={i} className="border-b border-line">
+            {row.map((cell, j) => (
+              <td
+                key={j}
+                className={`px-3 py-1.5 tabular-nums ${cell === 'NULL' ? 'text-faint italic' : ''}`}
+              >
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 
@@ -90,20 +104,20 @@ export default function HeroQuiz() {
 
   function optionStyle(i: number) {
     if (selected === null) return 'border-line-strong hover:border-navy hover:bg-ground'
-    if (i === q.answer) return 'border-good bg-good-soft'
+    if (i === q.answer) return 'border-azure bg-azure-soft'
     if (i === selected) return 'border-bad bg-bad-soft'
     return 'border-line text-faint'
   }
 
   return (
-    <div className="bg-white text-ink rounded-2xl shadow-lift p-5 sm:p-6">
+    <div className="bg-white text-ink rounded-xl shadow-xl shadow-navy-deep/20 p-5 sm:p-6">
       <div className="flex items-center justify-between gap-4 text-sm">
         <p className="font-semibold text-muted">{q.topic}</p>
         <div className="flex gap-1.5" role="img" aria-label={`Question ${index + 1} of 3`}>
           {QUESTIONS.map((item, i) => (
             <span
               key={item.topic}
-              className={`h-2 w-7 rounded-full ${i <= index ? 'bg-brand' : 'bg-line'}`}
+              className={`h-2 w-7 rounded-full ${i <= index ? 'bg-azure' : 'bg-line'}`}
             />
           ))}
         </div>
@@ -118,11 +132,11 @@ export default function HeroQuiz() {
             type="button"
             disabled={selected !== null}
             onClick={() => setSelected(i)}
-            className={`min-h-13 rounded-xl border-2 px-3 py-2 text-left text-[15px] font-semibold flex items-center justify-between gap-2 transition-colors ${optionStyle(i)}`}
+            className={`min-h-13 rounded-xl border px-3 py-2 text-left text-[15px] font-semibold flex items-center justify-between gap-2 transition-colors ${optionStyle(i)}`}
           >
             {option}
             {selected !== null && i === q.answer && (
-              <Icon name="check_circle" className="text-[20px] text-good" />
+              <Icon name="check_circle" className="text-[20px] text-azure" />
             )}
           </button>
         ))}
@@ -130,25 +144,23 @@ export default function HeroQuiz() {
 
       <div role="status" className="mt-4 min-h-[9.5rem] flex flex-col justify-between gap-3">
         {selected === null ? (
-          <div className="flex-1 flex flex-col justify-center">
-            <QuestionPicture index={index} />
-          </div>
+          <SampleTable sample={SAMPLES[index]} />
         ) : (
           <>
             <p className="text-[15px] text-muted">
-              <strong className={selected === q.answer ? 'text-good' : 'text-bad'}>
+              <strong className={selected === q.answer ? 'text-azure' : 'text-bad'}>
                 {selected === q.answer ? 'Sahi jawab! ' : `Sahi jawab: ${q.options[q.answer]}. `}
               </strong>
               {q.explanation}
             </p>
             {isLast ? (
-              <Link href="/login" className={BTN_DARK}>
+              <Link href="/login" className={BTN_PRIMARY}>
                 Join free and keep learning
               </Link>
             ) : (
               <button
                 type="button"
-                className={BTN_DARK}
+                className={BTN_PRIMARY}
                 onClick={() => {
                   setIndex(index + 1)
                   setSelected(null)

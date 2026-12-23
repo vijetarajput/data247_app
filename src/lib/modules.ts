@@ -6,9 +6,7 @@ export type Module = {
   slug: ModuleSlug
   name: string
   tagline: string
-  /** Cover colour, and a text colour that is readable on it. */
-  cover: string
-  coverText: string
+  icon: string
 }
 
 /** Slugs match the `module` column in the notes, mcqs and video_lectures tables. */
@@ -17,29 +15,25 @@ export const MODULES: Module[] = [
     slug: 'sql',
     name: 'SQL',
     tagline: 'Queries, JOINs, CTEs and window functions',
-    cover: 'bg-sql',
-    coverText: 'text-white',
+    icon: 'storage',
   },
   {
     slug: 'python',
     name: 'Python',
     tagline: 'Basics, Pandas, NumPy and charts',
-    cover: 'bg-python',
-    coverText: 'text-white',
+    icon: 'code',
   },
   {
     slug: 'excel',
     name: 'Excel',
     tagline: 'Business case studies, solved in Excel',
-    cover: 'bg-excel',
-    coverText: 'text-white',
+    icon: 'table_chart',
   },
   {
     slug: 'power-bi',
     name: 'Power BI',
     tagline: 'Data models, DAX and dashboards',
-    cover: 'bg-powerbi',
-    coverText: 'text-navy-deep',
+    icon: 'bar_chart',
   },
 ]
 

@@ -67,7 +67,7 @@ export default async function NotePage({
                   Note {index + 1} of {list.length}
                 </p>
               )}
-              <h1 className="font-display font-extrabold text-[26px] lg:text-[32px] leading-tight tracking-tight text-navy">
+              <h1 className="font-bold text-[26px] lg:text-[32px] leading-tight tracking-tight text-navy">
                 {note.title}
               </h1>
             </div>
@@ -121,9 +121,9 @@ export default async function NotePage({
 
         <nav
           aria-label={`${mod.name} notes`}
-          className="hidden xl:block sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white rounded-2xl shadow-card p-3"
+          className="hidden xl:block sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white rounded-xl border border-line p-3"
         >
-          <p className="font-display font-bold text-navy px-3 py-2">{mod.name} notes</p>
+          <p className="font-bold text-navy px-3 py-2">{mod.name} notes</p>
           <ol>
             {list.map((n, i) => (
               <li key={n.id}>
@@ -133,7 +133,7 @@ export default async function NotePage({
                   aria-current={n.id === id ? 'page' : undefined}
                   className={`flex gap-3 rounded-lg px-3 py-2.5 text-sm ${
                     n.id === id
-                      ? 'bg-brand-soft font-bold text-navy'
+                      ? 'bg-azure-soft font-bold text-navy'
                       : 'text-muted hover:bg-ground hover:text-ink'
                   }`}
                 >

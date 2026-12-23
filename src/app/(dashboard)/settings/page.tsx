@@ -12,7 +12,7 @@ export default async function SettingsPage() {
     <Page narrow>
       <PageHeader title="Settings" subtitle="Your DATA247 account." />
       <section className={`${CARD} p-6`}>
-        <h2 className="font-display font-bold text-xl text-navy">Account</h2>
+        <h2 className="font-bold text-xl text-navy">Account</h2>
         <dl className="mt-4 divide-y divide-line">
           <div className="py-3 sm:flex">
             <dt className="text-muted sm:w-32">Name</dt>

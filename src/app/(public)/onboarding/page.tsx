@@ -45,8 +45,8 @@ const COURSES: Option[] = [
     subtitle: 'Build ML models and work with advanced data',
     tags: ['Python', 'Statistics', 'ML', 'Deep Learning', 'AI'],
     icon: 'psychology',
-    iconBg: 'bg-good-soft',
-    iconColor: 'text-good',
+    iconBg: 'bg-azure-soft',
+    iconColor: 'text-azure',
     comingSoon: true,
   },
   {
@@ -55,8 +55,8 @@ const COURSES: Option[] = [
     subtitle: 'Complete preparation for any data role',
     tags: ['All modules included', 'Best value'],
     icon: 'layers',
-    iconBg: 'bg-brand-soft',
-    iconColor: 'text-brand-ink',
+    iconBg: 'bg-azure-soft',
+    iconColor: 'text-azure',
     badge: 'Popular',
     comingSoon: true,
   },
@@ -78,8 +78,8 @@ const LEVELS: Option[] = [
     subtitle: 'Some knowledge, looking to go deeper',
     tags: ['Knows basics', 'Needs depth'],
     icon: 'trending_up',
-    iconBg: 'bg-good-soft',
-    iconColor: 'text-good',
+    iconBg: 'bg-azure-soft',
+    iconColor: 'text-azure',
   },
   {
     value: 'advanced',
@@ -87,19 +87,19 @@ const LEVELS: Option[] = [
     subtitle: 'Strong foundation, need interview readiness',
     tags: ['Interview prep focus', 'Advanced topics'],
     icon: 'workspace_premium',
-    iconBg: 'bg-brand-soft',
-    iconColor: 'text-brand-ink',
+    iconBg: 'bg-azure-soft',
+    iconColor: 'text-azure',
   },
 ]
 
 const GOALS: GoalOption[] = [
   { value: 'new-job', title: 'Get a new job', icon: 'work', iconColor: 'text-navy' },
-  { value: 'switch-careers', title: 'Switch careers', icon: 'sync_alt', iconColor: 'text-good' },
+  { value: 'switch-careers', title: 'Switch careers', icon: 'sync_alt', iconColor: 'text-azure' },
   {
     value: 'upskill',
     title: 'Upskill at current job',
     icon: 'trending_up',
-    iconColor: 'text-brand-ink',
+    iconColor: 'text-azure',
   },
   { value: 'freelancing', title: 'Freelancing', icon: 'laptop', iconColor: 'text-azure' },
 ]
@@ -116,21 +116,21 @@ function Spinner() {
   return (
     <span
       aria-hidden="true"
-      className="animate-spin border-2 border-navy-deep border-t-transparent rounded-full w-4 h-4"
+      className="animate-spin border-2 border-white border-t-transparent rounded-full w-4 h-4"
     />
   )
 }
 
 function cardState(selected: boolean) {
   return selected
-    ? 'border-brand bg-brand-soft'
+    ? 'border-azure bg-azure-soft'
     : 'border-line bg-white hover:border-line-strong hover:bg-ground'
 }
 
 function CheckBadge() {
   return (
-    <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-brand flex items-center justify-center">
-      <Icon name="check" className="text-navy-deep text-[16px]" />
+    <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-azure flex items-center justify-center">
+      <Icon name="check" className="text-white text-[16px]" />
     </span>
   )
 }
@@ -175,7 +175,7 @@ function OptionCard({
               </span>
             ) : (
               option.badge && (
-                <span className="bg-brand text-navy-deep text-[13px] font-semibold px-2 py-0.5 rounded-md ml-2">
+                <span className="bg-azure text-white text-[13px] font-semibold px-2 py-0.5 rounded-md ml-2">
                   {option.badge}
                 </span>
               )
@@ -201,9 +201,7 @@ function OptionCard({
 function StepHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <>
-      <h1 className="font-display font-extrabold text-[26px] leading-tight tracking-tight text-navy">
-        {title}
-      </h1>
+      <h1 className="font-bold text-[26px] leading-tight tracking-tight text-navy">{title}</h1>
       <p className="text-muted mt-1.5 mb-6">{subtitle}</p>
     </>
   )
@@ -341,7 +339,7 @@ export default function OnboardingPage() {
         <span
           role="status"
           aria-label="Loading"
-          className="animate-spin border-2 border-brand border-t-transparent rounded-full w-6 h-6"
+          className="animate-spin border-2 border-azure border-t-transparent rounded-full w-6 h-6"
         />
       </div>
     )
@@ -350,15 +348,15 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-dvh bg-ground flex flex-col">
       {/* Top bar */}
-      <header className="h-16 bg-navy px-4 sm:px-6 lg:px-10 flex items-center justify-between">
-        <Logo onDark />
-        <span className="text-sm text-haze font-semibold">Step {currentStep} of 3</span>
+      <header className="h-16 bg-white border-b border-line px-4 sm:px-6 lg:px-10 flex items-center justify-between">
+        <Logo />
+        <span className="text-sm text-muted font-medium">Step {currentStep} of 3</span>
       </header>
 
       {/* Progress bar */}
-      <div className="w-full h-1.5 bg-navy-soft">
+      <div className="w-full h-1.5 bg-line">
         <div
-          className={`h-full bg-brand transition-all duration-500 ${PROGRESS_WIDTH[currentStep]}`}
+          className={`h-full bg-azure transition-all duration-500 ${PROGRESS_WIDTH[currentStep]}`}
         />
       </div>
 

@@ -23,7 +23,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - 29 HTML mockups of the original v3.0 screens (`mockups/`, 7 Oct 2026)
 
 ### New look (23 December 2026)
-- Navy and orange from the DATA247 logo, Montserrat headings, and a coloured cover for each module
+- White and blue throughout; red only for wrong answers and errors
 - Landing page with three questions that visitors can answer before joining
 - Dashboard shows the next note to read, progress by module and the last 7 days
 - Bottom tabs on phones, a list of notes beside the reader, and topics to revise after an MCQ round

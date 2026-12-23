@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { BTN_DARK, BTN_QUIET, Icon, Logo } from '@/components/ui'
+import { BTN_PRIMARY, BTN_QUIET, Icon, Logo } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 /* ---------- Types & constants ---------- */
@@ -21,6 +20,12 @@ const URL_ERRORS: Record<string, string> = {
   auth_failed: 'Sign in failed. Please try again.',
   profile_failed: 'We could not load your profile. Please try again.',
 }
+
+const FEATURES = [
+  { icon: 'menu_book', title: 'Notes', body: 'Topic by topic, for all four modules' },
+  { icon: 'quiz', title: 'MCQ practice', body: 'Questions with explanations' },
+  { icon: 'play_circle', title: 'Video lectures', body: 'Coming soon, free during launch' },
+]
 
 /* ---------- Small components ---------- */
 
@@ -59,7 +64,7 @@ function GoogleLogo() {
 function inputClass(hasError: boolean) {
   return `w-full border ${
     hasError ? 'border-bad' : 'border-line-strong'
-  } rounded-xl px-4 min-h-12 text-base bg-white placeholder-faint`
+  } rounded-lg px-3.5 min-h-11 text-base bg-white placeholder-faint`
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -214,34 +219,37 @@ export default function LoginPage() {
         <Link href="/" className="self-start">
           <Logo onDark className="text-2xl" />
         </Link>
-        <div className="flex-1 flex flex-col justify-center w-full max-w-[460px] mx-auto py-8">
-          <Image
-            src="/student.webp"
-            alt=""
-            width={1100}
-            height={971}
-            sizes="460px"
-            preload
-            className="w-full h-auto rounded-3xl"
-          />
-          <h2 className="mt-8 font-display font-extrabold text-[40px] leading-[1.05] tracking-tight">
-            From college to cabin
+        <div className="flex-1 flex flex-col justify-center w-full max-w-md">
+          <h2 className="font-bold text-[36px] leading-[1.15] tracking-tight">
+            Prepare for a data analyst career
           </h2>
-          <p className="mt-3 text-lg text-haze">
-            SQL, Python, Excel aur Power BI, aasaan Hinglish aur English mein.
+          <p className="mt-4 text-lg text-haze">
+            SQL and Python in Hinglish. Excel and Power BI in English.
           </p>
+          <ul className="mt-10 border-t border-navy-soft">
+            {FEATURES.map((f) => (
+              <li key={f.title} className="flex gap-4 py-4 border-b border-navy-soft">
+                <Icon name={f.icon} className="text-haze" />
+                <div>
+                  <p className="font-semibold">{f.title}</p>
+                  <p className="text-[15px] text-haze">{f.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
+        <p className="text-sm text-haze">© 2026 DATA247</p>
       </aside>
 
       <div className="min-h-dvh flex flex-col">
-        <header className="lg:hidden bg-navy h-16 px-4 sm:px-6 flex items-center">
+        <header className="lg:hidden border-b border-line h-16 px-4 sm:px-6 flex items-center">
           <Link href="/">
-            <Logo onDark />
+            <Logo />
           </Link>
         </header>
         <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
           <div className="w-full max-w-md">
-            <h1 className="font-display font-extrabold text-[30px] leading-tight tracking-tight text-navy">
+            <h1 className="font-bold text-[30px] leading-tight tracking-tight text-navy">
               {isSignUp ? 'Create your free account' : 'Welcome back'}
             </h1>
             <p className="text-muted mt-1.5">
@@ -283,7 +291,7 @@ export default function LoginPage() {
                   onClick={() => switchTab(tab)}
                   className={`min-h-11 rounded-lg font-bold text-[15px] transition-colors ${
                     activeTab === tab
-                      ? 'bg-white text-navy shadow-card'
+                      ? 'bg-white text-navy border border-line'
                       : 'text-muted hover:text-navy'
                   }`}
                 >
@@ -382,7 +390,7 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <button type="submit" disabled={busy} className={`${BTN_DARK} w-full mt-1`}>
+                <button type="submit" disabled={busy} className={`${BTN_PRIMARY} w-full mt-1`}>
                   {isLoading && <Spinner />}
                   {isSignUp ? 'Create Account' : 'Sign In'}
                 </button>
@@ -392,7 +400,7 @@ export default function LoginPage() {
                   </p>
                 )}
                 {notice && (
-                  <p role="status" className="text-good text-sm mt-1.5">
+                  <p role="status" className="text-azure text-sm mt-1.5">
                     {notice}
                   </p>
                 )}

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { CoverArt } from '@/components/cover-art'
 import {
   BTN_PRIMARY,
   CARD,
@@ -60,6 +59,7 @@ export default async function DashboardPage() {
   const doneCount = all.filter((n) => done.has(n.id)).length
   const next = findNext(all, done, progress.data[0]?.note_id)
   const nextModule = next && getModule(next.module)
+  const track = all.filter((n) => n.module === next?.module && n.language === next.language)
 
   const activeDays = new Set([
     ...progress.data.map((p) => dayKey(new Date(p.completed_at))),
@@ -70,38 +70,37 @@ export default async function DashboardPage() {
 
   return (
     <Page>
-      <h1 className="font-display font-extrabold text-[28px] lg:text-[34px] leading-tight tracking-tight text-navy mb-6">
-        {name ? `Namaste, ${name}` : 'Namaste'}
+      <h1 className="font-bold text-[26px] lg:text-[30px] leading-tight tracking-tight text-navy mb-6">
+        {name ? `Welcome, ${name}` : 'Welcome'}
       </h1>
 
       {next && nextModule ? (
         <section
           aria-label="Next note"
-          className={`relative overflow-hidden rounded-2xl ${nextModule.cover} ${nextModule.coverText}`}
+          className="rounded-xl bg-navy text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
         >
-          <CoverArt
-            slug={nextModule.slug}
-            className="hidden md:block absolute right-10 top-8 w-[340px] h-auto"
-          />
-          <div className="relative p-6 sm:p-8 md:pr-[400px] md:min-h-60 flex flex-col items-start justify-center">
-            <p className="font-semibold">
+          <div className="min-w-0 md:max-w-xl">
+            <p className="text-haze">
               {doneCount > 0 ? 'Continue' : 'Start with'} {nextModule.name}
             </p>
-            <h2 className="font-display font-extrabold text-[26px] sm:text-[32px] leading-tight mt-1">
+            <h2 className="font-bold text-2xl sm:text-[28px] leading-tight tracking-tight mt-1">
               {next.title}
             </h2>
-            <Link
-              href={`/notes/${next.module}/${next.id}`}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white text-navy font-bold px-6 min-h-12 hover:bg-azure-soft transition-colors"
-            >
-              Read this note
-              <Icon name="arrow_forward" className="text-[20px]" />
-            </Link>
+            <p className="mt-2 text-haze text-[15px]">
+              Note {track.findIndex((n) => n.id === next.id) + 1} of {track.length}
+            </p>
           </div>
+          <Link
+            href={`/notes/${next.module}/${next.id}`}
+            className="shrink-0 self-start md:self-auto inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
+          >
+            Read this note
+            <Icon name="arrow_forward" className="text-[20px]" />
+          </Link>
         </section>
       ) : (
-        <section className="rounded-2xl bg-navy text-white p-6 sm:p-8">
-          <h2 className="font-display font-extrabold text-[26px]">
+        <section className="rounded-xl bg-navy text-white p-6 sm:p-8">
+          <h2 className="font-bold text-[26px]">
             {all.length > 0 ? 'You have completed every note' : 'Notes are on their way'}
           </h2>
           <Link href="/mcq" className={`${BTN_PRIMARY} mt-5`}>
@@ -112,10 +111,10 @@ export default async function DashboardPage() {
 
       <div className="grid lg:grid-cols-[1.15fr_1fr] gap-5 mt-5">
         <section className={`${CARD} p-6 flex flex-col`}>
-          <h2 className="font-display font-bold text-xl text-navy">Your notes</h2>
+          <h2 className="font-bold text-lg text-navy">Your notes</h2>
           <div className="mt-5 flex-1 flex flex-col sm:flex-row items-center gap-7">
             <ProgressRing value={doneCount} total={all.length} className="w-36 h-36">
-              <span className="font-display font-extrabold text-3xl text-navy">{doneCount}</span>
+              <span className="font-bold text-3xl text-navy">{doneCount}</span>
               <span className="text-sm text-muted">of {all.length}</span>
             </ProgressRing>
             <ul className="w-full space-y-3.5">
@@ -149,15 +148,15 @@ export default async function DashboardPage() {
 
         <div className="grid gap-5">
           <section className={`${CARD} p-6`}>
-            <h2 className="font-display font-bold text-xl text-navy">Last 7 days</h2>
+            <h2 className="font-bold text-lg text-navy">Last 7 days</h2>
             <ol className="mt-4 grid grid-cols-7 gap-1.5">
               {week.days.map((day) => {
                 const active = activeDays.has(day.key)
                 return (
                   <li key={day.key} className="text-center">
                     <span
-                      className={`mx-auto w-9 h-9 rounded-full flex items-center justify-center ${
-                        active ? 'bg-brand text-navy-deep' : 'bg-ground text-faint'
+                      className={`mx-auto w-9 h-9 rounded-lg flex items-center justify-center ${
+                        active ? 'bg-azure text-white' : 'bg-ground text-faint'
                       }`}
                     >
                       {active ? (
@@ -175,13 +174,11 @@ export default async function DashboardPage() {
           </section>
 
           <section className={`${CARD} p-6`}>
-            <h2 className="font-display font-bold text-xl text-navy">MCQ practice</h2>
+            <h2 className="font-bold text-lg text-navy">MCQ practice</h2>
             {answeredCount > 0 ? (
               <>
                 <p className="mt-2 text-muted">
-                  <strong className="font-display font-extrabold text-3xl text-navy mr-1.5">
-                    {correctCount}
-                  </strong>
+                  <strong className="font-bold text-3xl text-navy mr-1.5">{correctCount}</strong>
                   correct out of {answeredCount} answered
                 </p>
                 <ProgressBar

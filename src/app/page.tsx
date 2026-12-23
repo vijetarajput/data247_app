@@ -1,9 +1,7 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import HeroQuiz from '@/components/HeroQuiz'
-import { CoverArt } from '@/components/cover-art'
-import { BTN_PRIMARY, Icon, Logo } from '@/components/ui'
-import { MODULES, VIDEO_PRICE_INR, type ModuleSlug } from '@/lib/modules'
+import { BTN_PRIMARY, CARD, Icon, Logo, ModuleIcon } from '@/components/ui'
+import { MODULES, VIDEO_PRICE_INR, type Language, type ModuleSlug } from '@/lib/modules'
 
 /* ---------- Data ---------- */
 
@@ -14,12 +12,44 @@ const NAV_LINKS = [
 ]
 
 /** Published notes for each module. Update when more are added. */
-const NOTES: Record<ModuleSlug, string> = {
-  sql: '12 notes in Hinglish',
-  python: '14 notes in Hinglish',
-  excel: '14 notes in English',
-  'power-bi': '32 notes in English',
+const CONTENT: Record<ModuleSlug, { count: number; lang: Language; topics: string[] }> = {
+  sql: {
+    count: 12,
+    lang: 'hi',
+    topics: ['GROUP BY', 'JOINs', 'Subqueries', 'CASE WHEN', 'CTEs', 'Window functions'],
+  },
+  python: {
+    count: 14,
+    lang: 'hi',
+    topics: ['Functions', 'Pandas', 'Data cleaning', 'NumPy', 'Matplotlib', 'Seaborn'],
+  },
+  excel: {
+    count: 14,
+    lang: 'en',
+    topics: [
+      'Monthly sales',
+      'Store ranking',
+      'Profit margin',
+      'Sales targets',
+      'Discounts',
+      'Loyalty programme',
+    ],
+  },
+  'power-bi': {
+    count: 32,
+    lang: 'en',
+    topics: [
+      'Data models',
+      'CALCULATE',
+      'Time intelligence',
+      'Row-level security',
+      'Performance',
+      'PL-300 mapping',
+    ],
+  },
 }
+
+const NOTE_COUNT = Object.values(CONTENT).reduce((sum, m) => sum + m.count, 0)
 
 const PRICING_ROWS = [
   { label: 'Notes', detail: 'All four modules', value: 'Free' },
@@ -38,32 +68,29 @@ const FOOTER_LINKS = [
 ]
 
 const WRAP = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-10'
-const H2 = 'font-display font-extrabold text-[30px] sm:text-[40px] leading-[1.1] tracking-tight'
+const H2 = 'font-bold text-[28px] sm:text-[36px] leading-tight tracking-tight text-navy'
 
 /* ---------- Sections ---------- */
 
 function Navbar() {
   return (
-    <header className="sticky top-0 z-50 bg-navy text-white">
+    <header className="sticky top-0 z-50 bg-white border-b border-line">
       <nav aria-label="Main" className={`${WRAP} h-16 flex items-center justify-between gap-4`}>
         <a href="#top" aria-label="DATA247 home">
-          <Logo onDark />
+          <Logo />
         </a>
         <div className="hidden md:flex items-center gap-8">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-[15px] font-medium text-haze hover:text-white transition-colors"
+              className="text-[15px] font-medium text-muted hover:text-navy transition-colors"
             >
               {link.label}
             </a>
           ))}
         </div>
-        <Link
-          href="/login"
-          className="rounded-xl bg-white text-navy font-bold text-[15px] px-4 min-h-11 inline-flex items-center hover:bg-azure-soft transition-colors"
-        >
+        <Link href="/login" className={BTN_PRIMARY}>
           Log in
         </Link>
       </nav>
@@ -71,45 +98,47 @@ function Navbar() {
   )
 }
 
-/** Columns that rise from left to right behind the first screen. */
-function RisingColumns() {
-  const heights = [10, 15, 13, 21, 26, 24, 34, 42, 40, 53, 64, 80]
-  return (
-    <div aria-hidden="true" className="absolute inset-0 flex items-end gap-2 sm:gap-4 px-2 sm:px-4">
-      {heights.map((h, i) => (
-        <div key={i} className="flex-1 rounded-t-lg bg-navy-soft" style={{ height: `${h}%` }} />
-      ))}
-    </div>
-  )
-}
-
 function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden bg-navy text-white">
-      <RisingColumns />
+    <section id="top" className="bg-navy text-white">
       <div
-        className={`${WRAP} relative py-12 lg:py-20 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-14 items-center`}
+        className={`${WRAP} py-12 lg:py-20 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-16 items-center`}
       >
         <div>
-          <h1 className="font-display font-extrabold text-[44px] sm:text-[60px] lg:text-[68px] leading-[1.02] tracking-tight">
-            From college to cabin
+          <h1 className="font-bold text-[38px] sm:text-[50px] lg:text-[54px] leading-[1.08] tracking-tight">
+            Learn data analytics in Hinglish and English
           </h1>
-          <p className="mt-5 text-lg sm:text-xl leading-relaxed text-[#dbe3f5] max-w-lg">
-            SQL, Python, Excel aur Power BI seekho, aasaan Hinglish aur English mein. Notes padho,
-            MCQ solve karo, aur data analyst interview ke liye taiyar ho jao.
+          <p className="mt-5 text-lg leading-relaxed text-haze max-w-lg">
+            Structured notes and practice questions in SQL, Python, Excel and Power BI, for
+            students, freshers and career switchers in India.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/login" className={`${BTN_PRIMARY} min-h-14 px-7 text-base`}>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
+            >
               Start learning free
               <Icon name="arrow_forward" className="text-[20px]" />
             </Link>
             <a
               href="#modules"
-              className="min-h-11 inline-flex items-center font-semibold underline underline-offset-[6px] decoration-haze hover:decoration-white"
+              className="min-h-11 inline-flex items-center font-semibold hover:underline underline-offset-4"
             >
-              See all modules
+              View modules
             </a>
           </div>
+          <dl className="mt-10 pt-6 border-t border-navy-soft flex gap-10">
+            {[
+              { label: 'Notes', value: NOTE_COUNT },
+              { label: 'Modules', value: MODULES.length },
+              { label: 'Price at launch', value: '₹0' },
+            ].map((item) => (
+              <div key={item.label} className="flex flex-col-reverse">
+                <dt className="text-[15px] text-haze">{item.label}</dt>
+                <dd className="font-bold text-2xl">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <HeroQuiz />
       </div>
@@ -119,33 +148,46 @@ function Hero() {
 
 function Modules() {
   return (
-    <section id="modules" className="bg-white py-16 lg:py-24 scroll-mt-16">
+    <section id="modules" className="py-16 lg:py-24 scroll-mt-16">
       <div className={WRAP}>
-        <h2 className={`${H2} text-navy`}>Four skills every data analyst uses</h2>
+        <h2 className={H2}>The four core skills of a data analyst</h2>
         <p className="mt-3 text-lg text-muted max-w-2xl">
-          Har module ke notes basics se shuru hote hain aur ek ek topic karke aage badhte hain.
+          Each module is a set of notes that you read in order, one topic at a time.
         </p>
-        <div className="mt-10 grid sm:grid-cols-2 gap-5">
-          {MODULES.map((module) => (
-            <Link
-              key={module.slug}
-              href={`/notes/${module.slug}?lang=${
-                module.slug === 'sql' || module.slug === 'python' ? 'hi' : 'en'
-              }`}
-              prefetch={false}
-              className={`group relative overflow-hidden rounded-3xl p-6 sm:p-8 h-[330px] sm:h-[380px] ${module.cover} ${module.coverText}`}
-            >
-              <h3 className="font-display font-extrabold text-[32px] leading-none">
-                {module.name}
-              </h3>
-              <p className="mt-2">{module.tagline}</p>
-              <p className="mt-1 font-bold">{NOTES[module.slug]}</p>
-              <CoverArt
-                slug={module.slug}
-                className="absolute right-0 sm:right-4 -bottom-6 w-[min(86%,350px)] h-auto group-hover:-translate-y-2 transition-transform duration-300"
-              />
-            </Link>
-          ))}
+        <div className="mt-10 grid md:grid-cols-2 gap-5">
+          {MODULES.map((module) => {
+            const { count, lang, topics } = CONTENT[module.slug]
+            return (
+              <Link
+                key={module.slug}
+                href={`/notes/${module.slug}?lang=${lang}`}
+                prefetch={false}
+                className={`${CARD} p-6 sm:p-7 flex flex-col hover:border-azure transition-colors`}
+              >
+                <div className="flex items-start gap-4">
+                  <ModuleIcon module={module} />
+                  <div>
+                    <h3 className="font-bold text-xl text-navy">{module.name}</h3>
+                    <p className="text-muted">
+                      {count} notes in {lang === 'hi' ? 'Hinglish' : 'English'}
+                    </p>
+                  </div>
+                </div>
+                <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[15px]">
+                  {topics.map((topic) => (
+                    <li key={topic} className="flex items-start gap-2">
+                      <Icon name="check" className="text-[20px] text-azure" />
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 pt-5 border-t border-line flex items-center justify-between font-semibold text-azure">
+                  View {module.name} notes
+                  <Icon name="arrow_forward" className="text-[20px]" />
+                </p>
+              </Link>
+            )
+          })}
         </div>
       </div>
     </section>
@@ -154,17 +196,17 @@ function Modules() {
 
 function StepNotes() {
   return (
-    <div className="bg-white text-ink rounded-2xl p-5">
+    <div className={`${CARD} p-5 flex-1`}>
       <p className="font-bold">INNER JOIN kya hai?</p>
       <p className="text-[15px] text-muted mt-1">
         Dono tables ki sirf matching rows milti hain. Match nahi, to row nahi.
       </p>
-      <pre className="mt-3 rounded-xl bg-navy-deep text-[#dbe3f5] text-[13px] leading-6 p-4 overflow-x-auto">
-        <span className="text-brand">SELECT</span> c.name, o.amount{'\n'}
-        <span className="text-brand">FROM</span> customers c{'\n'}
-        <span className="text-brand">INNER JOIN</span> orders o{'\n'}
+      <pre className="mt-3 rounded-xl bg-navy-deep text-white text-[13px] leading-6 p-4 overflow-x-auto">
+        <span className="text-[#8db8ff]">SELECT</span> c.name, o.amount{'\n'}
+        <span className="text-[#8db8ff]">FROM</span> customers c{'\n'}
+        <span className="text-[#8db8ff]">INNER JOIN</span> orders o{'\n'}
         {'  '}
-        <span className="text-brand">ON</span> c.id = o.customer_id;
+        <span className="text-[#8db8ff]">ON</span> c.id = o.customer_id;
       </pre>
     </div>
   )
@@ -173,20 +215,22 @@ function StepNotes() {
 function StepPractice() {
   const options = [
     { text: 'LOWER()', style: 'border-line text-faint' },
-    { text: 'UPPER()', style: 'border-good bg-good-soft' },
+    { text: 'UPPER()', style: 'border-azure bg-azure-soft' },
     { text: 'TRIM()', style: 'border-line text-faint' },
   ]
   return (
-    <div className="bg-white text-ink rounded-2xl p-5">
+    <div className={`${CARD} p-5 flex-1`}>
       <p className="font-bold">Text ko CAPITAL letters me badalne ka function?</p>
       <ul className="mt-3 space-y-2">
         {options.map((o) => (
           <li
             key={o.text}
-            className={`rounded-xl border-2 px-3 py-2.5 text-[15px] font-semibold flex justify-between ${o.style}`}
+            className={`rounded-xl border px-3 py-2.5 text-[15px] font-semibold flex justify-between ${o.style}`}
           >
             {o.text}
-            {o.text === 'UPPER()' && <Icon name="check_circle" className="text-[20px] text-good" />}
+            {o.text === 'UPPER()' && (
+              <Icon name="check_circle" className="text-[20px] text-azure" />
+            )}
           </li>
         ))}
       </ul>
@@ -202,16 +246,16 @@ function StepProgress() {
     { name: 'JOINs', done: false },
   ]
   return (
-    <div className="bg-white text-ink rounded-2xl p-5">
+    <div className={`${CARD} p-5 flex-1`}>
       <p className="font-bold">SQL notes</p>
       <ul className="mt-2 divide-y divide-line">
         {rows.map((r) => (
           <li key={r.name} className="py-2.5 flex items-center justify-between text-[15px]">
             {r.name}
             {r.done ? (
-              <Icon name="check_circle" className="text-[22px] text-good" />
+              <Icon name="check_circle" className="text-[22px] text-azure" />
             ) : (
-              <span className="text-sm font-bold text-brand-ink">Next</span>
+              <span className="text-sm font-bold text-azure">Next</span>
             )}
           </li>
         ))}
@@ -223,31 +267,31 @@ function StepProgress() {
 const STEPS = [
   {
     title: 'Read the note',
-    body: 'SQL aur Python ke notes Hinglish mein, Excel aur Power BI ke English mein.',
+    body: 'SQL and Python are in Hinglish. Excel and Power BI are in English.',
     Picture: StepNotes,
   },
   {
     title: 'Solve MCQs',
-    body: 'Har answer ke saath explanation, taaki galti dobara na ho. Questions are being added.',
+    body: 'Every answer comes with an explanation. Questions are being added.',
     Picture: StepPractice,
   },
   {
-    title: 'Track what is left',
-    body: 'Har note complete karo aur dekho aage kya padhna hai, phone par bhi aur laptop par bhi.',
+    title: 'Track your progress',
+    body: 'Mark notes as completed and see which one comes next.',
     Picture: StepProgress,
   },
 ]
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" className="bg-navy text-white py-16 lg:py-24 scroll-mt-16">
+    <section id="how-it-works" className="bg-white py-16 lg:py-24 scroll-mt-16">
       <div className={WRAP}>
-        <h2 className={H2}>Read, practise, repeat</h2>
-        <ol className="mt-10 grid lg:grid-cols-3 gap-10 lg:gap-8">
+        <h2 className={H2}>How you study here</h2>
+        <ol className="mt-10 grid lg:grid-cols-3 gap-10 lg:gap-6">
           {STEPS.map(({ title, body, Picture }) => (
             <li key={title} className="flex flex-col">
-              <h3 className="font-display font-bold text-2xl">{title}</h3>
-              <p className="mt-2 mb-5 text-[#dbe3f5] lg:min-h-[4.5rem]">{body}</p>
+              <h3 className="font-bold text-xl text-navy">{title}</h3>
+              <p className="mt-2 mb-5 text-muted lg:min-h-12">{body}</p>
               <Picture />
             </li>
           ))}
@@ -259,23 +303,23 @@ function HowItWorks() {
 
 function Pricing() {
   return (
-    <section id="pricing" className="bg-white py-16 lg:py-24 scroll-mt-16">
+    <section id="pricing" className="py-16 lg:py-24 scroll-mt-16">
       <div className={`${WRAP} grid lg:grid-cols-[1fr_1.4fr] gap-8 lg:gap-16`}>
         <div>
-          <h2 className={`${H2} text-navy`}>Everything is free during launch</h2>
+          <h2 className={H2}>Everything is free during launch</h2>
           <p className="mt-3 text-lg text-muted">No card and no payment needed to join.</p>
         </div>
-        <dl className="border-t-4 border-navy">
+        <dl className="border-t-2 border-navy">
           {PRICING_ROWS.map((row) => (
             <div
               key={row.label}
               className="py-5 border-b border-line flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
             >
               <dt>
-                <span className="font-display font-bold text-xl text-navy">{row.label}</span>
+                <span className="font-bold text-xl text-navy">{row.label}</span>
                 <span className="block text-muted">{row.detail}</span>
               </dt>
-              <dd className="font-display font-extrabold text-xl text-good">
+              <dd className="font-bold text-xl text-azure">
                 {row.planned && <s className="text-faint font-semibold mr-2">₹{row.planned}</s>}
                 {row.value}
               </dd>
@@ -289,29 +333,23 @@ function Pricing() {
 
 function Closing() {
   return (
-    <section className="bg-brand text-navy-deep overflow-hidden">
-      <div className={`${WRAP} grid lg:grid-cols-2 items-center gap-10 py-14 lg:py-16`}>
+    <section className="bg-azure text-white">
+      <div
+        className={`${WRAP} py-12 lg:py-14 flex flex-col md:flex-row md:items-center justify-between gap-6`}
+      >
         <div>
-          <h2 className={H2}>Aaj pehla note padho</h2>
-          <p className="mt-3 text-lg max-w-md">
-            Google se login karo aur SQL Fundamentals se shuru karo.
-          </p>
-          <Link
-            href="/login"
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-navy text-white font-bold min-h-14 px-7 hover:bg-navy-soft transition-colors"
-          >
-            Join free
-            <Icon name="arrow_forward" className="text-[20px]" />
-          </Link>
+          <h2 className="font-bold text-[28px] sm:text-[32px] leading-tight tracking-tight">
+            Start with SQL Fundamentals
+          </h2>
+          <p className="mt-2 text-lg">Create a free account with Google or email.</p>
         </div>
-        <Image
-          src="/student.webp"
-          alt="Student in an orange hoodie learning on a laptop, with charts around"
-          width={1100}
-          height={971}
-          sizes="(min-width: 1024px) 480px, 92vw"
-          className="w-full max-w-[480px] h-auto rounded-3xl lg:justify-self-end"
-        />
+        <Link
+          href="/login"
+          className="self-start md:self-auto shrink-0 inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
+        >
+          Join free
+          <Icon name="arrow_forward" className="text-[20px]" />
+        </Link>
       </div>
     </section>
   )
@@ -319,16 +357,16 @@ function Closing() {
 
 function Footer() {
   return (
-    <footer className="bg-navy-deep text-haze py-10">
+    <footer className="bg-white py-10">
       <div className={`${WRAP} flex flex-col md:flex-row md:items-center justify-between gap-6`}>
         <div>
-          <Logo onDark />
-          <p className="text-sm mt-1">© 2026 DATA247. All rights reserved.</p>
+          <Logo />
+          <p className="text-sm text-muted mt-1">© 2026 DATA247. All rights reserved.</p>
         </div>
-        <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[15px]">
+        <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] text-muted">
           {FOOTER_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} className="hover:text-white transition-colors">
+              <Link href={link.href} className="hover:text-navy transition-colors">
                 {link.label}
               </Link>
             </li>
@@ -336,7 +374,7 @@ function Footer() {
           <li>
             <a
               href="mailto:data247official@gmail.com"
-              className="hover:text-white transition-colors"
+              className="hover:text-navy transition-colors"
             >
               data247official@gmail.com
             </a>

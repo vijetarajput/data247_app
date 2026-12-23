@@ -7,8 +7,9 @@ import {
   EmptyState,
   Icon,
   LoadError,
-  ModuleBanner,
+  ModuleHeader,
   Page,
+  ProgressBar,
   TEXT_LINK,
 } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
@@ -49,17 +50,25 @@ export default async function ModuleNotesPage({ params, searchParams }: Props) {
   return (
     <Page>
       <BackLink href={`/notes?lang=${lang}`}>All notes</BackLink>
-      <ModuleBanner
+      <ModuleHeader
         module={mod}
         title={`${mod.name} notes`}
         subtitle={`${language} · ${mod.tagline}`}
       >
         {list.length > 0 && !progress.error && (
-          <p className="mt-4 font-bold">
-            {doneCount} of {list.length} notes done
-          </p>
+          <div className="mt-5 flex items-center gap-4">
+            <ProgressBar
+              value={doneCount}
+              total={list.length}
+              label={`${mod.name} notes completed`}
+              className="flex-1"
+            />
+            <p className="text-sm font-semibold text-muted">
+              {doneCount} of {list.length} done
+            </p>
+          </div>
         )}
-      </ModuleBanner>
+      </ModuleHeader>
 
       {notes.error || progress.error ? (
         <LoadError />
@@ -79,24 +88,24 @@ export default async function ModuleNotesPage({ params, searchParams }: Props) {
                 <Link
                   href={`/notes/${mod.slug}/${note.id}`}
                   className={`flex items-center gap-4 px-4 sm:px-6 py-4 transition-colors ${
-                    isNext ? 'bg-brand-soft' : 'hover:bg-ground'
+                    isNext ? 'bg-azure-soft' : 'hover:bg-ground'
                   }`}
                 >
                   <span
-                    className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-display font-bold ${
+                    className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-sm font-semibold ${
                       isDone
-                        ? 'bg-good-soft text-good'
+                        ? 'bg-azure-soft text-azure'
                         : isNext
-                          ? 'bg-brand text-navy-deep'
+                          ? 'bg-azure text-white'
                           : 'bg-ground text-muted'
                     }`}
                   >
                     {isDone ? <Icon name="check" className="text-[22px]" /> : i + 1}
                   </span>
                   <span className="flex-1 min-w-0 font-semibold">{note.title}</span>
-                  {isDone && <span className="text-sm font-semibold text-good">Done</span>}
+                  {isDone && <span className="text-sm font-semibold text-azure">Done</span>}
                   {isNext && (
-                    <span className="text-sm font-bold text-brand-ink">
+                    <span className="text-sm font-bold text-azure">
                       {doneCount > 0 ? 'Up next' : 'Start here'}
                     </span>
                   )}

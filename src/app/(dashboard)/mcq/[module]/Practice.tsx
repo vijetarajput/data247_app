@@ -63,13 +63,13 @@ export default function Practice({
 
   function optionStyle(letter: string) {
     if (!selected) return 'border-line-strong bg-white hover:border-navy hover:bg-ground'
-    if (letter === current.correct_answer) return 'border-good bg-good-soft'
+    if (letter === current.correct_answer) return 'border-azure bg-azure-soft'
     if (letter === selected) return 'border-bad bg-bad-soft'
     return 'border-line bg-white text-faint'
   }
 
   function letterStyle(letter: string) {
-    if (selected && letter === current.correct_answer) return 'bg-good text-white'
+    if (selected && letter === current.correct_answer) return 'bg-azure text-white'
     if (selected === letter) return 'bg-bad text-white'
     return 'bg-ground text-navy'
   }
@@ -84,7 +84,9 @@ export default function Practice({
             aria-pressed={l === level}
             onClick={() => restart(l)}
             className={`text-sm font-bold px-4 min-h-11 rounded-full transition-colors ${
-              l === level ? 'bg-navy text-white' : 'bg-white text-muted shadow-card hover:text-navy'
+              l === level
+                ? 'bg-navy text-white'
+                : 'bg-white text-muted border border-line hover:text-navy'
             }`}
           >
             {l}
@@ -107,7 +109,7 @@ export default function Practice({
             className="mt-2.5"
           />
 
-          <p className="mt-6 text-sm font-semibold text-brand-ink">
+          <p className="mt-6 text-sm font-semibold text-azure">
             {current.topic && `${current.topic} · `}
             {current.difficulty}
           </p>
@@ -140,12 +142,12 @@ export default function Practice({
             <div
               role="status"
               className={`mt-5 rounded-xl p-5 ${
-                selected === current.correct_answer ? 'bg-good-soft' : 'bg-bad-soft'
+                selected === current.correct_answer ? 'bg-azure-soft' : 'bg-bad-soft'
               }`}
             >
               <p
                 className={`font-bold text-lg flex items-center gap-2 ${
-                  selected === current.correct_answer ? 'text-good' : 'text-bad'
+                  selected === current.correct_answer ? 'text-azure' : 'text-bad'
                 }`}
               >
                 <Icon
@@ -183,17 +185,17 @@ export default function Practice({
       ) : (
         <div className={`${CARD} p-6 sm:p-10 flex flex-col items-center text-center`}>
           <ProgressRing value={score} total={list.length} className="w-44 h-44">
-            <span className="font-display font-extrabold text-4xl text-navy">
+            <span className="font-bold text-4xl text-navy">
               {score}/{list.length}
             </span>
             <span className="text-muted">correct</span>
           </ProgressRing>
           {toRevise.length > 0 ? (
             <>
-              <h2 className="font-display font-bold text-xl text-navy mt-6">Revise these topics</h2>
+              <h2 className="font-bold text-xl text-navy mt-6">Revise these topics</h2>
               <ul className="mt-3 flex flex-wrap justify-center gap-2">
                 {toRevise.map((topic) => (
-                  <li key={topic} className="rounded-lg bg-brand-soft px-3 py-1.5 font-semibold">
+                  <li key={topic} className="rounded-lg bg-azure-soft px-3 py-1.5 font-semibold">
                     {topic}
                   </li>
                 ))}
@@ -201,7 +203,7 @@ export default function Practice({
             </>
           ) : (
             score === list.length && (
-              <h2 className="font-display font-bold text-xl text-navy mt-6">All answers correct</h2>
+              <h2 className="font-bold text-xl text-navy mt-6">All answers correct</h2>
             )
           )}
           <div className="mt-7 flex flex-wrap justify-center gap-3">

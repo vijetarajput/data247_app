@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import HeroQuiz from '@/components/HeroQuiz'
-import { BTN_PRIMARY, CARD, Icon, Logo, ModuleIcon } from '@/components/ui'
+import { BTN_ON_DARK, BTN_PRIMARY, CARD, Icon, Logo, ModuleIcon } from '@/components/ui'
 import { MODULES, VIDEO_PRICE_INR, type Language, type ModuleSlug } from '@/lib/modules'
 
 /* ---------- Data ---------- */
@@ -68,7 +68,7 @@ const FOOTER_LINKS = [
 ]
 
 const WRAP = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-10'
-const H2 = 'font-bold text-[28px] sm:text-[36px] leading-tight tracking-tight text-navy'
+const H2 = 'font-semibold text-[28px] sm:text-[36px] leading-tight tracking-tight text-navy'
 
 /* ---------- Sections ---------- */
 
@@ -105,20 +105,16 @@ function Hero() {
         className={`${WRAP} py-12 lg:py-20 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-16 items-center`}
       >
         <div>
-          <h1 className="font-bold text-[38px] sm:text-[50px] lg:text-[54px] leading-[1.08] tracking-tight">
+          <h1 className="font-semibold text-[38px] sm:text-[50px] lg:text-[46px] leading-[1.08] tracking-tight">
             Learn data analytics in Hinglish and English
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-haze max-w-lg">
-            Structured notes and practice questions in SQL, Python, Excel and Power BI, for
-            students, freshers and career switchers in India.
+            Notes and practice questions in SQL, Python, Excel and Power BI. Made for students,
+            freshers and career switchers in India.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
-            >
+            <Link href="/login" className={BTN_ON_DARK}>
               Start learning free
-              <Icon name="arrow_forward" className="text-[20px]" />
             </Link>
             <a
               href="#modules"
@@ -135,7 +131,7 @@ function Hero() {
             ].map((item) => (
               <div key={item.label} className="flex flex-col-reverse">
                 <dt className="text-[15px] text-haze">{item.label}</dt>
-                <dd className="font-bold text-2xl">{item.value}</dd>
+                <dd className="font-semibold text-2xl tabular-nums">{item.value}</dd>
               </div>
             ))}
           </dl>
@@ -166,23 +162,19 @@ function Modules() {
                 <div className="flex items-start gap-4">
                   <ModuleIcon module={module} />
                   <div>
-                    <h3 className="font-bold text-xl text-navy">{module.name}</h3>
+                    <h3 className="font-semibold text-xl text-navy">{module.name}</h3>
                     <p className="text-muted">
                       {count} notes in {lang === 'hi' ? 'Hinglish' : 'English'}
                     </p>
                   </div>
                 </div>
-                <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[15px]">
+                <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px]">
                   {topics.map((topic) => (
-                    <li key={topic} className="flex items-start gap-2">
-                      <Icon name="check" className="text-[20px] text-azure" />
-                      {topic}
-                    </li>
+                    <li key={topic}>{topic}</li>
                   ))}
                 </ul>
-                <p className="mt-6 pt-5 border-t border-line flex items-center justify-between font-semibold text-azure">
+                <p className="mt-6 pt-5 border-t border-line font-semibold text-azure">
                   View {module.name} notes
-                  <Icon name="arrow_forward" className="text-[20px]" />
                 </p>
               </Link>
             )
@@ -196,16 +188,16 @@ function Modules() {
 function StepNotes() {
   return (
     <div className={`${CARD} p-5 flex-1`}>
-      <p className="font-bold">INNER JOIN kya hai?</p>
+      <p className="font-semibold">INNER JOIN kya hai?</p>
       <p className="text-[15px] text-muted mt-1">
         Dono tables ki sirf matching rows milti hain. Match nahi, to row nahi.
       </p>
-      <pre className="mt-3 rounded-xl bg-navy-deep text-white text-[13px] leading-6 p-4 overflow-x-auto">
-        <span className="text-[#8db8ff]">SELECT</span> c.name, o.amount{'\n'}
-        <span className="text-[#8db8ff]">FROM</span> customers c{'\n'}
-        <span className="text-[#8db8ff]">INNER JOIN</span> orders o{'\n'}
+      <pre className="mt-3 rounded-lg bg-navy-deep text-white text-[13px] leading-6 p-4 overflow-x-auto">
+        <span className="text-code-key">SELECT</span> c.name, o.amount{'\n'}
+        <span className="text-code-key">FROM</span> customers c{'\n'}
+        <span className="text-code-key">INNER JOIN</span> orders o{'\n'}
         {'  '}
-        <span className="text-[#8db8ff]">ON</span> c.id = o.customer_id;
+        <span className="text-code-key">ON</span> c.id = o.customer_id;
       </pre>
     </div>
   )
@@ -219,12 +211,12 @@ function StepPractice() {
   ]
   return (
     <div className={`${CARD} p-5 flex-1`}>
-      <p className="font-bold">Text ko CAPITAL letters me badalne ka function?</p>
+      <p className="font-semibold">Text ko CAPITAL letters me badalne ka function?</p>
       <ul className="mt-3 space-y-2">
         {options.map((o) => (
           <li
             key={o.text}
-            className={`rounded-xl border px-3 py-2.5 text-[15px] font-semibold flex justify-between ${o.style}`}
+            className={`rounded-lg border px-3 py-2 text-[15px] font-semibold flex justify-between ${o.style}`}
           >
             {o.text}
             {o.text === 'UPPER()' && (
@@ -246,15 +238,15 @@ function StepProgress() {
   ]
   return (
     <div className={`${CARD} p-5 flex-1`}>
-      <p className="font-bold">SQL notes</p>
+      <p className="font-semibold">SQL notes</p>
       <ul className="mt-2 divide-y divide-line">
         {rows.map((r) => (
-          <li key={r.name} className="py-2.5 flex items-center justify-between text-[15px]">
+          <li key={r.name} className="py-3 flex items-center justify-between text-[15px]">
             {r.name}
             {r.done ? (
               <Icon name="check_circle" className="text-[22px] text-azure" />
             ) : (
-              <span className="text-sm font-bold text-azure">Next</span>
+              <span className="text-sm font-semibold text-azure">Next</span>
             )}
           </li>
         ))}
@@ -289,7 +281,7 @@ function HowItWorks() {
         <ol className="mt-10 grid lg:grid-cols-3 gap-10 lg:gap-6">
           {STEPS.map(({ title, body, Picture }) => (
             <li key={title} className="flex flex-col">
-              <h3 className="font-bold text-xl text-navy">{title}</h3>
+              <h3 className="font-semibold text-xl text-navy">{title}</h3>
               <p className="mt-2 mb-5 text-muted lg:min-h-12">{body}</p>
               <Picture />
             </li>
@@ -315,10 +307,10 @@ function Pricing() {
               className="py-5 border-b border-line flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
             >
               <dt>
-                <span className="font-bold text-xl text-navy">{row.label}</span>
+                <span className="font-semibold text-xl text-navy">{row.label}</span>
                 <span className="block text-muted">{row.detail}</span>
               </dt>
-              <dd className="font-bold text-xl text-azure">
+              <dd className="font-semibold text-xl text-azure">
                 {row.planned && <s className="text-faint font-semibold mr-2">₹{row.planned}</s>}
                 {row.value}
               </dd>
@@ -337,17 +329,13 @@ function Closing() {
         className={`${WRAP} py-12 lg:py-14 flex flex-col md:flex-row md:items-center justify-between gap-6`}
       >
         <div>
-          <h2 className="font-bold text-[28px] sm:text-[32px] leading-tight tracking-tight">
+          <h2 className="font-semibold text-[28px] sm:text-[32px] leading-tight tracking-tight">
             Start with SQL Fundamentals
           </h2>
           <p className="mt-2 text-lg">Create a free account with Google or email.</p>
         </div>
-        <Link
-          href="/login"
-          className="self-start md:self-auto shrink-0 inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
-        >
+        <Link href="/login" className={`${BTN_ON_DARK} self-start md:self-auto shrink-0`}>
           Join free
-          <Icon name="arrow_forward" className="text-[20px]" />
         </Link>
       </div>
     </section>
@@ -373,7 +361,7 @@ function Footer() {
           <li>
             <a
               href="mailto:data247official@gmail.com"
-              className="hover:text-navy transition-colors"
+              className="whitespace-nowrap hover:text-navy transition-colors"
             >
               data247official@gmail.com
             </a>

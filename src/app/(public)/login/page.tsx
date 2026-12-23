@@ -17,9 +17,8 @@ type FieldErrors = {
 }
 
 const URL_ERRORS: Record<string, string> = {
-  auth_failed: 'Sign in failed. Please try again.',
-  reset_failed:
-    'This reset link did not work. Request a new one, and open it in the same browser.',
+  auth_failed: 'Login failed. Please try again.',
+  reset_failed: 'This reset link did not work. Request a new one, and open it in the same browser.',
   profile_failed: 'We could not load your profile. Please try again.',
 }
 
@@ -72,7 +71,7 @@ function inputClass(hasError: boolean) {
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <p role="alert" className="text-bad text-sm mt-1.5">
+    <p role="alert" className="text-bad text-sm mt-2">
       {message}
     </p>
   )
@@ -153,7 +152,7 @@ export default function LoginPage() {
         }
         if (!data.session) {
           // Email confirmation is enabled — no session until the user confirms.
-          setNotice('Account created. Check your email to confirm it, then sign in.')
+          setNotice('Account created. Check your email to confirm it, then log in.')
           return
         }
         router.push('/onboarding')
@@ -222,7 +221,7 @@ export default function LoginPage() {
           <Logo onDark className="text-2xl" />
         </Link>
         <div className="flex-1 flex flex-col justify-center w-full max-w-md">
-          <h2 className="font-bold text-[36px] leading-[1.15] tracking-tight">
+          <h2 className="font-semibold text-[36px] leading-[1.15] tracking-tight">
             Prepare for a data analyst career
           </h2>
           <p className="mt-4 text-lg text-haze">
@@ -251,10 +250,10 @@ export default function LoginPage() {
         </header>
         <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
           <div className="w-full max-w-md">
-            <h1 className="font-bold text-[30px] leading-tight tracking-tight text-navy">
+            <h1 className="font-semibold text-[30px] leading-tight tracking-tight text-navy">
               {isSignUp ? 'Create your free account' : 'Welcome back'}
             </h1>
-            <p className="text-muted mt-1.5">
+            <p className="text-muted mt-2">
               {isSignUp ? 'Notes and MCQs are free.' : 'Log in and continue where you stopped.'}
             </p>
 
@@ -281,8 +280,8 @@ export default function LoginPage() {
             >
               {(
                 [
-                  ['signin', 'Sign In'],
-                  ['signup', 'Sign Up'],
+                  ['signin', 'Log in'],
+                  ['signup', 'Sign up'],
                 ] as const
               ).map(([tab, label]) => (
                 <button
@@ -291,7 +290,7 @@ export default function LoginPage() {
                   role="tab"
                   aria-selected={activeTab === tab}
                   onClick={() => switchTab(tab)}
-                  className={`min-h-11 rounded-lg font-bold text-[15px] transition-colors ${
+                  className={`min-h-11 rounded-lg font-semibold text-[15px] transition-colors ${
                     activeTab === tab
                       ? 'bg-white text-navy border border-line'
                       : 'text-muted hover:text-navy'
@@ -305,7 +304,7 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-6">
               {isSignUp && (
                 <div>
-                  <label htmlFor="name" className="block text-sm font-semibold text-ink mb-1.5">
+                  <label htmlFor="name" className="block text-sm font-semibold text-ink mb-2">
                     Full Name
                   </label>
                   <input
@@ -326,7 +325,7 @@ export default function LoginPage() {
               )}
 
               <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-ink mb-1.5">
+                <label htmlFor="email" className="block text-sm font-semibold text-ink mb-2">
                   Email address
                 </label>
                 <input
@@ -346,7 +345,7 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <div className="flex justify-between mb-1.5">
+                <div className="flex justify-between mb-2">
                   <label htmlFor="password" className="text-sm font-semibold text-ink">
                     Password
                   </label>
@@ -386,7 +385,7 @@ export default function LoginPage() {
                   </button>
                 </div>
                 {isSignUp && !fieldErrors.password && (
-                  <p className="text-sm text-faint mt-1.5">Minimum 8 characters</p>
+                  <p className="text-sm text-faint mt-2">Minimum 8 characters</p>
                 )}
                 <FieldError message={fieldErrors.password} />
               </div>
@@ -394,15 +393,15 @@ export default function LoginPage() {
               <div>
                 <button type="submit" disabled={busy} className={`${BTN_PRIMARY} w-full mt-1`}>
                   {isLoading && <Spinner />}
-                  {isSignUp ? 'Create Account' : 'Sign In'}
+                  {isSignUp ? 'Create account' : 'Log in'}
                 </button>
                 {error && (
-                  <p role="alert" className="text-bad text-sm mt-1.5">
+                  <p role="alert" className="text-bad text-sm mt-2">
                     {error}
                   </p>
                 )}
                 {notice && (
-                  <p role="status" className="text-azure text-sm mt-1.5">
+                  <p role="status" className="text-azure text-sm mt-2">
                     {notice}
                   </p>
                 )}

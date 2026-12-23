@@ -41,7 +41,7 @@ function SideLink({
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`flex items-center gap-3 px-3.5 min-h-11 rounded-lg text-[15px] font-medium transition-colors ${
+      className={`flex items-center gap-3 px-3 min-h-10 rounded-lg text-[15px] font-medium transition-colors ${
         active
           ? 'bg-azure-soft text-azure font-semibold'
           : 'text-muted hover:bg-ground hover:text-navy'

@@ -31,7 +31,7 @@ export default function NotesByLanguage({
                   window.history.replaceState(null, '', href)
                 }}
                 aria-current={l.value === lang ? 'page' : undefined}
-                className={`inline-flex items-center min-h-11 px-6 rounded-lg text-[15px] font-bold transition-colors ${
+                className={`inline-flex items-center min-h-11 px-6 rounded-lg text-[15px] font-semibold transition-colors ${
                   l.value === lang ? 'bg-navy text-white' : 'text-muted hover:text-navy'
                 }`}
               >

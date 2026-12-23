@@ -20,17 +20,47 @@
   --color-line-strong: #c3ccdc;
   --color-ground: #f6f8fc;
 
+  /* SQL keywords on the navy code block. */
+  --color-code-key: #8db8ff;
+
   --color-bad: #b3261e;
   --color-bad-soft: #fcedec;
+
+  /* One curve and one speed for every transition. */
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
   background: var(--color-ground);
   color: var(--color-ink);
+  accent-color: var(--color-azure);
+  caret-color: var(--color-azure);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-haze);
+  color: var(--color-navy-deep);
 }
 
 button:not(:disabled) {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
+  BTN_ON_DARK,
   BTN_PRIMARY,
   CARD,
   Icon,
@@ -9,7 +10,6 @@ import {
   ProgressBar,
   ProgressRing,
 } from '@/components/ui'
-import { firstName } from '@/lib/auth/names'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule, MODULES } from '@/lib/modules'
 import { lastSevenDays, dayKey } from '@/lib/week'
@@ -29,7 +29,7 @@ function findNext(notes: Note[], done: Set<string>, lastId: string | undefined) 
 }
 
 export default async function DashboardPage() {
-  const { supabase, user } = await requireUser()
+  const { supabase } = await requireUser()
   const week = lastSevenDays()
   const [notes, progress, answered, correct, recent] = await Promise.all([
     supabase.from('notes').select('id, module, language, title').order('position'),
@@ -53,7 +53,6 @@ export default async function DashboardPage() {
     )
   }
 
-  const name = firstName(user.name)
   const all: Note[] = notes.data
   const done = new Set(progress.data.map((p) => p.note_id as string))
   const doneCount = all.filter((n) => done.has(n.id)).length
@@ -70,8 +69,8 @@ export default async function DashboardPage() {
 
   return (
     <Page>
-      <h1 className="font-bold text-[26px] lg:text-[30px] leading-tight tracking-tight text-navy mb-6">
-        {name ? `Welcome, ${name}` : 'Welcome'}
+      <h1 className="font-semibold text-[26px] lg:text-[30px] leading-tight tracking-tight text-navy mb-6">
+        Dashboard
       </h1>
 
       {next && nextModule ? (
@@ -83,7 +82,7 @@ export default async function DashboardPage() {
             <p className="text-haze">
               {doneCount > 0 ? 'Continue' : 'Start with'} {nextModule.name}
             </p>
-            <h2 className="font-bold text-2xl sm:text-[28px] leading-tight tracking-tight mt-1">
+            <h2 className="font-semibold text-2xl sm:text-[28px] leading-tight tracking-tight mt-1">
               {next.title}
             </h2>
             <p className="mt-2 text-haze text-[15px]">
@@ -92,15 +91,14 @@ export default async function DashboardPage() {
           </div>
           <Link
             href={`/notes/${next.module}/${next.id}`}
-            className="shrink-0 self-start md:self-auto inline-flex items-center gap-2 rounded-lg bg-white text-navy font-semibold px-6 min-h-12 hover:bg-azure-soft transition-colors"
+            className={`${BTN_ON_DARK} shrink-0 self-start md:self-auto`}
           >
             Read this note
-            <Icon name="arrow_forward" className="text-[20px]" />
           </Link>
         </section>
       ) : (
         <section className="rounded-xl bg-navy text-white p-6 sm:p-8">
-          <h2 className="font-bold text-[26px]">
+          <h2 className="font-semibold text-[26px]">
             {all.length > 0 ? 'You have completed every note' : 'Notes are on their way'}
           </h2>
           <Link href="/mcq" className={`${BTN_PRIMARY} mt-5`}>
@@ -111,13 +109,13 @@ export default async function DashboardPage() {
 
       <div className="grid lg:grid-cols-[1.15fr_1fr] gap-5 mt-5">
         <section className={`${CARD} p-6 flex flex-col`}>
-          <h2 className="font-bold text-lg text-navy">Your notes</h2>
-          <div className="mt-5 flex-1 flex flex-col sm:flex-row items-center gap-7">
+          <h2 className="font-semibold text-lg text-navy">Your notes</h2>
+          <div className="mt-5 flex-1 flex flex-col sm:flex-row items-center gap-8">
             <ProgressRing value={doneCount} total={all.length} className="w-36 h-36">
-              <span className="font-bold text-3xl text-navy">{doneCount}</span>
+              <span className="font-semibold text-3xl text-navy">{doneCount}</span>
               <span className="text-sm text-muted">of {all.length}</span>
             </ProgressRing>
-            <ul className="w-full space-y-3.5">
+            <ul className="w-full space-y-4 lg:space-y-5">
               {MODULES.map((m) => {
                 const list = all.filter((n) => n.module === m.slug)
                 const count = list.filter((n) => done.has(n.id)).length
@@ -127,7 +125,7 @@ export default async function DashboardPage() {
                       href={`/notes/${m.slug}?lang=${list[0]?.language ?? 'hi'}`}
                       className="block group"
                     >
-                      <span className="flex justify-between text-[15px] mb-1.5">
+                      <span className="flex justify-between text-[15px] mb-2">
                         <span className="font-semibold group-hover:underline">{m.name}</span>
                         <span className="text-muted tabular-nums">
                           {count}/{list.length}
@@ -148,7 +146,7 @@ export default async function DashboardPage() {
 
         <div className="grid gap-5">
           <section className={`${CARD} p-6`}>
-            <h2 className="font-bold text-lg text-navy">Last 7 days</h2>
+            <h2 className="font-semibold text-lg text-navy">Last 7 days</h2>
             <ol className="mt-4 grid grid-cols-7 gap-1.5">
               {week.days.map((day) => {
                 const active = activeDays.has(day.key)
@@ -165,7 +163,7 @@ export default async function DashboardPage() {
                         <span className="text-sm">{day.date}</span>
                       )}
                     </span>
-                    <span className="block text-[13px] text-muted mt-1.5">{day.label}</span>
+                    <span className="block text-[13px] text-muted mt-2">{day.label}</span>
                     <span className="sr-only">{active ? 'studied' : 'no study yet'}</span>
                   </li>
                 )
@@ -174,11 +172,13 @@ export default async function DashboardPage() {
           </section>
 
           <section className={`${CARD} p-6`}>
-            <h2 className="font-bold text-lg text-navy">MCQ practice</h2>
+            <h2 className="font-semibold text-lg text-navy">MCQ practice</h2>
             {answeredCount > 0 ? (
               <>
                 <p className="mt-2 text-muted">
-                  <strong className="font-bold text-3xl text-navy mr-1.5">{correctCount}</strong>
+                  <strong className="font-semibold text-3xl text-navy mr-1.5">
+                    {correctCount}
+                  </strong>
                   correct out of {answeredCount} answered
                 </p>
                 <ProgressBar
@@ -198,7 +198,6 @@ export default async function DashboardPage() {
               className="mt-3 inline-flex items-center gap-1 min-h-10 font-semibold text-azure hover:underline underline-offset-4"
             >
               Go to MCQs
-              <Icon name="arrow_forward" className="text-[18px]" />
             </Link>
           </section>
         </div>

@@ -31,14 +31,14 @@ export default async function ModuleVideosPage({ params }: Props) {
         className="mb-6 bg-azure-soft rounded-xl p-6 flex flex-wrap items-center justify-between gap-3"
       >
         <div>
-          <p className="font-bold text-lg text-navy">Free during launch</p>
+          <p className="font-semibold text-lg text-navy">Free during launch</p>
           <p className="text-muted mt-0.5">
             Planned price ₹{VIDEO_PRICE_INR}. No payment needed now.
           </p>
         </div>
         <p className="flex items-baseline gap-3">
           <s className="text-faint text-lg">₹{VIDEO_PRICE_INR}</s>
-          <span className="text-azure font-bold text-3xl leading-none">₹0</span>
+          <span className="text-azure font-semibold text-3xl leading-none">₹0</span>
         </p>
       </section>
 
@@ -60,7 +60,7 @@ export default async function ModuleVideosPage({ params }: Props) {
                 allowFullScreen
                 className="w-full aspect-video rounded-xl bg-navy-deep"
               />
-              <h2 className="font-bold text-lg text-navy mt-4">
+              <h2 className="font-semibold text-lg text-navy mt-4">
                 {i + 1}. {video.title}
               </h2>
               {video.description && <p className="text-muted mt-1">{video.description}</p>}

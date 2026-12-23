@@ -28,6 +28,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Landing page with three questions that visitors can answer before joining
 - Dashboard shows the next note to read, progress by module and the last 7 days
 - Bottom tabs on phones, a list of notes beside the reader, and topics to revise after an MCQ round
+- Finishing pass: one set of corner sizes, spacing and button states, fewer decorative icons, simpler headings
 
 ### Faster pages (23 December 2026)
 - The server now runs in Singapore, next to the database

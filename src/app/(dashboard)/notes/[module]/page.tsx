@@ -50,11 +50,7 @@ export default async function ModuleNotesPage({ params, searchParams }: Props) {
   return (
     <Page>
       <BackLink href={`/notes?lang=${lang}`}>All notes</BackLink>
-      <ModuleHeader
-        module={mod}
-        title={`${mod.name} notes`}
-        subtitle={`${language} · ${mod.tagline}`}
-      >
+      <ModuleHeader module={mod} title={`${mod.name} notes in ${language}`} subtitle={mod.tagline}>
         {list.length > 0 && !progress.error && (
           <div className="mt-5 flex items-center gap-4">
             <ProgressBar
@@ -105,7 +101,7 @@ export default async function ModuleNotesPage({ params, searchParams }: Props) {
                   <span className="flex-1 min-w-0 font-semibold">{note.title}</span>
                   {isDone && <span className="text-sm font-semibold text-azure">Done</span>}
                   {isNext && (
-                    <span className="text-sm font-bold text-azure">
+                    <span className="text-sm font-semibold text-azure">
                       {doneCount > 0 ? 'Up next' : 'Start here'}
                     </span>
                   )}

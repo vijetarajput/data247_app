@@ -2,7 +2,7 @@ import { BTN_PRIMARY } from '@/components/ui'
 
 export const INPUT_CLASS =
   'w-full border border-line-strong rounded-lg px-3.5 min-h-11 text-base text-ink bg-white placeholder-faint'
-export const LABEL_CLASS = 'block text-sm font-semibold text-ink mb-1.5'
+export const LABEL_CLASS = 'block text-sm font-semibold text-ink mb-2'
 
 export function SubmitButton({ busy, children }: { busy: boolean; children: string }) {
   return (

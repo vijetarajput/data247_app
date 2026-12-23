@@ -7,7 +7,8 @@ import { BTN_PRIMARY, Icon } from '@/components/ui'
 const QUESTIONS = [
   {
     topic: 'SQL: Aggregate functions',
-    question: 'A table has 100 rows, and phone is NULL in 20 of them. What does COUNT(phone) return?',
+    question:
+      'A table has 100 rows, and phone is NULL in 20 of them. What does COUNT(phone) return?',
     options: ['100', '80', '20', 'NULL'],
     answer: 1,
     explanation:
@@ -83,7 +84,7 @@ function SampleTable({ sample }: { sample: Sample }) {
             {row.map((cell, j) => (
               <td
                 key={j}
-                className={`px-3 py-1.5 tabular-nums ${cell === 'NULL' ? 'text-faint italic' : ''}`}
+                className={`px-3 py-1.5 tabular-nums ${cell === 'NULL' ? 'text-faint' : ''}`}
               >
                 {cell}
               </td>
@@ -103,7 +104,8 @@ export default function HeroQuiz() {
   const isLast = index === QUESTIONS.length - 1
 
   function optionStyle(i: number) {
-    if (selected === null) return 'border-line-strong hover:border-navy hover:bg-ground'
+    if (selected === null)
+      return 'border-line-strong hover:border-navy hover:bg-ground active:bg-azure-soft'
     if (i === q.answer) return 'border-azure bg-azure-soft'
     if (i === selected) return 'border-bad bg-bad-soft'
     return 'border-line text-faint'
@@ -125,14 +127,14 @@ export default function HeroQuiz() {
 
       <h2 className="font-semibold text-lg leading-snug mt-3 sm:min-h-[3.5rem]">{q.question}</h2>
 
-      <div className="grid grid-cols-2 gap-2.5 mt-4">
+      <div className="grid grid-cols-2 gap-3 mt-4">
         {q.options.map((option, i) => (
           <button
             key={option}
             type="button"
             disabled={selected !== null}
             onClick={() => setSelected(i)}
-            className={`min-h-13 rounded-xl border px-3 py-2 text-left text-[15px] font-semibold flex items-center justify-between gap-2 transition-colors ${optionStyle(i)}`}
+            className={`min-h-13 rounded-lg border px-3 py-2 text-left text-[15px] font-semibold flex items-center justify-between gap-2 transition-colors ${optionStyle(i)}`}
           >
             {option}
             {selected !== null && i === q.answer && (

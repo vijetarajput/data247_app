@@ -5,7 +5,7 @@ import { Logo, TEXT_LINK } from '@/components/ui'
 export function InfoSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="pt-2 space-y-2">
-      <h2 className="text-navy font-bold text-lg">{title}</h2>
+      <h2 className="text-navy font-semibold text-lg">{title}</h2>
       {children}
     </section>
   )
@@ -36,7 +36,7 @@ export function InfoPage({
         <Link href="/" className="inline-block mb-6">
           <Logo />
         </Link>
-        <h1 className="font-bold text-[28px] leading-tight tracking-tight text-navy">{title}</h1>
+        <h1 className="font-semibold text-[28px] leading-tight tracking-tight text-navy">{title}</h1>
         <div className="mt-4 space-y-3 text-muted leading-relaxed">{children}</div>
         <Link
           href={backHref}

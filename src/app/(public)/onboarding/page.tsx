@@ -104,10 +104,10 @@ const GOALS: GoalOption[] = [
   { value: 'freelancing', title: 'Freelancing', icon: 'laptop', iconColor: 'text-azure' },
 ]
 
-const PROGRESS_WIDTH: Record<Step, string> = {
-  1: 'w-[33%]',
-  2: 'w-[66%]',
-  3: 'w-full',
+const PROGRESS_SHIFT: Record<Step, string> = {
+  1: '-translate-x-2/3',
+  2: '-translate-x-1/3',
+  3: 'translate-x-0',
 }
 
 /* ---------- Small components ---------- */
@@ -153,7 +153,7 @@ function OptionCard({
       aria-disabled={disabled}
       disabled={disabled}
       onClick={disabled ? undefined : onSelect}
-      className={`relative w-full p-4 rounded-xl border-2 transition-all text-left ${
+      className={`relative w-full p-4 rounded-xl border-2 transition-colors text-left ${
         disabled
           ? 'border-line bg-white opacity-60 cursor-not-allowed'
           : `cursor-pointer ${cardState(selected)}`
@@ -168,10 +168,10 @@ function OptionCard({
         </div>
         <div className="pr-6">
           <div className="flex items-center">
-            <p className="font-bold text-ink">{option.title}</p>
+            <p className="font-semibold text-ink">{option.title}</p>
             {option.comingSoon ? (
               <span className="text-[13px] bg-line text-muted px-2 py-0.5 rounded-md font-semibold ml-2">
-                Coming Soon
+                Coming soon
               </span>
             ) : (
               option.badge && (
@@ -201,8 +201,8 @@ function OptionCard({
 function StepHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <>
-      <h1 className="font-bold text-[26px] leading-tight tracking-tight text-navy">{title}</h1>
-      <p className="text-muted mt-1.5 mb-6">{subtitle}</p>
+      <h1 className="font-semibold text-[26px] leading-tight tracking-tight text-navy">{title}</h1>
+      <p className="text-muted mt-2 mb-6">{subtitle}</p>
     </>
   )
 }
@@ -354,10 +354,8 @@ export default function OnboardingPage() {
       </header>
 
       {/* Progress bar */}
-      <div className="w-full h-1.5 bg-line">
-        <div
-          className={`h-full bg-azure transition-all duration-500 ${PROGRESS_WIDTH[currentStep]}`}
-        />
+      <div className="w-full h-1.5 bg-line overflow-hidden">
+        <div className={`h-full bg-azure transition-transform ${PROGRESS_SHIFT[currentStep]}`} />
       </div>
 
       {/* Content */}
@@ -427,7 +425,7 @@ export default function OnboardingPage() {
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setSelectedGoal(goal.value)}
-                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all text-center flex flex-col items-center gap-2 ${cardState(
+                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-colors text-center flex flex-col items-center gap-2 ${cardState(
                         selected
                       )}`}
                     >

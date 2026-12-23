@@ -29,7 +29,7 @@ export default function HelpPage() {
       <div className={`${CARD} px-6 divide-y divide-line`}>
         {FAQ.map((item) => (
           <div key={item.q} className="py-5">
-            <h2 className="font-bold text-lg text-navy">{item.q}</h2>
+            <h2 className="font-semibold text-lg text-navy">{item.q}</h2>
             <p className="text-muted mt-1">{item.a}</p>
           </div>
         ))}

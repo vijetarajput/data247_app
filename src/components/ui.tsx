@@ -5,10 +5,12 @@ import type { Module } from '@/lib/modules'
 /* ---------- Shared styles ---------- */
 
 const BTN =
-  'inline-flex items-center justify-center gap-2 rounded-lg px-5 min-h-11 py-2 text-[15px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+  'inline-flex items-center justify-center gap-2 rounded-lg px-5 min-h-11 py-2 text-[15px] font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
 
-export const BTN_PRIMARY = `${BTN} bg-azure text-white hover:bg-azure-dark`
-export const BTN_QUIET = `${BTN} bg-white text-ink border border-line-strong hover:bg-ground`
+export const BTN_PRIMARY = `${BTN} bg-azure text-white hover:bg-azure-dark active:bg-navy`
+export const BTN_QUIET = `${BTN} bg-white text-ink border border-line-strong hover:bg-ground active:bg-line`
+/** For navy and blue sections. */
+export const BTN_ON_DARK = `${BTN} min-h-12 px-6 bg-white text-navy hover:bg-azure-soft active:bg-haze`
 export const BTN_DONE = `${BTN} bg-azure-soft text-azure`
 export const CARD = 'bg-white rounded-xl border border-line'
 export const TEXT_LINK = 'font-semibold text-azure hover:underline underline-offset-4'
@@ -47,10 +49,10 @@ export function Page({ children, narrow = false }: { children: ReactNode; narrow
 export function PageHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="mb-6 lg:mb-8">
-      <h1 className="font-bold text-[26px] lg:text-[30px] leading-tight tracking-tight text-navy">
+      <h1 className="font-semibold text-[26px] lg:text-[30px] leading-tight tracking-tight text-navy">
         {title}
       </h1>
-      <p className="text-muted mt-1.5">{subtitle}</p>
+      <p className="text-muted mt-2">{subtitle}</p>
     </div>
   )
 }
@@ -91,8 +93,8 @@ export function ProgressBar({
       className={`h-1.5 rounded-full bg-line overflow-hidden ${className}`}
     >
       <div
-        className="h-full rounded-full bg-azure transition-[width] duration-500"
-        style={{ width: `${percent}%` }}
+        className="h-full rounded-full bg-azure transition-transform"
+        style={{ transform: `translateX(${percent - 100}%)` }}
       />
     </div>
   )
@@ -164,7 +166,7 @@ export function ModuleCard({
       <div className="flex items-start gap-4">
         <ModuleIcon module={module} />
         <div className="min-w-0">
-          <h2 className="font-bold text-lg text-navy">{module.name}</h2>
+          <h2 className="font-semibold text-lg text-navy">{module.name}</h2>
           <p className="text-[15px] text-muted mt-0.5">{module.tagline}</p>
         </div>
       </div>
@@ -206,7 +208,7 @@ export function ModuleHeader({
       <div className="flex items-start gap-4">
         <ModuleIcon module={module} />
         <div className="min-w-0">
-          <h1 className="font-bold text-2xl lg:text-[28px] leading-tight tracking-tight text-navy">
+          <h1 className="font-semibold text-2xl lg:text-[28px] leading-tight tracking-tight text-navy">
             {title}
           </h1>
           <p className="text-muted mt-1">{subtitle}</p>
@@ -233,7 +235,7 @@ export function EmptyState({
       <span className="w-12 h-12 rounded-lg bg-azure-soft flex items-center justify-center">
         <Icon name={icon} className="text-azure text-[28px]" />
       </span>
-      <p className="font-bold text-lg text-navy mt-4">{title}</p>
+      <p className="font-semibold text-lg text-navy mt-4">{title}</p>
       <div className="text-muted mt-1 max-w-md">{children}</div>
     </div>
   )

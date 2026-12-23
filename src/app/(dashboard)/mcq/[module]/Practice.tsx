@@ -83,7 +83,7 @@ export default function Practice({
             type="button"
             aria-pressed={l === level}
             onClick={() => restart(l)}
-            className={`text-sm font-bold px-4 min-h-11 rounded-full transition-colors ${
+            className={`text-sm font-semibold px-3 sm:px-4 min-h-10 rounded-lg transition-colors ${
               l === level
                 ? 'bg-navy text-white'
                 : 'bg-white text-muted border border-line hover:text-navy'
@@ -100,20 +100,20 @@ export default function Practice({
             <p>
               Question {index + 1} of {list.length}
             </p>
-            <p>{score} correct</p>
+            <p className="tabular-nums">{score} correct</p>
           </div>
           <ProgressBar
             value={index + (selected ? 1 : 0)}
             total={list.length}
             label="Questions answered"
-            className="mt-2.5"
+            className="mt-3"
           />
 
-          <p className="mt-6 text-sm font-semibold text-azure">
-            {current.topic && `${current.topic} · `}
+          <p className="mt-6 flex flex-wrap gap-x-3 text-sm font-semibold text-muted">
+            {current.topic && <span className="text-azure">{current.topic}</span>}
             {current.difficulty}
           </p>
-          <h2 className="font-semibold text-xl leading-snug mt-1.5 whitespace-pre-line">
+          <h2 className="font-semibold text-xl leading-snug mt-2 whitespace-pre-line">
             {current.question}
           </h2>
 
@@ -124,10 +124,10 @@ export default function Practice({
                 type="button"
                 disabled={!!selected}
                 onClick={() => choose(letter)}
-                className={`w-full flex items-center gap-4 text-left p-3 rounded-xl border-2 transition-colors ${optionStyle(letter)}`}
+                className={`w-full flex items-center gap-4 text-left p-3 rounded-lg border transition-colors ${optionStyle(letter)}`}
               >
                 <span
-                  className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center font-bold ${letterStyle(letter)}`}
+                  className={`w-9 h-9 shrink-0 rounded-md flex items-center justify-center font-semibold ${letterStyle(letter)}`}
                 >
                   {letter}
                 </span>
@@ -141,12 +141,12 @@ export default function Practice({
           {selected && (
             <div
               role="status"
-              className={`mt-5 rounded-xl p-5 ${
+              className={`mt-5 rounded-lg p-5 ${
                 selected === current.correct_answer ? 'bg-azure-soft' : 'bg-bad-soft'
               }`}
             >
               <p
-                className={`font-bold text-lg flex items-center gap-2 ${
+                className={`font-semibold text-lg flex items-center gap-2 ${
                   selected === current.correct_answer ? 'text-azure' : 'text-bad'
                 }`}
               >
@@ -159,7 +159,7 @@ export default function Practice({
                   : `Not quite. The answer is ${current.correct_answer}.`}
               </p>
               {current.explanation && (
-                <p className="mt-1.5 whitespace-pre-line">{current.explanation}</p>
+                <p className="mt-2 whitespace-pre-line">{current.explanation}</p>
               )}
               {saveFailed && (
                 <p className="mt-2 text-sm font-semibold text-bad">This answer was not saved.</p>
@@ -178,21 +178,20 @@ export default function Practice({
               }}
             >
               {index + 1 < list.length ? 'Next question' : 'See result'}
-              <Icon name="arrow_forward" className="text-[20px]" />
             </button>
           )}
         </div>
       ) : (
         <div className={`${CARD} p-6 sm:p-10 flex flex-col items-center text-center`}>
           <ProgressRing value={score} total={list.length} className="w-44 h-44">
-            <span className="font-bold text-4xl text-navy">
+            <span className="font-semibold text-4xl text-navy">
               {score}/{list.length}
             </span>
             <span className="text-muted">correct</span>
           </ProgressRing>
           {toRevise.length > 0 ? (
             <>
-              <h2 className="font-bold text-xl text-navy mt-6">Revise these topics</h2>
+              <h2 className="font-semibold text-xl text-navy mt-6">Revise these topics</h2>
               <ul className="mt-3 flex flex-wrap justify-center gap-2">
                 {toRevise.map((topic) => (
                   <li key={topic} className="rounded-lg bg-azure-soft px-3 py-1.5 font-semibold">
@@ -203,7 +202,7 @@ export default function Practice({
             </>
           ) : (
             score === list.length && (
-              <h2 className="font-bold text-xl text-navy mt-6">All answers correct</h2>
+              <h2 className="font-semibold text-xl text-navy mt-6">All answers correct</h2>
             )
           )}
           <div className="mt-7 flex flex-wrap justify-center gap-3">

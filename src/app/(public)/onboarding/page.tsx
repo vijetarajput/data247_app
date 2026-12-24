@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
+import SignOutButton from '@/components/SignOutButton'
 import { BTN_PRIMARY, CARD, Icon, Logo } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
@@ -349,7 +350,10 @@ export default function OnboardingPage() {
       {/* Top bar */}
       <header className="h-16 bg-white border-b border-line px-4 sm:px-6 lg:px-10 flex items-center justify-between">
         <Logo />
-        <span className="text-sm text-muted font-medium">Step {currentStep} of 3</span>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-muted font-medium">Step {currentStep} of 3</span>
+          <SignOutButton className="min-h-11 text-sm font-semibold text-azure whitespace-nowrap cursor-pointer" />
+        </div>
       </header>
 
       {/* Progress bar */}

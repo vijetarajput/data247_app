@@ -1,10 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BTN_QUIET } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
-export default function SignOutButton({ to = '/login' }: { to?: string }) {
+export default function SignOutButton({
+  to = '/login',
+  className = BTN_QUIET,
+  icon,
+}: {
+  to?: string
+  className?: string
+  icon?: ReactNode
+}) {
   const [signingOut, setSigningOut] = useState(false)
 
   async function handleSignOut() {
@@ -23,9 +31,10 @@ export default function SignOutButton({ to = '/login' }: { to?: string }) {
       type="button"
       onClick={handleSignOut}
       disabled={signingOut}
-      className={BTN_QUIET}
+      className={className}
     >
-      {signingOut ? 'Signing out…' : 'Sign out'}
+      {icon}
+      {signingOut ? 'Logging out…' : 'Log out'}
     </button>
   )
 }

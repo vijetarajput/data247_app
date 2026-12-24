@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import SignOutButton from '@/components/SignOutButton'
 import { Icon, Logo } from '@/components/ui'
 
 /* ---------- Data ---------- */
@@ -61,6 +62,22 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
+/** Drawn here because the site's icon font holds only the icons it uses. */
+function LogOutIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="w-[22px] h-[22px] shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="M12 4H5v16h7M9 12h11M16 8l4 4-4 4" />
+    </svg>
+  )
+}
+
 /* ---------- Shell ---------- */
 
 /** Sidebar on large screens; top bar and tabs on phones. */
@@ -88,6 +105,10 @@ export default function DashboardShell({
           {BOTTOM_ITEMS.map((item) => (
             <SideLink key={item.href} {...item} pathname={pathname} />
           ))}
+          <SignOutButton
+            className="w-full flex items-center gap-3 px-3 min-h-10 rounded-lg text-[15px] font-medium text-muted transition-colors cursor-pointer hover:bg-ground hover:text-navy"
+            icon={<LogOutIcon />}
+          />
           <div className="flex items-center gap-3 px-3 pt-4 pb-2 mt-2 border-t border-line">
             <Avatar name={displayName} />
             <span className="font-semibold truncate">{displayName}</span>
@@ -114,6 +135,7 @@ export default function DashboardShell({
           >
             <Avatar name={displayName} />
           </Link>
+          <SignOutButton className="min-h-11 pl-2 text-sm font-semibold text-azure whitespace-nowrap cursor-pointer" />
         </div>
       </header>
 

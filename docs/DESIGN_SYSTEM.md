@@ -3,7 +3,7 @@
 **Product Name:** DATA247 (data247.co.in)  
 **Author & Product Lead:** Vijetasingh Rajput (Founder & Product Lead | Ex-Product Lead at NEBE)  
 **Written:** October 2026  
-**Status:** Colour tokens and dark theme are used in the v3.0 app. Layout 3.1 (`/playground`) is **dropped** (kept only as a record of the earlier idea). Layout 3.3 (reviews wall) is also **dropped**.  
+**Status:** The v3.0 app now uses a white and blue theme (see the update below); the dark theme in this file is the October 2026 design. Layout 3.1 (`/playground`) is **dropped** (kept only as a record of the earlier idea). Layout 3.3 (reviews wall) is also **dropped**.  
 
 
 > **Update (23 December 2026):** the app now uses white and blue only, with red kept for wrong answers and errors, and green for correct answers in a test result. The colours in use are in `src/app/globals.css`, and shared parts in `src/components/ui.tsx`. The dark theme below is the October 2026 design, kept as a record.

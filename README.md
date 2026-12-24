@@ -7,9 +7,9 @@
 DATA247 is a solo-built EdTech product that helps aspiring Data Analysts and Data Scientists in India prepare for jobs. The main audience is learners from Tier-2 and Tier-3 cities who find English-only platforms hard to use. Content comes in parallel **English and Hinglish** editions.
 
 **Built by:** Vijetasingh Rajput, solo founder (bootstrapped, Ahmedabad, India). Since May 2026 I have done every role myself; see [Who built what](#who-built-what).
-**What it offers (v3.0 scope):** 1) bilingual **notes**, 2) **MCQ tests**, 3) **interview Q&A**, 4) **video lectures**. Plus simple founder support: learners who need help can **book a call with the founder** or **email the founder**. Nothing more, on purpose.
+**What it offers (v3.0 scope):** 1) bilingual **notes**, 2) **MCQ tests**, 3) **interview Q&A**, 4) **video lectures**. Plus simple founder support: learners who need help can **email the founder** (a **book-a-call** option is planned). Nothing more, on purpose.
 
-**Status (December 2026):** v3.0 web app in active development. This repository contains the v3.0 code plus the history of the v1.0 mobile app and the v1.5 web attempt that came before it.
+**Status (December 2026):** v3.0 is **live at [data247.co.in](https://data247.co.in)**. Notes for 4 modules (SQL, Python, Excel, Power BI) in Hindi and English, 400 MCQs with a test and result screen, and the Interview page are open to learners. Video lectures are coming soon. This repository contains the v3.0 code plus the history of the v1.0 mobile app and the v1.5 web attempt that came before it.
 
 > **How to read this repo:** every feature in these docs is labelled **Built**, **Prototype** (UI exists, data is demo/static) or **Planned** (not built yet). If something is not in the code, the docs say so.
 
@@ -24,7 +24,7 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | **v1.0** | Apr–Jun 2026 | Mobile-first PWA packaged for Android (TWA) with 720+ MCQs, flashcards, a daily drill, interview guides and a salary calculator. Built on React and Supabase. | APK built and security-scanned (MobSF, June 2026). Reached Google Play closed testing with 20 testers; never released to production. **Withdrawn from the Play Store; the web build is still online** <!-- TODO(Vijeta): add URL -->. |
 | **v1.5** | Jul 2026 | Testers said taking mock tests and reading notes felt more comfortable on a PC than a phone, so I rebuilt it as a web app and added a tutor-booking marketplace and career tools. | **Paused before a public launch** so I could first run live surveys with coaching-class students and validate what to build. The code is not in this repo. |
 | **v2.0 / v2.5** | Aug–Sep 2026 | Research: live surveys with coaching-class students, a survey of coaching institutes, and re-planning scope. | **Research only.** No production code from this period. |
-| **v3.0** | Oct 2026 → now | Rebuilt from scratch on Next.js 16, React 19, TypeScript, Tailwind and Supabase Auth, with a fresh design system and 29 HTML mockups. | **In development** (see status below). |
+| **v3.0** | Oct 2026 → now | Rebuilt from scratch on Next.js 16, React 19, TypeScript, Tailwind and Supabase, with a fresh design system and 29 HTML mockups. | **Live at data247.co.in** (December 2026). See status below. |
 
 **What I learned** (details in [docs/CHANGELOG.md](docs/CHANGELOG.md)):
 - **Listen to how learners actually study.** Feedback from the 20 v1.0 testers showed that long test series and study notes work better on a PC than on a phone. That feedback drove the move from mobile to web.
@@ -37,24 +37,26 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 
 | Area | Status | Where |
 |---|---|---|
-| Landing page (dark, responsive) | Built | `src/app/page.tsx` |
+| Landing page (white and blue, responsive) with a 3-question sample quiz | Built | `src/app/page.tsx` |
 | Email + Google sign-in, OAuth callback, session refresh | Built (Supabase Auth) | `src/app/(public)/login`, `src/app/auth/callback`, `src/proxy.ts` |
 | 3-step onboarding that saves a learner profile | Built (writes to Supabase `users` table) | `src/app/(public)/onboarding` |
 | Learner dashboard with saved progress | Built | `src/app/(dashboard)/dashboard` |
-| Notes: Hindi and English sections, by module, with an on-page PDF reader | Built. Content is uploaded to a private Supabase bucket, not to this repo | `src/app/(dashboard)/notes` |
-| MCQ practice by module, with explanations and saved answers | Built. Questions not added yet | `src/app/(dashboard)/mcq` |
-| Video lectures by module | Built: section only, no lectures yet. Planned price ₹399, free during launch | `src/app/(dashboard)/videos` |
+| Notes: Hindi and English sections, by module, with an on-page PDF reader | Built and live for 4 modules. Content is in a private Supabase bucket, not in this repo | `src/app/(dashboard)/notes` |
+| MCQ test by module (Beginner, Intermediate, Advanced): move back and forward, submit at any time, result screen with explanations | Built and live with 400 MCQs. Questions are in the database, not in this repo | `src/app/(dashboard)/mcq` |
+| Video lectures by module (YouTube embeds) | Built: section is live, lectures are coming soon. Planned price ₹399, free during launch | `src/app/(dashboard)/videos` |
 | Database tables, Row Level Security and storage rules | Built | `supabase/migrations` |
 | Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
 | Password reset by email | Built | `src/app/(public)/forgot-password`, `reset-password` |
 | Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)` |
 | Admin dashboard (active users, most used modules) and Users page | Built | `src/app/(admin)/admin/(panel)` |
-| Account deletion by the learner | Built | `src/app/(dashboard)/settings` |
+| Account deletion and password change by the learner | Built | `src/app/(dashboard)/settings` |
 | Interview preparation: Beginner, Moderate, Advanced, a hands-on Practical set and Project. Each item is a direct question, then the interviewer's next question, in English and Hinglish | Built. Questions are kept in the database, not in this repo | `src/app/(dashboard)/interview` |
+
+| Founder support: email the founder | Built (link on the Help page and landing page). Book-a-call is Planned | `src/app/(dashboard)/help` |
 
 The tutor, booking and demo admin screens were removed in December 2026.
 
-**Live demo:** none yet. <!-- TODO(Vijeta): add URL when deployed -->
+**Live app:** [data247.co.in](https://data247.co.in)
 
 ### Screenshots
 
@@ -90,8 +92,11 @@ DATA247 has no team, co-founder or funding. Every role below is mine (May 2026 �
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
 - **Styling:** Tailwind CSS 4
 - **Auth and database:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
-- **Icons:** lucide-react
-- Installed but not used yet: `@tanstack/react-table`, `dexie` (both for planned features)
+- **PDF reader:** pdfjs-dist
+- **MCQ upload from Excel:** read-excel-file
+- **Icons:** Material Symbols (font served from this site)
+- **Hosting:** Vercel, Singapore region (`vercel.json`)
+- Installed but not used yet: `lucide-react`, `@tanstack/react-table`, `dexie`
 
 ## Run it locally
 
@@ -120,7 +125,7 @@ npm run dev                  # http://localhost:3000
 
 4. Run `supabase/migrations/20261224000000_admin_and_account.sql`. To manage content, add an email to the `admin_emails` table from the Supabase dashboard before that email signs up. It becomes an admin once verified, and sees only `/admin`.
 
-5. Run `supabase/migrations/20261224120000_security_hardening.sql`, then `supabase/migrations/20261224190000_admin_users_and_activity.sql`.
+5. Run the remaining migrations in date order: `20261224120000_security_hardening.sql`, `20261224180000_interview_questions.sql`, `20261224190000_admin_users_and_activity.sql`, `20261224210000_interview_practice.sql`.
 
 6. In Authentication > Emails, use `supabase/templates/recovery.html` as the body of the password reset email.
 
@@ -145,10 +150,10 @@ assets/              Logo and banner
 
 ## Roadmap (next steps)
 
-1. Add MCQs for each module.
-2. Add video lectures to each module.
-3. Add interview Q&A and simple founder support.
-4. Get the first real learners using notes → MCQ → video, then measure.
+1. Publish video lectures for each module, starting with SQL JOINs.
+2. Add more interview questions, in short sets.
+3. Add a book-a-call option for founder support.
+4. Get the first real learners using notes → MCQ → interview → video, then measure what they use.
 
 ## Licence
 

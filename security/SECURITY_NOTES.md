@@ -108,16 +108,11 @@ Measures described for the v1.5 web version (React + Supabase). That code is not
 - Learner activity is one row per learner, day, section and module. No one can read the table through the public API; the dashboard gets totals only.
 - New tables and functions are closed to the public API until a migration opens them.
 
-## Known gaps
-
-| # | Gap | Risk | Plan |
-|---|---|---|---|
-| 1 | Admin login has no second step. | A leaked admin password is enough to change content, see users' names and emails, and delete users. | Add an authenticator-app code (TOTP) for admins. |
-| 2 | Passwords are not checked against known leaks. | A learner may reuse a leaked password. | Needs the Supabase Pro plan. |
-| 3 | Session cookies are readable by page scripts, as `@supabase/ssr` requires. | A script that runs on the page could take a session. | Reduced by the Content-Security-Policy. |
+## Planned improvements
+Open security items are tracked privately and are not listed in this public repository. To report a security issue, email data247official@gmail.com.
 
 ## Last review
-24 December 2026, internal review with an AI assistant: code, database rules, repository history (no secret keys found by pattern search) and `npm audit` (0 known vulnerabilities). This was not an independent penetration test.
+24 December 2026, internal review: code, database rules, repository history (no secret keys found by pattern search) and `npm audit` (0 known vulnerabilities). This was not an independent penetration test.
 
 ---
 

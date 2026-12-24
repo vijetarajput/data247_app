@@ -1,8 +1,9 @@
 'use client'
 
+import { useMemo } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { getModule, LANGUAGES, MODULES, parseLanguage, type Language } from '@/lib/modules'
+import { LANGUAGES, MODULES, parseLanguage, type Language } from '@/lib/modules'
 import PracticeRound from './PracticeRound'
 import SampleTables from './SampleTables'
 
@@ -37,13 +38,10 @@ const SECTIONS = [
   { value: 'project', label: 'Project' },
 ]
 
-/** Takes one question of each subject in turn, so every set has all the subjects. */
-function mixSubjects(questions: InterviewQuestion[]) {
-  const seen: Record<string, number> = {}
-  return questions
-    .map((question) => ({ question, turn: (seen[question.module] = (seen[question.module] ?? 0) + 1) }))
-    .sort((a, b) => a.turn - b.turn)
-    .map(({ question }) => question)
+/** One fixed order for everyone: all of SQL, then Python, Excel and Power BI. */
+function inSubjectOrder(questions: InterviewQuestion[]) {
+  const place = (q: InterviewQuestion) => MODULES.findIndex((m) => m.slug === q.module)
+  return [...questions].sort((a, b) => place(a) - place(b))
 }
 
 /** Holds every section in both languages, so switching does not wait for the server. */
@@ -57,15 +55,13 @@ export default function InterviewPrep({
   const params = useSearchParams()
   const lang = parseLanguage(params.get('lang') ?? undefined)
   const section = SECTIONS.find((s) => s.value === params.get('section'))?.value ?? 'beginner'
-  const subject = getModule(params.get('subject') ?? '')?.slug ?? 'all'
-  /** Project questions belong to no subject. */
-  const hasSubjects = section !== 'project'
-  const list = questions.filter(
-    (q) => q.section === section && (!hasSubjects || subject === 'all' || q.module === subject)
+  const list = useMemo(
+    () => inSubjectOrder(questions.filter((q) => q.section === section)),
+    [questions, section]
   )
 
-  function address(change: { section?: string; subject?: string; lang?: Language }) {
-    const next = { section, subject, lang, ...change }
+  function address(change: { section?: string; lang?: Language }) {
+    const next = { section, lang, ...change }
     return `/interview?${new URLSearchParams(next)}`
   }
 
@@ -101,23 +97,8 @@ export default function InterviewPrep({
         ))}
       </nav>
 
-      <div className="my-2 sm:my-3 flex items-center justify-between gap-3">
-        {hasSubjects && (
-          <select
-            aria-label="Subject"
-            value={subject}
-            onChange={(e) => show(address({ subject: e.target.value }))}
-            className="min-h-11 min-w-0 rounded-lg border border-line-strong bg-white px-3 text-base sm:text-[15px] font-semibold text-navy cursor-pointer"
-          >
-            <option value="all">All subjects</option>
-            {MODULES.map((m) => (
-              <option key={m.slug} value={m.slug}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        )}
-        <nav aria-label="Language" className="ml-auto flex shrink-0 gap-2">
+      <div className="my-2 sm:my-3 flex justify-end">
+        <nav aria-label="Language" className="flex shrink-0 gap-2">
           {LANGUAGES.map((l) => (
             <Link
               key={l.value}
@@ -136,7 +117,7 @@ export default function InterviewPrep({
       </div>
 
       <div
-        key={hasSubjects ? `${section}-${subject}` : section}
+        key={section}
         role="region"
         aria-label="Question"
         tabIndex={0}
@@ -148,9 +129,10 @@ export default function InterviewPrep({
           </div>
         )}
         <PracticeRound
-          questions={subject === 'all' ? mixSubjects(list) : list}
+          questions={list}
           lang={lang}
-          storageKey={`data247-interview-${section}-${hasSubjects ? subject : 'all'}-${userId}`}
+          section={section}
+          userId={userId}
           withNotepad={section === 'technical'}
           withExamples={section === 'project'}
         />

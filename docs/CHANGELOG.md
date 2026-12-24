@@ -33,7 +33,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
 - Interview preparation page: Beginner, Moderate, Advanced, a hands-on Practical set and Project, each with a direct question and then the interviewer's next question, in English and Hinglish
-- Interview questions are practised in sets of 10, with 100 questions each in Beginner, Moderate, Advanced and Practical
+- Interview questions run in one sequence (SQL, Python, Excel, Power BI), with 100 questions each in Beginner, Moderate, Advanced and Practical
 - Interview, note and MCQ test pages keep the top part fixed and scroll inside their own box; Project questions show guidance and sample answers to read
 
 ### New look (23 December 2026)

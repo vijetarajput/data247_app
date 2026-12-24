@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import RichText from '@/components/RichText'
 import { BTN_PRIMARY, BTN_QUIET, CARD, Icon, ProgressBar, ProgressRing } from '@/components/ui'
@@ -93,21 +93,51 @@ function optionText(question: Question, letter: Letter) {
 function QuestionText({ question }: { question: Question }) {
   return (
     <>
-      <p className="mt-6 flex flex-wrap gap-x-3 text-sm font-semibold text-muted">
+      <p className="flex flex-wrap gap-x-3 text-sm font-semibold text-muted">
         {question.topic && <span className="text-azure">{question.topic}</span>}
         {question.difficulty}
       </p>
-      <div className="font-semibold text-lg sm:text-xl leading-snug mt-2">
+      <div className="font-semibold text-base sm:text-lg leading-snug mt-1.5">
         <RichText>{question.question}</RichText>
       </div>
     </>
   )
 }
 
+/** One card that fills the screen. Only its middle part scrolls, when the content is long. */
+function Frame({
+  label,
+  header,
+  footer,
+  children,
+}: {
+  label: string
+  header?: ReactNode
+  footer: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className={`${CARD} flex-1 min-h-0 flex flex-col overflow-hidden`}>
+      {header && <div className="px-4 sm:px-6 pt-3">{header}</div>}
+      <div
+        // A new key for each question, so it opens at the top.
+        key={label}
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        className="scroll-box overflow-y-auto flex-1 min-h-0 px-4 sm:px-6 py-4 focus-visible:-outline-offset-3"
+      >
+        {children}
+      </div>
+      <div className="border-t border-line px-4 sm:px-6 py-3">{footer}</div>
+    </div>
+  )
+}
+
 function OptionLetter({ letter, className }: { letter: Letter; className: string }) {
   return (
     <span
-      className={`w-9 h-9 shrink-0 rounded-md flex items-center justify-center font-semibold ${className}`}
+      className={`w-8 h-8 shrink-0 rounded-md flex items-center justify-center font-semibold ${className}`}
     >
       {letter}
     </span>
@@ -133,8 +163,8 @@ export default function McqTest({
   const [busy, setBusy] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
-  const top = useRef<HTMLDivElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const listDialog = useRef<HTMLDialogElement>(null)
 
   const current = questions[index]
   const answeredCount = questions.filter((q) => answers[q.id]).length
@@ -155,15 +185,6 @@ export default function McqTest({
   useEffect(() => {
     if (ready) writeSaved(storageKey, { answers, index, submitted })
   }, [ready, storageKey, answers, index, submitted])
-
-  function scrollToTop() {
-    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView()
-  }
-
-  function open(nextIndex: number) {
-    setIndex(nextIndex)
-    scrollToTop()
-  }
 
   async function loadAnswerKey(): Promise<AnswerKey | null> {
     setLoadFailed(false)
@@ -204,7 +225,6 @@ export default function McqTest({
     if (key) {
       setSubmitted(true)
       setReviewing(false)
-      scrollToTop()
       await saveAnswers(key)
     }
     setBusy(false)
@@ -224,7 +244,6 @@ export default function McqTest({
     setAnswerKey(null)
     setReviewing(false)
     setSaveFailed(false)
-    scrollToTop()
   }
 
   function resultOf(q: Question): Status {
@@ -232,37 +251,87 @@ export default function McqTest({
     return answers[q.id] === answerKey[q.id].correct_answer ? 'correct' : 'wrong'
   }
 
-  if (!ready) return <div className={`${CARD} min-h-96`} />
+  if (!ready) return <div className={`${CARD} flex-1`} />
+
+  const isFirst = index === 0
+  const isLast = index === questions.length - 1
 
   /* ---------- Test ---------- */
 
   if (!submitted) {
-    const isLast = index === questions.length - 1
     return (
-      <div ref={top} className="scroll-mt-20">
-        <div className={`${CARD} p-5 sm:p-8`}>
-          <div className="flex items-center justify-between gap-4 text-sm font-semibold text-muted">
-            <h2>
-              Question {index + 1} of {questions.length}
-            </h2>
-            <p className="tabular-nums">{answeredCount} answered</p>
-          </div>
-          <ProgressBar
-            value={answeredCount}
-            total={questions.length}
-            label="Questions answered"
-            className="mt-3"
-          />
+      <>
+        <Frame
+          label={`Question ${index + 1}`}
+          header={
+            <>
+              <div className="flex items-center justify-between gap-3 text-sm font-semibold text-muted">
+                <h2>
+                  Question {index + 1} of {questions.length}
+                </h2>
+                <p className="tabular-nums">{answeredCount} answered</p>
+                <button
+                  type="button"
+                  className="min-h-9 text-azure hover:underline underline-offset-4"
+                  onClick={() => listDialog.current?.showModal()}
+                >
+                  All questions
+                </button>
+              </div>
+              <ProgressBar
+                value={answeredCount}
+                total={questions.length}
+                label="Questions answered"
+                className="mt-1"
+              />
+            </>
+          }
+          footer={
+            <>
+              {loadFailed && (
+                <p role="alert" className="mb-3 rounded-lg bg-bad-soft text-bad font-semibold p-3">
+                  Your test was not submitted. Your answers are safe. Check your internet and
+                  submit again.
+                </p>
+              )}
+              <div className="flex gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  className={`${BTN_QUIET} px-4!`}
+                  disabled={isFirst}
+                  onClick={() => setIndex(index - 1)}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className={isLast ? BTN_QUIET : BTN_PRIMARY}
+                  disabled={isLast}
+                  onClick={() => setIndex(index + 1)}
+                >
+                  Next
+                </button>
+                <button
+                  type="button"
+                  className={`${isLast ? BTN_PRIMARY : BTN_QUIET} px-4! ml-auto`}
+                  disabled={busy}
+                  onClick={() => dialog.current?.showModal()}
+                >
+                  {busy ? 'Submitting…' : 'Submit test'}
+                </button>
+              </div>
+            </>
+          }
+        >
           <QuestionText question={current} />
-
-          <fieldset className="mt-6 space-y-3 min-w-0">
+          <fieldset className="mt-4 space-y-2 min-w-0">
             <legend className="sr-only">Choose one answer</legend>
             {LETTERS.map((letter) => {
               const chosen = answers[current.id] === letter
               return (
                 <label
                   key={letter}
-                  className={`flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-azure ${
+                  className={`relative flex items-center gap-3 p-2 rounded-lg border cursor-pointer transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-azure ${
                     chosen
                       ? 'border-azure bg-azure-soft'
                       : 'border-line-strong bg-white hover:border-navy hover:bg-ground'
@@ -284,59 +353,31 @@ export default function McqTest({
               )
             })}
           </fieldset>
+        </Frame>
 
-          {loadFailed && (
-            <p role="alert" className="mt-5 rounded-lg bg-bad-soft text-bad font-semibold p-4">
-              Your test was not submitted. Your answers are safe. Check your internet and submit
-              again.
-            </p>
-          )}
-
-          <div className="mt-6 grid grid-cols-2 sm:flex gap-3">
-            <button
-              type="button"
-              className={BTN_QUIET}
-              disabled={index === 0}
-              onClick={() => open(index - 1)}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className={isLast ? BTN_QUIET : BTN_PRIMARY}
-              disabled={isLast}
-              onClick={() => open(index + 1)}
-            >
-              Next
-            </button>
-            <button
-              type="button"
-              className={`${isLast ? BTN_PRIMARY : BTN_QUIET} col-span-2 sm:ml-auto`}
-              disabled={busy}
-              onClick={() => dialog.current?.showModal()}
-            >
-              {busy ? 'Submitting…' : 'Submit test'}
+        <dialog
+          ref={listDialog}
+          aria-labelledby="list-title"
+          className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-xl bg-white text-ink p-5 sm:p-6 backdrop:bg-navy-deep/50"
+        >
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 id="list-title" className="font-semibold text-xl text-navy">
+              All questions
+            </h2>
+            <button type="button" className={BTN_QUIET} onClick={() => listDialog.current?.close()}>
+              Close
             </button>
           </div>
-        </div>
-
-        <details className={`${CARD} group mt-4`}>
-          <summary className="flex items-center justify-between gap-3 px-5 sm:px-8 min-h-14 cursor-pointer list-none font-semibold text-navy [&::-webkit-details-marker]:hidden">
-            All questions
-            <Icon
-              name="chevron_right"
-              className="text-azure transition-transform group-open:rotate-90"
-            />
-          </summary>
-          <div className="px-5 sm:px-8 pb-6">
-            <QuestionGrid
-              statuses={questions.map((q, i) =>
-                i === index ? 'current' : answers[q.id] ? 'answered' : 'empty'
-              )}
-              onOpen={open}
-            />
-          </div>
-        </details>
+          <QuestionGrid
+            statuses={questions.map((q, i) =>
+              i === index ? 'current' : answers[q.id] ? 'answered' : 'empty'
+            )}
+            onOpen={(i) => {
+              setIndex(i)
+              listDialog.current?.close()
+            }}
+          />
+        </dialog>
 
         <dialog
           ref={dialog}
@@ -360,7 +401,7 @@ export default function McqTest({
             </button>
           </div>
         </dialog>
-      </div>
+      </>
     )
   }
 
@@ -390,19 +431,9 @@ export default function McqTest({
     const status = statuses[index]
     const selected = answers[current.id]
     return (
-      <div ref={top} className="scroll-mt-20">
-        <button
-          type="button"
-          onClick={() => {
-            setReviewing(false)
-            scrollToTop()
-          }}
-          className="inline-flex items-center gap-1.5 min-h-10 text-sm font-semibold text-muted hover:text-navy mb-2"
-        >
-          <Icon name="arrow_back" className="text-[20px]" />
-          Back to result
-        </button>
-        <div className={`${CARD} p-5 sm:p-8`}>
+      <Frame
+        label={`Question ${index + 1}`}
+        header={
           <div className="flex items-center justify-between gap-4 text-sm font-semibold">
             <h2 className="text-muted">
               Question {index + 1} of {questions.length}
@@ -411,16 +442,44 @@ export default function McqTest({
               {status === 'correct' ? 'Correct' : status === 'wrong' ? 'Wrong' : 'Not answered'}
             </p>
           </div>
-          <QuestionText question={current} />
-
-          <ul className="mt-6 space-y-3">
+        }
+        footer={
+          <div className="flex gap-2 sm:gap-3">
+            <button
+              type="button"
+              className={`${BTN_QUIET} px-4!`}
+              disabled={isFirst}
+              onClick={() => setIndex(index - 1)}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className={BTN_QUIET}
+              disabled={isLast}
+              onClick={() => setIndex(index + 1)}
+            >
+              Next
+            </button>
+            <button
+              type="button"
+              className={`${BTN_PRIMARY} px-4! ml-auto`}
+              onClick={() => setReviewing(false)}
+            >
+              All results
+            </button>
+          </div>
+        }
+      >
+        <QuestionText question={current} />
+          <ul className="mt-4 space-y-2">
             {LETTERS.map((letter) => {
               const isAnswer = letter === key?.correct_answer
               const isWrong = letter === selected && !isAnswer
               return (
                 <li
                   key={letter}
-                  className={`flex items-center gap-4 p-3 rounded-lg border ${
+                  className={`flex items-center gap-3 p-2 rounded-lg border ${
                     isAnswer
                       ? 'border-good bg-good-soft'
                       : isWrong
@@ -456,32 +515,12 @@ export default function McqTest({
           </ul>
 
           {key?.explanation && (
-            <section className="mt-5 rounded-lg bg-azure-soft p-5">
+            <section className="mt-4 rounded-lg bg-azure-soft p-4">
               <h3 className="font-semibold text-navy mb-2">Explanation</h3>
               <RichText>{key.explanation}</RichText>
             </section>
           )}
-
-          <div className="mt-6 grid grid-cols-2 sm:flex gap-3">
-            <button
-              type="button"
-              className={BTN_QUIET}
-              disabled={index === 0}
-              onClick={() => open(index - 1)}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className={BTN_QUIET}
-              disabled={index === questions.length - 1}
-              onClick={() => open(index + 1)}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      </div>
+      </Frame>
     )
   }
 
@@ -494,17 +533,29 @@ export default function McqTest({
   ]
 
   return (
-    <div ref={top} className={`${CARD} scroll-mt-20 p-5 sm:p-8`}>
-      <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
-        <ProgressRing value={score} total={questions.length} className="w-36 h-36">
-          <span className="font-semibold text-3xl text-navy">
+    <Frame
+      label="Your result"
+      footer={
+        <div className="flex gap-2 sm:gap-3">
+          <button type="button" className={BTN_PRIMARY} onClick={restart}>
+            Take the test again
+          </button>
+          <Link href={`/notes/${moduleSlug}`} className={BTN_QUIET}>
+            Open notes
+          </Link>
+        </div>
+      }
+    >
+      <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
+        <ProgressRing value={score} total={questions.length} className="w-28 h-28">
+          <span className="font-semibold text-2xl text-navy">
             {score}/{questions.length}
           </span>
           <span className="text-sm text-muted">correct</span>
         </ProgressRing>
         <div className="w-full">
           <h2 className="font-semibold text-2xl text-navy text-center sm:text-left">Your result</h2>
-          <dl className="mt-4 grid grid-cols-3 gap-2 sm:gap-3 text-center">
+          <dl className="mt-3 grid grid-cols-3 gap-2 sm:gap-3 text-center">
             {(
               [
                 ['correct', 'Correct'],
@@ -530,19 +581,19 @@ export default function McqTest({
         </div>
       )}
 
-      <h3 className="font-semibold text-lg text-navy mt-8">All questions</h3>
-      <p className="text-muted mt-1 mb-4">Click a number to see the answer and why.</p>
+      <h3 className="font-semibold text-lg text-navy mt-5">All questions</h3>
+      <p className="text-muted mb-3">Click a number to see the answer and why.</p>
       <QuestionGrid
         statuses={statuses}
         onOpen={(i) => {
           setReviewing(true)
-          open(i)
+          setIndex(i)
         }}
       />
 
       {toRevise.length > 0 && (
         <>
-          <h3 className="font-semibold text-lg text-navy mt-8">Revise these topics</h3>
+          <h3 className="font-semibold text-lg text-navy mt-6">Revise these topics</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {toRevise.map((topic) => (
               <li key={topic} className="rounded-lg bg-azure-soft px-3 py-1.5 font-semibold">
@@ -552,15 +603,6 @@ export default function McqTest({
           </ul>
         </>
       )}
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        <button type="button" className={BTN_PRIMARY} onClick={restart}>
-          Take the test again
-        </button>
-        <Link href={`/notes/${moduleSlug}`} className={BTN_QUIET}>
-          Open notes
-        </Link>
-      </div>
-    </div>
+    </Frame>
   )
 }

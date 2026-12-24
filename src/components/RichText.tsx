@@ -72,7 +72,7 @@ function Inline({ text }: { text: string }) {
  */
 export default function RichText({ children }: { children: string }) {
   return (
-    <div className="min-w-0 space-y-4 break-words">
+    <div className="min-w-0 space-y-3 break-words">
       {parseBlocks(children).map((block, i) => {
         if (block.kind === 'text') {
           return (
@@ -86,7 +86,7 @@ export default function RichText({ children }: { children: string }) {
             <pre
               key={i}
               tabIndex={0}
-              className="overflow-x-auto whitespace-pre-wrap sm:whitespace-pre rounded-lg bg-ground border border-line p-4 text-sm leading-relaxed font-mono font-normal text-ink"
+              className="overflow-x-auto whitespace-pre-wrap sm:whitespace-pre rounded-lg bg-ground border border-line px-4 py-2.5 text-sm leading-relaxed font-mono font-normal text-ink"
             >
               {block.text}
             </pre>
@@ -98,7 +98,7 @@ export default function RichText({ children }: { children: string }) {
               <thead>
                 <tr className="bg-azure-soft text-navy">
                   {block.head.map((cell, j) => (
-                    <th key={j} scope="col" className="font-semibold px-3 py-1.5">
+                    <th key={j} scope="col" className="font-semibold px-3 py-1">
                       <Inline text={cell} />
                     </th>
                   ))}
@@ -110,7 +110,7 @@ export default function RichText({ children }: { children: string }) {
                     {row.map((cell, k) => (
                       <td
                         key={k}
-                        className={`px-3 py-1.5 tabular-nums ${cell === 'NULL' ? 'text-faint' : ''}`}
+                        className={`px-3 py-1 tabular-nums ${cell === 'NULL' ? 'text-faint' : ''}`}
                       >
                         <Inline text={cell} />
                       </td>

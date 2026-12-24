@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, EmptyState, LoadError, ModuleHeader, Page, TEXT_LINK } from '@/components/ui'
+import { BackLink, EmptyState, FIT_SCREEN, LoadError, Page, TEXT_LINK } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule } from '@/lib/modules'
 import McqTest from './McqTest'
@@ -32,9 +32,13 @@ export default async function ModuleMcqPage({ params }: Props) {
   questions?.sort((a, b) => LEVEL_ORDER.indexOf(a.difficulty) - LEVEL_ORDER.indexOf(b.difficulty))
 
   return (
-    <Page narrow>
-      <BackLink href="/mcq">All modules</BackLink>
-      <ModuleHeader module={mod} title={`${mod.name} MCQs`} subtitle={mod.tagline} />
+    <Page narrow className={FIT_SCREEN}>
+      <div className="flex items-center justify-between gap-4">
+        <BackLink href="/mcq">All modules</BackLink>
+        <h1 className="font-semibold text-xl leading-tight tracking-tight text-navy mb-2">
+          {mod.name} MCQs
+        </h1>
+      </div>
       {error ? (
         <LoadError />
       ) : questions.length === 0 ? (

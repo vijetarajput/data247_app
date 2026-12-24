@@ -3,7 +3,7 @@
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
 
-  /* White and blue only. Red is kept for wrong answers and errors. */
+  /* White and blue only. Red is kept for wrong answers and errors, green for correct answers in a test result. */
   --color-navy: #0c2a5c;
   --color-navy-soft: #1b3f7d;
   --color-navy-deep: #071d42;
@@ -25,6 +25,8 @@
 
   --color-bad: #b3261e;
   --color-bad-soft: #fcedec;
+  --color-good: #1a7340;
+  --color-good-soft: #e8f6ed;
 
   /* One curve and one speed for every transition. */
   --default-transition-duration: 160ms;

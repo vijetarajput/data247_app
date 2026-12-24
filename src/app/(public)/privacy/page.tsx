@@ -66,7 +66,10 @@ export default function PrivacyPage() {
       </InfoSection>
 
       <InfoSection title="Cookies">
-        <p>We use only the cookies needed to keep you signed in.</p>
+        <p>
+          We use only the cookies needed to keep you signed in. Your browser also keeps the answers
+          of your latest MCQ test in each module, so that a refresh does not lose them.
+        </p>
       </InfoSection>
 
       <InfoSection title="How long we keep it">

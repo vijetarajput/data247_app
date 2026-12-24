@@ -28,6 +28,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Admins have their own login page, password reset and home page, and a small Admin link is in the footer
 - “Log out” is on every learner page, in the sidebar on laptops and the top bar on phones
 - New learners see a clear “Email confirmed” page after opening the link in the sign-up email
+- MCQ test for each module: move back and forward, submit at any time, and see every question as correct, wrong or not answered. A refresh keeps the answers
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
 

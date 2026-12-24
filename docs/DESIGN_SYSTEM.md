@@ -6,7 +6,7 @@
 **Status:** Colour tokens and dark theme are used in the v3.0 app. Layout 3.1 (`/playground`) is **dropped** (kept only as a record of the earlier idea). Layout 3.3 (reviews wall) is also **dropped**.  
 
 
-> **Update (23 December 2026):** the app now uses white and blue only, with red kept for wrong answers and errors. The colours in use are in `src/app/globals.css`, and shared parts in `src/components/ui.tsx`. The dark theme below is the October 2026 design, kept as a record.
+> **Update (23 December 2026):** the app now uses white and blue only, with red kept for wrong answers and errors, and green for correct answers in a test result. The colours in use are in `src/app/globals.css`, and shared parts in `src/components/ui.tsx`. The dark theme below is the October 2026 design, kept as a record.
 
 ---
 

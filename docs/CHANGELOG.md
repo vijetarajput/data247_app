@@ -30,6 +30,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - New learners see a clear “Email confirmed” page after opening the link in the sign-up email
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
+- Interview preparation page: Beginner, Moderate, Advanced and a mixed Technical set, in English and Hinglish
 
 ### New look (23 December 2026)
 - White and blue throughout; red only for wrong answers and errors
@@ -49,7 +50,6 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 ### Planned
 Scope is now four things: **notes, MCQ tests, interview Q&A and video lectures**.
 - MCQ questions and video lectures for each module
-- Interview Q&A
 - Founder support for learners who need help: book a call or email the founder
 - Public deployment
 

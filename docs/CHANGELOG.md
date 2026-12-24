@@ -29,7 +29,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - “Log out” is on every learner page, in the sidebar on laptops and the top bar on phones
 - New learners see a clear “Email confirmed” page after opening the link in the sign-up email
 - MCQ test for each module: move back and forward, submit at any time, and see every question as correct, wrong or not answered. A refresh keeps the answers
-- Admin dashboard with active users over 7 and 30 days and the most used modules and sections, and a Users page with search and delete
+- Admin dashboard with active users over 7 and 30 days and the most used modules and sections, and a Users page with search and delete. Each admin tab fits the screen and scrolls inside
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
 

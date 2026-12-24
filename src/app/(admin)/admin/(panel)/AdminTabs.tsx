@@ -15,7 +15,7 @@ export default function AdminTabs() {
   const pathname = usePathname()
   return (
     <nav aria-label="Admin" className="bg-white border-b border-line">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 flex gap-3 sm:gap-6 overflow-x-auto">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 flex gap-3 sm:gap-6 flex-wrap">
         {TABS.map((tab) => (
           <Link
             key={tab.href}

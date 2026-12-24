@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   await requireAdmin()
 
   return (
-    <div className="min-h-dvh">
+    <div className="h-dvh flex flex-col">
       <header className="bg-navy text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-wrap items-center justify-between gap-3">
           <Link href="/admin" className="flex items-baseline gap-2">
@@ -32,8 +32,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </div>
       </header>
       <AdminTabs />
-      <main>
-        <Page>{children}</Page>
+      {/* FitScreen takes exactly this height. On very short screens, this area scrolls too. */}
+      <main className="flex-1 min-h-0 overflow-y-auto">
+        <Page className="has-data-fit:h-full has-data-fit:py-5">{children}</Page>
       </main>
     </div>
   )

@@ -8,10 +8,12 @@ import { youtubeEmbedUrl } from '@/lib/youtube'
 import {
   Field,
   FIELD,
+  FitScreen,
   Item,
   ItemList,
   ModuleSelect,
   SaveMessage,
+  ScrollBox,
   SmallButton,
   useSave,
 } from '../_parts'
@@ -76,56 +78,59 @@ export default function VideoManager({ items }: { items: VideoItem[] }) {
   }
 
   return (
-    <>
+    <FitScreen title="Videos">
       <SaveMessage message={message} />
-      <form onSubmit={handleAdd} className={`${CARD} p-6 space-y-4 max-w-2xl`}>
-        <h2 className="font-bold text-xl text-navy">Add a video lecture</h2>
-        <p className="text-muted">
-          Upload the video to YouTube first, as Unlisted or Public. Private videos do not play here.
-        </p>
-        <ModuleSelect />
-        <Field label="Title">
-          <input name="title" required maxLength={200} className={FIELD} />
-        </Field>
-        <Field label="YouTube link">
-          <input
-            name="link"
-            type="url"
-            required
-            placeholder="https://youtu.be/…"
-            className={FIELD}
-          />
-        </Field>
-        <Field label="Description (optional)">
-          <textarea name="description" rows={3} className={FIELD} />
-        </Field>
-        <button type="submit" disabled={busy} className={BTN_PRIMARY}>
-          {busy ? 'Saving…' : 'Add video'}
-        </button>
-      </form>
+      <ScrollBox label="Videos" className="pr-3 sm:pr-4">
+        <form onSubmit={handleAdd} className={`${CARD} p-6 space-y-4 max-w-2xl`}>
+          <h2 className="font-bold text-xl text-navy">Add a video lecture</h2>
+          <p className="text-muted">
+            Upload the video to YouTube first, as Unlisted or Public. Private videos do not play
+            here.
+          </p>
+          <ModuleSelect />
+          <Field label="Title">
+            <input name="title" required maxLength={200} className={FIELD} />
+          </Field>
+          <Field label="YouTube link">
+            <input
+              name="link"
+              type="url"
+              required
+              placeholder="https://youtu.be/…"
+              className={FIELD}
+            />
+          </Field>
+          <Field label="Description (optional)">
+            <textarea name="description" rows={3} className={FIELD} />
+          </Field>
+          <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+            {busy ? 'Saving…' : 'Add video'}
+          </button>
+        </form>
 
-      {MODULES.map((mod) => {
-        const list = items.filter((v) => v.module === mod.slug)
-        return (
-          <ItemList key={mod.slug} title={mod.name} count={list.length}>
-            {list.map((item) => (
-              <Item
-                key={item.id}
-                title={item.title}
-                detail={item.description}
-                hidden={!item.is_published}
-              >
-                <SmallButton onClick={() => setPublished(item)} disabled={busy}>
-                  {item.is_published ? 'Hide' : 'Show'}
-                </SmallButton>
-                <SmallButton onClick={() => remove(item)} disabled={busy} danger>
-                  Delete
-                </SmallButton>
-              </Item>
-            ))}
-          </ItemList>
-        )
-      })}
-    </>
+        {MODULES.map((mod) => {
+          const list = items.filter((v) => v.module === mod.slug)
+          return (
+            <ItemList key={mod.slug} title={mod.name} count={list.length}>
+              {list.map((item) => (
+                <Item
+                  key={item.id}
+                  title={item.title}
+                  detail={item.description}
+                  hidden={!item.is_published}
+                >
+                  <SmallButton onClick={() => setPublished(item)} disabled={busy}>
+                    {item.is_published ? 'Hide' : 'Show'}
+                  </SmallButton>
+                  <SmallButton onClick={() => remove(item)} disabled={busy} danger>
+                    Delete
+                  </SmallButton>
+                </Item>
+              ))}
+            </ItemList>
+          )
+        })}
+      </ScrollBox>
+    </FitScreen>
   )
 }

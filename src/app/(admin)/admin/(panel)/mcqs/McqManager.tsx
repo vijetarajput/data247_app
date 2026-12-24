@@ -8,10 +8,12 @@ import { createClient } from '@/lib/supabase/client'
 import {
   Field,
   FIELD,
+  FitScreen,
   Item,
   ItemList,
   ModuleSelect,
   SaveMessage,
+  ScrollBox,
   SmallButton,
   useSave,
 } from '../_parts'
@@ -99,78 +101,80 @@ export default function McqManager({ items }: { items: McqItem[] }) {
   }
 
   return (
-    <>
+    <FitScreen title="MCQs">
       <SaveMessage message={message} />
-      <form onSubmit={handleUpload} className={`${CARD} p-6 space-y-4 max-w-2xl`}>
-        <h2 className="font-bold text-xl text-navy">Upload MCQs from Excel</h2>
-        <p className="text-muted">
-          The first row must hold the column names: {MCQ_COLUMNS.join(', ')}.{' '}
-          <a
-            href={`data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE_CSV)}`}
-            download="data247-mcq-sample.csv"
-            className={TEXT_LINK}
-          >
-            Download a sample
-          </a>
-        </p>
-        <ModuleSelect />
-        <Field label="File (.xlsx or .csv)">
-          <input
-            type="file"
-            accept=".xlsx,.csv"
-            required
-            className={FIELD}
-            onChange={(e) => handleFile(e.target.files?.[0])}
-          />
-        </Field>
-        {file && (
-          <div role="status" className="text-sm">
-            <p className="font-semibold">{file.rows.length} questions are ready to upload.</p>
-            {file.problems.length > 0 && (
-              <div className="mt-2 rounded-lg bg-bad-soft text-bad p-3">
-                <p className="font-semibold">
-                  {file.problems.length} {file.problems.length === 1 ? 'problem' : 'problems'}.
-                  These rows will be skipped:
-                </p>
-                <ul className="list-disc pl-5 mt-1">
-                  {file.problems.slice(0, PROBLEMS_SHOWN).map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-                {file.problems.length > PROBLEMS_SHOWN && (
-                  <p className="mt-1">And {file.problems.length - PROBLEMS_SHOWN} more.</p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        <button type="submit" disabled={busy || !file?.rows.length} className={BTN_PRIMARY}>
-          {busy ? 'Saving…' : 'Upload'}
-        </button>
-      </form>
+      <ScrollBox label="MCQs" className="pr-3 sm:pr-4">
+        <form onSubmit={handleUpload} className={`${CARD} p-6 space-y-4 max-w-2xl`}>
+          <h2 className="font-bold text-xl text-navy">Upload MCQs from Excel</h2>
+          <p className="text-muted">
+            The first row must hold the column names: {MCQ_COLUMNS.join(', ')}.{' '}
+            <a
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE_CSV)}`}
+              download="data247-mcq-sample.csv"
+              className={TEXT_LINK}
+            >
+              Download a sample
+            </a>
+          </p>
+          <ModuleSelect />
+          <Field label="File (.xlsx or .csv)">
+            <input
+              type="file"
+              accept=".xlsx,.csv"
+              required
+              className={FIELD}
+              onChange={(e) => handleFile(e.target.files?.[0])}
+            />
+          </Field>
+          {file && (
+            <div role="status" className="text-sm">
+              <p className="font-semibold">{file.rows.length} questions are ready to upload.</p>
+              {file.problems.length > 0 && (
+                <div className="mt-2 rounded-lg bg-bad-soft text-bad p-3">
+                  <p className="font-semibold">
+                    {file.problems.length} {file.problems.length === 1 ? 'problem' : 'problems'}.
+                    These rows will be skipped:
+                  </p>
+                  <ul className="list-disc pl-5 mt-1">
+                    {file.problems.slice(0, PROBLEMS_SHOWN).map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                  {file.problems.length > PROBLEMS_SHOWN && (
+                    <p className="mt-1">And {file.problems.length - PROBLEMS_SHOWN} more.</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          <button type="submit" disabled={busy || !file?.rows.length} className={BTN_PRIMARY}>
+            {busy ? 'Saving…' : 'Upload'}
+          </button>
+        </form>
 
-      {MODULES.map((mod) => {
-        const list = items.filter((m) => m.module === mod.slug)
-        return (
-          <ItemList key={mod.slug} title={mod.name} count={list.length}>
-            {list.map((item) => (
-              <Item
-                key={item.id}
-                title={item.question}
-                detail={`${item.topic ? `${item.topic} · ` : ''}${item.difficulty} · Answer ${item.correct_answer}`}
-                hidden={!item.is_published}
-              >
-                <SmallButton onClick={() => setPublished(item)} disabled={busy}>
-                  {item.is_published ? 'Hide' : 'Show'}
-                </SmallButton>
-                <SmallButton onClick={() => remove(item)} disabled={busy} danger>
-                  Delete
-                </SmallButton>
-              </Item>
-            ))}
-          </ItemList>
-        )
-      })}
-    </>
+        {MODULES.map((mod) => {
+          const list = items.filter((m) => m.module === mod.slug)
+          return (
+            <ItemList key={mod.slug} title={mod.name} count={list.length}>
+              {list.map((item) => (
+                <Item
+                  key={item.id}
+                  title={item.question}
+                  detail={`${item.topic ? `${item.topic} · ` : ''}${item.difficulty} · Answer ${item.correct_answer}`}
+                  hidden={!item.is_published}
+                >
+                  <SmallButton onClick={() => setPublished(item)} disabled={busy}>
+                    {item.is_published ? 'Hide' : 'Show'}
+                  </SmallButton>
+                  <SmallButton onClick={() => remove(item)} disabled={busy} danger>
+                    Delete
+                  </SmallButton>
+                </Item>
+              ))}
+            </ItemList>
+          )
+        })}
+      </ScrollBox>
+    </FitScreen>
   )
 }

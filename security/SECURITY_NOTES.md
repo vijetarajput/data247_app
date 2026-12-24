@@ -102,16 +102,17 @@ Measures described for the v1.5 web version (React + Supabase). That code is not
 - Only the Supabase **anon** key is used in the browser. No service-role key is in the code.
 - Row Level Security on every table, in `supabase/migrations`. Learners read published content and only their own profile, progress and answers.
 - Note PDFs are in a private bucket and open through links that expire after one hour.
-- Admin rights come from the `admins` table. The server checks them on every admin page, and Row Level Security checks them again on every change. An admin account cannot read learners' profiles.
+- Admin rights come from the `admins` table. The server checks them on every admin page, and Row Level Security checks them again on every change. Admins see each user's name, email, join date, last sign-in and progress counts, and can delete a user, only through the functions in `20261224190000_admin_users_and_activity.sql`. Each function checks `admins` itself, and refuses to delete an admin account.
 - Content-Security-Policy with a new nonce for each request (`src/proxy.ts`): injected scripts do not run, and pages can send data only to this site and Supabase. HTTPS-only, no framing and no content sniffing are set in `next.config.ts`.
 - Learners can save only their own verified email in their profile, and text lengths are limited (`20261224120000_security_hardening.sql`).
+- Learner activity is one row per learner, day, section and module. No one can read the table through the public API; the dashboard gets totals only.
 - New tables and functions are closed to the public API until a migration opens them.
 
 ## Known gaps
 
 | # | Gap | Risk | Plan |
 |---|---|---|---|
-| 1 | Admin login has no second step. | A leaked admin password is enough to change content. | Add an authenticator-app code (TOTP) for admins. |
+| 1 | Admin login has no second step. | A leaked admin password is enough to change content, see users' names and emails, and delete users. | Add an authenticator-app code (TOTP) for admins. |
 | 2 | Passwords are not checked against known leaks. | A learner may reuse a leaked password. | Needs the Supabase Pro plan. |
 | 3 | Session cookies are readable by page scripts, as `@supabase/ssr` requires. | A script that runs on the page could take a session. | Reduced by the Content-Security-Policy. |
 

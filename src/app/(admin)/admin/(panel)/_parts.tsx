@@ -33,6 +33,50 @@ export function ModuleSelect() {
   )
 }
 
+/** Fills the space under the tabs. Its ScrollBox takes what is left and scrolls inside. */
+export function FitScreen({
+  title,
+  controls,
+  children,
+}: {
+  title: string
+  controls?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div data-fit className="h-full flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-4">
+        <h1 className="font-semibold text-[26px] leading-tight tracking-tight text-navy">
+          {title}
+        </h1>
+        {controls}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function ScrollBox({
+  label,
+  className = '',
+  children,
+}: {
+  label: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className={`scroll-box flex-1 min-h-60 ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
+
 /** Runs one change at a time, then reloads the list from the server. */
 export function useSave() {
   const router = useRouter()
@@ -63,7 +107,7 @@ export function SaveMessage({ message }: { message: { ok: boolean; text: string 
   return (
     <p
       role={message.ok ? 'status' : 'alert'}
-      className={`sticky top-16 lg:top-4 z-30 mb-4 rounded-lg border p-3 text-sm font-medium ${
+      className={`sticky top-4 z-30 mb-4 rounded-lg border p-3 text-sm font-medium ${
         message.ok ? 'bg-azure-soft border-azure text-navy' : 'bg-bad-soft border-bad text-bad'
       }`}
     >

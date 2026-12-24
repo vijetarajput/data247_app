@@ -37,10 +37,18 @@ export function Logo({ onDark = false, className = '' }: { onDark?: boolean; cla
 }
 
 /** Keeps every learner page on the same width and spacing. */
-export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
+export function Page({
+  children,
+  narrow = false,
+  className = '',
+}: {
+  children: ReactNode
+  narrow?: boolean
+  className?: string
+}) {
   return (
     <div
-      className={`mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-10 ${narrow ? 'max-w-3xl' : 'max-w-6xl'}`}
+      className={`mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-10 ${narrow ? 'max-w-3xl' : 'max-w-6xl'} ${className}`}
     >
       {children}
     </div>

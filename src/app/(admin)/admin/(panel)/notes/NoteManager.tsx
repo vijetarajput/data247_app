@@ -7,11 +7,13 @@ import { createClient } from '@/lib/supabase/client'
 import {
   Field,
   FIELD,
+  FitScreen,
   Item,
   ItemList,
   ModuleSelect,
   ReplaceFile,
   SaveMessage,
+  ScrollBox,
   SmallButton,
   useSave,
 } from '../_parts'
@@ -117,66 +119,68 @@ export default function NoteManager({ items }: { items: NoteItem[] }) {
   }
 
   return (
-    <>
+    <FitScreen title="Notes">
       <SaveMessage message={message} />
-      <form onSubmit={handleAdd} className={`${CARD} p-6 space-y-4 max-w-2xl`}>
-        <h2 className="font-bold text-xl text-navy">Add a note</h2>
-        <p className="text-muted">The note goes to the end of its module.</p>
-        <ModuleSelect />
-        <Field label="Language">
-          <select name="language" className={FIELD}>
-            {LANGUAGES.map((l) => (
-              <option key={l.value} value={l.value}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Title">
-          <input name="title" required maxLength={200} className={FIELD} />
-        </Field>
-        <Field label="PDF">
-          <input
-            name="file"
-            type="file"
-            accept="application/pdf,.pdf"
-            required
-            className={FIELD}
-          />
-        </Field>
-        <button type="submit" disabled={busy} className={BTN_PRIMARY}>
-          {busy ? 'Saving…' : 'Add note'}
-        </button>
-      </form>
-
-      {MODULES.flatMap((mod) =>
-        LANGUAGES.map((lang) => {
-          const list = items.filter((n) => n.module === mod.slug && n.language === lang.value)
-          return (
-            <ItemList
-              key={mod.slug + lang.value}
-              title={`${mod.name}, ${lang.label}`}
-              count={list.length}
-            >
-              {list.map((item) => (
-                <Item key={item.id} title={item.title} hidden={!item.is_published}>
-                  <ReplaceFile
-                    label={`Replace the PDF of ${item.title}`}
-                    disabled={busy}
-                    onFile={(file) => replacePdf(item, file)}
-                  />
-                  <SmallButton onClick={() => setPublished(item)} disabled={busy}>
-                    {item.is_published ? 'Hide' : 'Show'}
-                  </SmallButton>
-                  <SmallButton onClick={() => remove(item)} disabled={busy} danger>
-                    Delete
-                  </SmallButton>
-                </Item>
+      <ScrollBox label="Notes" className="pr-3 sm:pr-4">
+        <form onSubmit={handleAdd} className={`${CARD} p-6 space-y-4 max-w-2xl`}>
+          <h2 className="font-bold text-xl text-navy">Add a note</h2>
+          <p className="text-muted">The note goes to the end of its module.</p>
+          <ModuleSelect />
+          <Field label="Language">
+            <select name="language" className={FIELD}>
+              {LANGUAGES.map((l) => (
+                <option key={l.value} value={l.value}>
+                  {l.label}
+                </option>
               ))}
-            </ItemList>
-          )
-        })
-      )}
-    </>
+            </select>
+          </Field>
+          <Field label="Title">
+            <input name="title" required maxLength={200} className={FIELD} />
+          </Field>
+          <Field label="PDF">
+            <input
+              name="file"
+              type="file"
+              accept="application/pdf,.pdf"
+              required
+              className={FIELD}
+            />
+          </Field>
+          <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+            {busy ? 'Saving…' : 'Add note'}
+          </button>
+        </form>
+
+        {MODULES.flatMap((mod) =>
+          LANGUAGES.map((lang) => {
+            const list = items.filter((n) => n.module === mod.slug && n.language === lang.value)
+            return (
+              <ItemList
+                key={mod.slug + lang.value}
+                title={`${mod.name}, ${lang.label}`}
+                count={list.length}
+              >
+                {list.map((item) => (
+                  <Item key={item.id} title={item.title} hidden={!item.is_published}>
+                    <ReplaceFile
+                      label={`Replace the PDF of ${item.title}`}
+                      disabled={busy}
+                      onFile={(file) => replacePdf(item, file)}
+                    />
+                    <SmallButton onClick={() => setPublished(item)} disabled={busy}>
+                      {item.is_published ? 'Hide' : 'Show'}
+                    </SmallButton>
+                    <SmallButton onClick={() => remove(item)} disabled={busy} danger>
+                      Delete
+                    </SmallButton>
+                  </Item>
+                ))}
+              </ItemList>
+            )
+          })
+        )}
+      </ScrollBox>
+    </FitScreen>
   )
 }

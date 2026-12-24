@@ -75,6 +75,33 @@ button:not(:disabled) {
 }
 
 @layer components {
+  /* Scrolls inside itself, with a bar that stays visible where the browser allows it. */
+  .scroll-box {
+    position: relative;
+    overflow-y: scroll;
+    scrollbar-color: var(--color-faint) var(--color-line);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    .scroll-box {
+      scrollbar-color: auto;
+    }
+
+    .scroll-box::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .scroll-box::-webkit-scrollbar-track {
+      border-radius: 5px;
+      background: var(--color-line);
+    }
+
+    .scroll-box::-webkit-scrollbar-thumb {
+      border-radius: 5px;
+      background: var(--color-faint);
+    }
+  }
+
   .material-symbols-outlined {
     font-family: var(--font-icons);
     font-weight: normal;

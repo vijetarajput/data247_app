@@ -26,7 +26,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 ### Finishing the app (24 December 2026)
 - Owner-only page to upload MCQs from Excel, add YouTube lectures and add or replace note PDFs
 - Admins have their own login page, password reset and home page, and a small Admin link is in the footer
-- “Log out” is on every learner page, in the sidebar on laptops and the top bar on phones
+- “Log out” is on every learner page, in the sidebar on laptops and the top bar on phones, and it opens the landing page
 - New learners see a clear “Email confirmed” page after opening the link in the sign-up email
 - MCQ test for each module: move back and forward, submit at any time, and see every question as correct, wrong or not answered. A refresh keeps the answers
 - Admin dashboard with active users over 7 and 30 days and the most used modules and sections, and a Users page with search and delete. Each admin tab fits the screen and scrolls inside

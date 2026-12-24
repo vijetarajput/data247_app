@@ -5,7 +5,7 @@ import { BTN_QUIET } from '@/components/ui'
 import { createClient } from '@/lib/supabase/client'
 
 export default function SignOutButton({
-  to = '/login',
+  to = '/',
   className = BTN_QUIET,
   icon,
 }: {

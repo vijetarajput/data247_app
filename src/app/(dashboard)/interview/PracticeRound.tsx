@@ -1,0 +1,288 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { BTN_PRIMARY, BTN_QUIET, CARD, Icon, ProgressBar, ProgressRing } from '@/components/ui'
+import { getModule, type Language } from '@/lib/modules'
+import type { InterviewQuestion } from './InterviewPrep'
+
+type Mark = 'knew' | 'revise'
+
+/** Kept in the browser, so a refresh does not lose the round. */
+type Round = {
+  marks: Record<string, Mark>
+  index: number
+  /** Ids in this round when only the questions to revise are being practised. */
+  only: string[] | null
+}
+
+const NEW_ROUND: Round = { marks: {}, index: 0, only: null }
+
+function readRound(storageKey: string): Round {
+  try {
+    return { ...NEW_ROUND, ...JSON.parse(localStorage.getItem(storageKey) ?? '{}') }
+  } catch {
+    return NEW_ROUND
+  }
+}
+
+function writeRound(storageKey: string, round: Round) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(round))
+  } catch {
+    // Storage is full or blocked. Practice still works, but a refresh starts it again.
+  }
+}
+
+const TILE = {
+  current: 'bg-azure border-azure text-white',
+  knew: 'bg-good-soft border-good text-good',
+  revise: 'bg-bad-soft border-bad text-bad',
+  empty: 'bg-ground border-line-strong text-muted',
+}
+
+const TILE_LABEL = {
+  current: 'current question',
+  knew: 'knew it',
+  revise: 'to revise',
+  empty: 'not done',
+}
+
+/** One question at a time: think, take a hint, see the answer, then mark it. */
+export default function PracticeRound({
+  questions,
+  lang,
+  storageKey,
+  withNotepad,
+}: {
+  questions: InterviewQuestion[]
+  lang: Language
+  storageKey: string
+  withNotepad: boolean
+}) {
+  const [round, setRound] = useState<Round | null>(null)
+  const [hintOpen, setHintOpen] = useState(false)
+  const [answerOpen, setAnswerOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  const top = useRef<HTMLDivElement>(null)
+
+  useEffect(() => setRound(readRound(storageKey)), [storageKey])
+
+  useEffect(() => {
+    if (round) writeRound(storageKey, round)
+  }, [round, storageKey])
+
+  if (!round) return <div className={`${CARD} min-h-96`} />
+
+  const { marks, only } = round
+  const list = only ? questions.filter((q) => only.includes(q.id)) : questions
+  const index = Math.min(round.index, list.length)
+  const current = list[index]
+  const knew = list.filter((q) => marks[q.id] === 'knew').length
+  const done = list.filter((q) => marks[q.id]).length
+
+  function go(next: Partial<Round>) {
+    setRound({ ...round!, ...next })
+    setHintOpen(false)
+    setAnswerOpen(false)
+    setDraft('')
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView()
+  }
+
+  const grid = (
+    <ol className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">
+      {list.map((q, i) => {
+        const status = i === index ? 'current' : (marks[q.id] ?? 'empty')
+        return (
+          <li key={q.id}>
+            <button
+              type="button"
+              aria-label={`Question ${i + 1}, ${TILE_LABEL[status]}`}
+              onClick={() => go({ index: i })}
+              className={`w-full h-11 rounded-lg border font-semibold tabular-nums transition-colors hover:border-navy ${TILE[status]}`}
+            >
+              {i + 1}
+            </button>
+          </li>
+        )
+      })}
+    </ol>
+  )
+
+  /* ---------- Result ---------- */
+
+  if (!current) {
+    const toRevise = list.filter((q) => marks[q.id] !== 'knew')
+    return (
+      <div ref={top} className={`${CARD} scroll-mt-20 p-5 sm:p-8`}>
+        <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+          <ProgressRing value={knew} total={list.length} className="w-36 h-36">
+            <span className="font-semibold text-3xl text-navy">
+              {knew}/{list.length}
+            </span>
+            <span className="text-sm text-muted">knew it</span>
+          </ProgressRing>
+          <div className="text-center sm:text-left">
+            <h2 className="font-semibold text-2xl text-navy">
+              {toRevise.length === 0 ? 'You knew every answer' : 'Round complete'}
+            </h2>
+            <p className="mt-2 text-muted">
+              {toRevise.length === 0
+                ? 'Try the next section now.'
+                : `Practise the other ${toRevise.length} once more. It is quicker the second time.`}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center sm:justify-start gap-3">
+              {toRevise.length > 0 && (
+                <button
+                  type="button"
+                  className={BTN_PRIMARY}
+                  onClick={() => {
+                    const ids = toRevise.map((q) => q.id)
+                    const kept = Object.entries(marks).filter(([id]) => !ids.includes(id))
+                    go({ marks: Object.fromEntries(kept), index: 0, only: ids })
+                  }}
+                >
+                  Revise {toRevise.length} {toRevise.length === 1 ? 'question' : 'questions'}
+                </button>
+              )}
+              <button
+                type="button"
+                className={toRevise.length > 0 ? BTN_QUIET : BTN_PRIMARY}
+                onClick={() => go(NEW_ROUND)}
+              >
+                Start again
+              </button>
+            </div>
+          </div>
+        </div>
+        <h3 className="font-semibold text-lg text-navy mt-8">All questions</h3>
+        <p className="text-muted mt-1 mb-4">Green: you knew it. Red: revise. Click to open one.</p>
+        {grid}
+      </div>
+    )
+  }
+
+  /* ---------- One question ---------- */
+
+  const text = {
+    question: lang === 'hi' ? current.question_hi : current.question_en,
+    hint: lang === 'hi' ? current.hint_hi : current.hint_en,
+    answer: lang === 'hi' ? current.answer_hi : current.answer_en,
+  }
+
+  function mark(value: Mark) {
+    go({ marks: { ...marks, [current.id]: value }, index: index + 1 })
+  }
+
+  return (
+    <div ref={top} className="scroll-mt-20">
+      <div className={`${CARD} p-5 sm:p-8`}>
+        <div className="flex items-center justify-between gap-4 text-sm font-semibold text-muted">
+          <h2>
+            {only ? 'Revision' : 'Question'} {index + 1} of {list.length}
+          </h2>
+          <p className="tabular-nums">{knew} known</p>
+        </div>
+        <ProgressBar value={done} total={list.length} label="Questions done" className="mt-3" />
+
+        <p className="mt-6 text-sm font-semibold text-azure">{getModule(current.module)?.name}</p>
+        <p className="mt-2 font-semibold text-xl sm:text-2xl leading-snug text-navy break-words">
+          {text.question}
+        </p>
+
+        {withNotepad && (
+          <label className="block mt-5">
+            <span className="text-sm font-semibold text-muted">Write your answer (optional)</span>
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={3}
+              spellCheck={false}
+              autoCapitalize="off"
+              className="mt-2 block w-full rounded-lg border border-line-strong bg-white p-3 font-mono text-base sm:text-sm leading-relaxed"
+            />
+          </label>
+        )}
+
+        <div aria-live="polite">
+          {hintOpen && text.hint && (
+            <p className="mt-5 rounded-lg bg-azure-soft p-4">
+              <span className="font-semibold text-azure">Hint: </span>
+              {text.hint}
+            </p>
+          )}
+          {answerOpen && (
+            <section className="mt-5 border-t border-line pt-5">
+              <h3 className="font-semibold text-navy">Answer</h3>
+              <p className="mt-2 break-words">{text.answer}</p>
+              {current.code && (
+                <pre
+                  tabIndex={0}
+                  className="mt-4 overflow-x-auto whitespace-pre-wrap sm:whitespace-pre rounded-lg bg-ground border border-line p-4 text-sm leading-relaxed font-mono"
+                >
+                  {current.code}
+                </pre>
+              )}
+            </section>
+          )}
+        </div>
+
+        {answerOpen ? (
+          <div className="mt-6">
+            <p className="font-semibold text-navy">Did you know this?</p>
+            <div className="mt-3 grid grid-cols-2 sm:flex gap-3">
+              <button type="button" className={BTN_QUIET} onClick={() => mark('revise')}>
+                Revise again
+              </button>
+              <button type="button" className={BTN_PRIMARY} onClick={() => mark('knew')}>
+                I knew it
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-2 sm:flex gap-3">
+            <button
+              type="button"
+              className={BTN_QUIET}
+              disabled={hintOpen || !text.hint}
+              onClick={() => setHintOpen(true)}
+            >
+              Give me a hint
+            </button>
+            <button type="button" className={BTN_PRIMARY} onClick={() => setAnswerOpen(true)}>
+              Show answer
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-2 flex justify-between">
+        <button
+          type="button"
+          disabled={index === 0}
+          onClick={() => go({ index: index - 1 })}
+          className="min-h-11 px-2 text-sm font-semibold text-muted hover:text-navy disabled:invisible"
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          onClick={() => go({ index: index + 1 })}
+          className="min-h-11 px-2 text-sm font-semibold text-muted hover:text-navy"
+        >
+          Skip
+        </button>
+      </div>
+
+      <details className={`${CARD} group mt-2`}>
+        <summary className="flex items-center justify-between gap-3 px-5 sm:px-8 min-h-14 cursor-pointer list-none font-semibold text-navy [&::-webkit-details-marker]:hidden">
+          All questions
+          <Icon
+            name="chevron_right"
+            className="text-azure transition-transform group-open:rotate-90"
+          />
+        </summary>
+        <div className="px-5 sm:px-8 pb-6">{grid}</div>
+      </details>
+    </div>
+  )
+}

@@ -6,10 +6,10 @@ import InterviewPrep from './InterviewPrep'
 export const metadata: Metadata = { title: 'Interview Preparation' }
 
 export default async function InterviewPage() {
-  const { supabase } = await requireUser()
+  const { supabase, user } = await requireUser()
   const { data: questions, error } = await supabase
     .from('interview_questions')
-    .select('id, section, module, question_en, question_hi, answer_en, answer_hi, code')
+    .select('id, section, module, question_en, question_hi, answer_en, answer_hi, hint_en, hint_hi, code')
     .eq('is_published', true)
     .order('position')
 
@@ -17,7 +17,7 @@ export default async function InterviewPage() {
     <Page narrow>
       <PageHeader
         title="Interview Preparation"
-        subtitle="Say your answer out loud first. Then open the question and check."
+        subtitle="One question at a time. Think, take a hint if you need it, then check."
       />
       {error ? (
         <LoadError />
@@ -26,7 +26,7 @@ export default async function InterviewPage() {
           Until then, revise with the notes.
         </EmptyState>
       ) : (
-        <InterviewPrep questions={questions} />
+        <InterviewPrep questions={questions} userId={user.id} />
       )}
     </Page>
   )

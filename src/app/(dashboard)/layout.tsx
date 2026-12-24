@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { LoadError, Page } from '@/components/ui'
 import { isAdmin, requireUser } from '@/lib/auth/require-user'
 import DashboardShell from './DashboardShell'
+import RecordActivity from './RecordActivity'
 
 /** Learner pages need a signed-in user who has completed onboarding. Admins have their own home. */
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -22,7 +23,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <LoadError />
         </Page>
       ) : (
-        children
+        <>
+          <RecordActivity />
+          {children}
+        </>
       )}
     </DashboardShell>
   )

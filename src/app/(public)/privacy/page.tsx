@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Privacy Policy' }
 export default function PrivacyPage() {
   return (
     <InfoPage title="Privacy Policy" backHref="/" backLabel="Back to home">
-      <p>Last updated: 23 December 2026</p>
+      <p>Last updated: 24 December 2026</p>
       <p>
         DATA247 is run by Vijetasingh Rajput in India. This page explains what personal data we
         collect on data247.co.in, why we use it, and the choices you have.
@@ -31,6 +31,10 @@ export default function PrivacyPage() {
             each MCQ.
           </li>
           <li>
+            <strong>Your activity:</strong> the days you open the app, and which sections and
+            modules you open on each day.
+          </li>
+          <li>
             <strong>Technical records:</strong> details such as IP address, browser and time of
             visit, which our service providers log to run and protect the website.
           </li>
@@ -43,7 +47,7 @@ export default function PrivacyPage() {
       <InfoSection title="Why we use it">
         <p>
           To sign you in, show your notes and progress, answer your questions, keep the website
-          secure and improve it. We do not sell your data, show ads or use advertising trackers.
+          secure, and see which parts are used most so that we can improve them. We do not sell your data, show ads or use advertising trackers.
         </p>
       </InfoSection>
 
@@ -75,7 +79,7 @@ export default function PrivacyPage() {
       <InfoSection title="How long we keep it">
         <p>
           We keep your data while you have an account. You can delete your account in Settings, or
-          ask us to do it. Your profile, progress and answers are deleted with it, unless the law
+          ask us to do it. Your profile, progress, answers and activity are deleted with it, unless the law
           requires us to keep something. Copies in backups and provider logs may remain for a
           limited time.
         </p>

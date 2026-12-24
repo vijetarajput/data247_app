@@ -18,7 +18,7 @@ Next.js 16 App Router  ── src/proxy.ts refreshes the Supabase session cookie
    ├─ (public)     /, /login, /onboarding, /forgot-password, /privacy, /terms
    ├─ (dashboard)  /dashboard, /notes/[module]/[id], /mcq/[module], /videos/[module],
    │               /settings, /help
-   ├─ (admin)      /admin, /admin/mcqs, /admin/videos, /admin/notes, and /admin/login with its own password reset
+   ├─ (admin)      /admin (dashboard), /admin/users, /admin/mcqs, /admin/videos, /admin/notes, and /admin/login with its own password reset
    └─ auth         /auth/callback (OAuth code exchange), /auth/home (admin, learner or onboarding)
    │
    ▼
@@ -33,6 +33,7 @@ Supabase: Auth, Postgres (Row Level Security) and a private Storage bucket for n
 | Content | `notes`, `mcqs` and `video_lectures`. Learners can read published rows only. Managed on the owner-only `/admin` pages: Row Level Security lets only users in `admins` make changes. | `supabase/migrations` |
 | Note files | Private bucket. The server creates a link that expires after one hour, and the page draws the PDF. | `src/app/(dashboard)/notes/[module]/[id]` |
 | Progress | `note_progress` and `mcq_answers`. Each learner can access only their own rows. | `supabase/migrations` |
+| Activity | `activity`: which sections and modules each learner opened on each day. Written by `record_activity`, read only as totals by `admin_dashboard`. | `src/app/(dashboard)/RecordActivity.tsx` |
 | Learner profile | Onboarding upserts into `users`. | `src/app/(public)/onboarding/page.tsx` |
 | Styling | Tailwind CSS 4, tokens from `docs/DESIGN_SYSTEM.md`. | `src/app/globals.css` |
 

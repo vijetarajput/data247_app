@@ -48,6 +48,7 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | Help, settings, privacy, terms pages | Built | `src/app/(dashboard)/help`, `settings`, `src/app/(public)/privacy`, `terms` |
 | Password reset by email | Built | `src/app/(public)/forgot-password`, `reset-password` |
 | Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)` |
+| Admin dashboard (active users, most used modules) and Users page | Built | `src/app/(admin)/admin/(panel)` |
 | Account deletion by the learner | Built | `src/app/(dashboard)/settings` |
 | Interview Q&A | Planned | n/a |
 
@@ -119,7 +120,9 @@ npm run dev                  # http://localhost:3000
 
 4. Run `supabase/migrations/20261224000000_admin_and_account.sql`. To manage content, add an email to the `admin_emails` table from the Supabase dashboard before that email signs up. It becomes an admin once verified, and sees only `/admin`.
 
-5. In Authentication > Emails, use `supabase/templates/recovery.html` as the body of the password reset email.
+5. Run `supabase/migrations/20261224120000_security_hardening.sql`, then `supabase/migrations/20261224190000_admin_users_and_activity.sql`.
+
+6. In Authentication > Emails, use `supabase/templates/recovery.html` as the body of the password reset email.
 
 Google sign-in also needs the Google provider enabled in Supabase Auth.
 

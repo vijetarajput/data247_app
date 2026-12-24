@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const TABS = [
-  { label: 'Home', href: '/admin' },
+  { label: 'Dashboard', href: '/admin' },
+  { label: 'Users', href: '/admin/users' },
   { label: 'MCQs', href: '/admin/mcqs' },
   { label: 'Videos', href: '/admin/videos' },
   { label: 'Notes', href: '/admin/notes' },
@@ -14,7 +15,7 @@ export default function AdminTabs() {
   const pathname = usePathname()
   return (
     <nav aria-label="Admin" className="bg-white border-b border-line">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 flex gap-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 flex gap-3 sm:gap-6 overflow-x-auto">
         {TABS.map((tab) => (
           <Link
             key={tab.href}

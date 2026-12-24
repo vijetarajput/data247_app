@@ -1,73 +1,80 @@
 import Link from 'next/link'
-import { CARD, Icon, LoadError, PageHeader } from '@/components/ui'
+import { CARD, LoadError, PageHeader, TEXT_LINK } from '@/components/ui'
 import { requireAdmin } from '@/lib/auth/require-user'
 import { MODULES } from '@/lib/modules'
+import UsageDashboard, { type Usage } from './UsageDashboard'
 
-const SECTIONS = [
-  { table: 'mcqs', title: 'MCQs', action: 'Upload from Excel', icon: 'quiz', href: '/admin/mcqs' },
-  {
-    table: 'video_lectures',
-    title: 'Videos',
-    action: 'Add a YouTube video',
-    icon: 'play_circle',
-    href: '/admin/videos',
-  },
-  { table: 'notes', title: 'Notes', action: 'Add a PDF', icon: 'menu_book', href: '/admin/notes' },
+const CONTENT = [
+  { table: 'mcqs', title: 'MCQs', href: '/admin/mcqs' },
+  { table: 'video_lectures', title: 'Videos', href: '/admin/videos' },
+  { table: 'notes', title: 'Notes', href: '/admin/notes' },
 ]
 
 export default async function AdminHomePage() {
   const { supabase } = await requireAdmin()
-  const sections = await Promise.all(
-    SECTIONS.map(async (section) => ({
-      ...section,
-      counts: await Promise.all(
-        MODULES.map((m) =>
-          supabase
-            .from(section.table)
-            .select('id', { count: 'exact', head: true })
-            .eq('module', m.slug)
-            .eq('is_published', true)
-        )
-      ),
-    }))
-  )
+  const [usage, content] = await Promise.all([
+    supabase.rpc('admin_dashboard'),
+    Promise.all(
+      MODULES.map(async (module) => ({
+        module,
+        counts: await Promise.all(
+          CONTENT.map((c) =>
+            supabase
+              .from(c.table)
+              .select('id', { count: 'exact', head: true })
+              .eq('module', module.slug)
+              .eq('is_published', true)
+          )
+        ),
+      }))
+    ),
+  ])
 
   return (
     <>
-      <PageHeader title="Admin home" subtitle="What learners can see now, and where to add more." />
-      {sections.some((s) => s.counts.some((c) => c.error)) ? (
-        <LoadError />
-      ) : (
-        <div className="grid md:grid-cols-3 gap-5">
-          {sections.map((section) => (
-            <Link
-              key={section.href}
-              href={section.href}
-              className={`${CARD} p-6 flex flex-col hover:border-azure transition-colors`}
-            >
-              <h2 className="flex items-center gap-2 font-bold text-lg text-navy">
-                <Icon name={section.icon} className="text-azure" />
-                {section.title}
-              </h2>
-              <p className="mt-3 font-bold text-[34px] leading-none text-navy">
-                {section.counts.reduce((sum, c) => sum + (c.count ?? 0), 0)}
-              </p>
-              <dl className="mt-4 divide-y divide-line">
-                {MODULES.map((m, i) => (
-                  <div key={m.slug} className="flex justify-between py-2 text-[15px]">
-                    <dt className="text-muted">{m.name}</dt>
-                    <dd className="font-semibold">{section.counts[i].count ?? 0}</dd>
-                  </div>
+      <PageHeader title="Dashboard" subtitle="Who is learning, and what they use most." />
+      {usage.error ? <LoadError /> : <UsageDashboard usage={usage.data as Usage} />}
+
+      <section className={`${CARD} p-5 sm:p-6 mt-5`}>
+        <h2 className="font-semibold text-lg text-navy">Published content</h2>
+        <p className="text-sm text-muted mt-0.5">What learners can see now.</p>
+        {content.some((row) => row.counts.some((c) => c.error)) ? (
+          <p role="alert" className="text-bad mt-4">
+            We could not load these numbers. Please refresh and try again.
+          </p>
+        ) : (
+          <table className="w-full mt-4 text-[15px] tabular-nums">
+            <thead>
+              <tr className="border-b border-line">
+                <th scope="col" className="py-2 text-left font-medium text-muted">
+                  Module
+                </th>
+                {CONTENT.map((c) => (
+                  <th key={c.href} scope="col" className="py-2 text-right">
+                    <Link href={c.href} className={TEXT_LINK}>
+                      {c.title}
+                    </Link>
+                  </th>
                 ))}
-              </dl>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-azure">
-                {section.action}
-                <Icon name="chevron_right" className="text-[20px]" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {content.map(({ module, counts }) => (
+                <tr key={module.slug}>
+                  <th scope="row" className="py-2.5 text-left font-medium">
+                    {module.name}
+                  </th>
+                  {counts.map((c, i) => (
+                    <td key={CONTENT[i].href} className="py-2.5 text-right font-semibold">
+                      {c.count ?? 0}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
     </>
   )
 }

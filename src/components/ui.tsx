@@ -37,6 +37,13 @@ export function Logo({ onDark = false, className = '' }: { onDark?: boolean; cla
 }
 
 /** Keeps every learner page on the same width and spacing. */
+/**
+ * For Page: fills the screen between the learner bars, so a `scroll-box` inside can scroll by itself.
+ * On phones the bars are 3.5rem and 4rem. On very short screens the page scrolls too.
+ */
+export const FIT_SCREEN =
+  'flex flex-col h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] lg:h-dvh min-h-[28rem] -mb-8 lg:mb-0 pt-3! pb-2! lg:pt-6! lg:pb-6!'
+
 export function Page({
   children,
   narrow = false,

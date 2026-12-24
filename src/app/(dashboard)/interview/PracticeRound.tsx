@@ -63,17 +63,49 @@ function Answer({ text, code }: { text: string; code: string }) {
   )
 }
 
+function Examples({ text, lang }: { text: string; lang: Language }) {
+  const [guidance, ...examples] = text.split('\n\n')
+  return (
+    <div className="mt-5">
+      <p className="rounded-lg bg-azure-soft p-4 break-words">{guidance}</p>
+      {examples.length > 0 && (
+        <>
+          <h3 className="mt-5 font-semibold text-navy">
+            {lang === 'hi' ? 'Aise bol sakte ho' : 'You can say it like this'}
+          </h3>
+          <ol className="mt-3 grid gap-3">
+            {examples.map((example, i) => (
+              <li key={example} className="rounded-lg border border-line bg-ground p-4 break-words">
+                <span className="block text-sm font-semibold text-azure">Example {i + 1}</span>
+                <span className="block mt-1">{example}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-sm text-muted">
+            {lang === 'hi'
+              ? 'Yeh sirf examples hain. Interview mein apni baat aur apne numbers bolo.'
+              : 'These are only examples. In the interview, use your own story and numbers.'}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
 /** One question at a time: answer it, answer the interviewer's next question, then mark it. */
 export default function PracticeRound({
   questions,
   lang,
   storageKey,
   withNotepad,
+  withExamples,
 }: {
   questions: InterviewQuestion[]
   lang: Language
   storageKey: string
   withNotepad: boolean
+  /** Shows the guidance and sample answers at once, for questions that have no single answer. */
+  withExamples: boolean
 }) {
   const [round, setRound] = useState<Round | null>(null)
   /** True once the learner has moved on to the interviewer's next question. */
@@ -102,7 +134,13 @@ export default function PracticeRound({
   function go(next: Partial<Round>) {
     setRound({ ...round!, ...next })
     startPart(false)
-    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView()
+    scrollToTop()
+  }
+
+  /** Scrolls the box around this card, which InterviewPrep draws. */
+  function scrollToTop() {
+    const box = top.current?.closest('.scroll-box')
+    if (box && box.scrollTop > top.current!.offsetTop) box.scrollTop = top.current!.offsetTop
   }
 
   function startPart(isFollowUp: boolean) {
@@ -137,7 +175,7 @@ export default function PracticeRound({
   if (!current) {
     const toRevise = list.filter((q) => marks[q.id] !== 'knew')
     return (
-      <div ref={top} className={`${CARD} scroll-mt-20 p-5 sm:p-8`}>
+      <div ref={top} className={`${CARD} p-5 sm:p-8`}>
         <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
           <ProgressRing value={knew} total={list.length} className="w-36 h-36">
             <span className="font-semibold text-3xl text-navy">
@@ -201,6 +239,7 @@ export default function PracticeRound({
   }
   const hasFirst = first.question !== ''
   const onFirst = hasFirst && !followUp
+  const isOpen = answerOpen || withExamples
   const text = onFirst ? first : next
 
   function mark(value: Mark) {
@@ -208,7 +247,7 @@ export default function PracticeRound({
   }
 
   return (
-    <div ref={top} className="scroll-mt-20">
+    <div ref={top}>
       <div className={`${CARD} p-5 sm:p-8`}>
         <div className="flex items-center justify-between gap-4 text-sm font-semibold text-muted">
           <h2>
@@ -219,7 +258,7 @@ export default function PracticeRound({
         <ProgressBar value={done} total={list.length} label="Questions done" className="mt-3" />
 
         <p className="mt-6 text-sm font-semibold text-azure">
-          {getModule(current.module)?.name ?? 'Project talk'}
+          {getModule(current.module)?.name ?? 'Project'}
         </p>
         {hasFirst && followUp && (
           <details className="group mt-3 rounded-lg bg-ground border border-line">
@@ -231,7 +270,11 @@ export default function PracticeRound({
               />
             </summary>
             <div className="px-4 pb-4">
-              <Answer text={first.answer} code={first.code} />
+              {withExamples ? (
+                <Examples text={first.answer} lang={lang} />
+              ) : (
+                <Answer text={first.answer} code={first.code} />
+              )}
             </div>
           </details>
         )}
@@ -240,7 +283,7 @@ export default function PracticeRound({
             {lang === 'hi' ? 'Interviewer ka agla question' : 'The interviewer asks next'}
           </p>
         )}
-        <p ref={question} tabIndex={-1} className="mt-2 outline-none scroll-mt-20 font-semibold text-xl sm:text-2xl leading-snug text-navy break-words">
+        <p ref={question} tabIndex={-1} className="mt-2 outline-none font-semibold text-xl sm:text-2xl leading-snug text-navy break-words">
           {text.question}
         </p>
 
@@ -265,6 +308,7 @@ export default function PracticeRound({
               {text.hint}
             </p>
           )}
+          {withExamples && <Examples text={text.answer} lang={lang} />}
           {answerOpen && (
             <section className="mt-5 border-t border-line pt-5">
               <h3 className="font-semibold text-navy">Answer</h3>
@@ -273,28 +317,33 @@ export default function PracticeRound({
           )}
         </div>
 
-        {answerOpen && onFirst ? (
+        {isOpen && onFirst ? (
           <button
             type="button"
             className={`${BTN_PRIMARY} mt-6 w-full sm:w-auto`}
             onClick={() => {
               startPart(true)
-              question.current?.focus()
+              question.current?.focus({ preventScroll: true })
+              scrollToTop()
             }}
           >
             {lang === 'hi' ? 'Agla question' : 'Next: the follow-up'}
           </button>
-        ) : answerOpen ? (
+        ) : isOpen ? (
           <div className="mt-6">
             <p className="font-semibold text-navy">
-              {hasFirst ? 'Did you know both answers?' : 'Did you know this?'}
+              {withExamples
+                ? 'Can you say this about your own project?'
+                : hasFirst
+                  ? 'Did you know both answers?'
+                  : 'Did you know this?'}
             </p>
             <div className="mt-3 grid grid-cols-2 sm:flex gap-3">
               <button type="button" className={BTN_QUIET} onClick={() => mark('revise')}>
                 Revise again
               </button>
               <button type="button" className={BTN_PRIMARY} onClick={() => mark('knew')}>
-                I knew it
+                {withExamples ? 'Yes, I can' : 'I knew it'}
               </button>
             </div>
           </div>

@@ -18,7 +18,7 @@ export type InterviewQuestion = {
   first_code: string
   first_hint_en: string
   first_hint_hi: string
-  /** What the interviewer asks next. */
+  /** What the interviewer asks next. In Project, answers hold guidance, then one example per paragraph. */
   question_en: string
   question_hi: string
   answer_en: string
@@ -34,7 +34,7 @@ const SECTIONS = [
   { value: 'moderate', label: 'Moderate' },
   { value: 'advanced', label: 'Advanced' },
   { value: 'technical', label: 'Practical' },
-  { value: 'project', label: 'Project talk' },
+  { value: 'project', label: 'Project' },
 ]
 
 /** Holds every section in both languages, so switching does not wait for the server. */
@@ -77,13 +77,13 @@ export default function InterviewPrep({
 
   return (
     <>
-      <nav aria-label="Level" className="grid grid-cols-6 sm:grid-cols-5 p-1 rounded-xl bg-line">
-        {SECTIONS.map((s, i) => (
+      <nav aria-label="Level" className="mt-3 lg:mt-4 grid grid-cols-5 p-1 rounded-xl bg-line">
+        {SECTIONS.map((s) => (
           <Link
             key={s.value}
             {...tab(address({ section: s.value }))}
             aria-current={s.value === section ? 'page' : undefined}
-            className={`${i < 3 ? 'col-span-2' : 'col-span-3'} sm:col-span-1 flex items-center justify-center min-h-11 rounded-lg text-sm sm:text-[15px] font-semibold transition-colors ${
+            className={`flex items-center justify-center min-h-11 rounded-lg text-[13px] max-[350px]:text-[11px] tracking-tight sm:text-[15px] sm:tracking-normal font-semibold transition-colors ${
               s.value === section ? 'bg-navy text-white' : 'text-muted hover:text-navy'
             }`}
           >
@@ -92,7 +92,7 @@ export default function InterviewPrep({
         ))}
       </nav>
 
-      <div className="my-4 flex items-center justify-between gap-3">
+      <div className="my-2 sm:my-3 flex items-center justify-between gap-3">
         {hasSubjects && (
           <select
             aria-label="Subject"
@@ -126,18 +126,26 @@ export default function InterviewPrep({
         </nav>
       </div>
 
-      {section === 'technical' && (
-        <div className="mb-3">
-          <SampleTables lang={lang} />
-        </div>
-      )}
-      <PracticeRound
+      <div
         key={hasSubjects ? `${section}-${subject}` : section}
-        questions={list}
-        lang={lang}
-        storageKey={`data247-interview-${section}-${hasSubjects ? subject : 'all'}-${userId}`}
-        withNotepad={section === 'technical' || section === 'project'}
-      />
+        role="region"
+        aria-label="Question"
+        tabIndex={0}
+        className="scroll-box flex-1 min-h-0 pr-2 sm:pr-3"
+      >
+        {section === 'technical' && (
+          <div className="mb-3">
+            <SampleTables lang={lang} />
+          </div>
+        )}
+        <PracticeRound
+          questions={list}
+          lang={lang}
+          storageKey={`data247-interview-${section}-${hasSubjects ? subject : 'all'}-${userId}`}
+          withNotepad={section === 'technical'}
+          withExamples={section === 'project'}
+        />
+      </div>
     </>
   )
 }

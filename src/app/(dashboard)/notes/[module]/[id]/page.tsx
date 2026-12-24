@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, BTN_QUIET, EmptyState, Icon, LoadError, Page } from '@/components/ui'
+import { BackLink, BTN_QUIET, EmptyState, FIT_SCREEN, Icon, LoadError, Page } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule } from '@/lib/modules'
 import CompleteButton from './CompleteButton'
@@ -57,19 +57,18 @@ export default async function NotePage({
   const next = list[index + 1]
 
   return (
-    <Page>
-      <div className="grid xl:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start">
-        <article className="min-w-0">
-          <BackLink href={`/notes/${slug}?lang=${note.language}`}>{mod.name} notes</BackLink>
-
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
-            <div>
+    <Page className={FIT_SCREEN}>
+      <div className="flex-1 min-h-0 grid grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start">
+        <article className="min-w-0 h-full flex flex-col">
+          <div className="flex items-end justify-between gap-4 mb-3 lg:mb-4">
+            <div className="min-w-0">
+              <BackLink href={`/notes/${slug}?lang=${note.language}`}>{mod.name} notes</BackLink>
               {index >= 0 && (
                 <p className="text-sm font-semibold text-muted">
                   Note {index + 1} of {list.length}
                 </p>
               )}
-              <h1 className="font-semibold text-[26px] lg:text-[32px] leading-tight tracking-tight text-navy">
+              <h1 className="font-semibold text-[22px] lg:text-[28px] leading-tight tracking-tight text-navy">
                 {note.title}
               </h1>
             </div>
@@ -78,7 +77,7 @@ export default async function NotePage({
                 href={file.data.signedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${BTN_QUIET} shrink-0 self-start sm:self-auto`}
+                className={`${BTN_QUIET} shrink-0`}
               >
                 <Icon name="open_in_new" className="text-[18px]" />
                 Open PDF
@@ -86,44 +85,52 @@ export default async function NotePage({
             )}
           </div>
 
-          {file.data ? (
-            <PdfViewer url={file.data.signedUrl} />
-          ) : (
-            <EmptyState icon="description" title="This note could not be opened">
-              Please try again in a while.
-            </EmptyState>
-          )}
+          <div
+            key={id}
+            role="region"
+            aria-label={note.title}
+            tabIndex={0}
+            className="scroll-box flex-1 min-h-0 pr-1.5 -mr-2 sm:pr-3 sm:mr-0"
+          >
+            {file.data ? (
+              <PdfViewer url={file.data.signedUrl} />
+            ) : (
+              <EmptyState icon="description" title="This note could not be opened">
+                Please try again in a while.
+              </EmptyState>
+            )}
 
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <CompleteButton key={id} noteId={id} initialDone={!!progress.data} />
-            <div className="flex gap-3">
-              {prev && (
-                <Link
-                  href={`/notes/${slug}/${prev.id}`}
-                  title={prev.title}
-                  className={`${BTN_QUIET} flex-1`}
-                >
-                  <Icon name="arrow_back" className="text-[18px]" />
-                  Previous
-                </Link>
-              )}
-              {next && (
-                <Link
-                  href={`/notes/${slug}/${next.id}`}
-                  title={next.title}
-                  className={`${BTN_QUIET} flex-1`}
-                >
-                  Next
-                  <Icon name="arrow_forward" className="text-[18px]" />
-                </Link>
-              )}
+            <div className="mt-6 pb-1 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <CompleteButton key={id} noteId={id} initialDone={!!progress.data} />
+              <div className="flex gap-3">
+                {prev && (
+                  <Link
+                    href={`/notes/${slug}/${prev.id}`}
+                    title={prev.title}
+                    className={`${BTN_QUIET} flex-1`}
+                  >
+                    <Icon name="arrow_back" className="text-[18px]" />
+                    Previous
+                  </Link>
+                )}
+                {next && (
+                  <Link
+                    href={`/notes/${slug}/${next.id}`}
+                    title={next.title}
+                    className={`${BTN_QUIET} flex-1`}
+                  >
+                    Next
+                    <Icon name="arrow_forward" className="text-[18px]" />
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         </article>
 
         <nav
           aria-label={`${mod.name} notes`}
-          className="hidden xl:block sticky top-10 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white rounded-xl border border-line p-3"
+          className="hidden xl:block max-h-full overflow-y-auto bg-white rounded-xl border border-line p-3"
         >
           <p className="font-semibold text-navy px-3 py-2">{mod.name} notes</p>
           <ol>

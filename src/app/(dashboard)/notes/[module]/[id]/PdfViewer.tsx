@@ -87,7 +87,8 @@ function PdfPage({ doc, number }: { doc: PDFDocumentProxy; number: number }) {
         observer.disconnect()
         render(canvas).catch(() => {})
       },
-      { rootMargin: '800px' }
+      // The margin counts from the box that scrolls, not from the window.
+      { root: canvas.closest('.scroll-box'), rootMargin: '800px' }
     )
     observer.observe(canvas)
     return () => {

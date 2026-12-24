@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { EmptyState, LoadError, Page, PageHeader } from '@/components/ui'
+import { EmptyState, FIT_SCREEN, LoadError, Page } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import InterviewPrep from './InterviewPrep'
 
@@ -18,11 +18,13 @@ export default async function InterviewPage() {
     .order('position')
 
   return (
-    <Page narrow>
-      <PageHeader
-        title="Interview Preparation"
-        subtitle="A direct question first, then the interviewer’s next question. Just like a real interview."
-      />
+    <Page narrow className={FIT_SCREEN}>
+      <h1 className="font-semibold text-[22px] lg:text-[26px] leading-tight tracking-tight text-navy">
+        Interview Preparation
+      </h1>
+      <p className="hidden sm:block text-muted mt-1">
+        A direct question first, then the interviewer’s next question. Just like a real interview.
+      </p>
       {error ? (
         <LoadError />
       ) : questions.length === 0 ? (

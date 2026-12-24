@@ -50,7 +50,7 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)` |
 | Admin dashboard (active users, most used modules) and Users page | Built | `src/app/(admin)/admin/(panel)` |
 | Account deletion by the learner | Built | `src/app/(dashboard)/settings` |
-| Interview preparation: Beginner, Moderate, Advanced, a hands-on Practical set and Project talk. Each item is a direct question, then the interviewer's next question, in English and Hinglish | Built. Questions are kept in the database, not in this repo | `src/app/(dashboard)/interview` |
+| Interview preparation: Beginner, Moderate, Advanced, a hands-on Practical set and Project. Each item is a direct question, then the interviewer's next question, in English and Hinglish | Built. Questions are kept in the database, not in this repo | `src/app/(dashboard)/interview` |
 
 The tutor, booking and demo admin screens were removed in December 2026.
 

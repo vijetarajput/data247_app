@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { BackLink, EmptyState, LoadError, ModuleHeader, Page, TEXT_LINK } from '@/components/ui'
 import { requireUser } from '@/lib/auth/require-user'
 import { getModule } from '@/lib/modules'
-import Practice from './Practice'
+import McqTest from './McqTest'
 
 const LEVEL_ORDER = ['Beginner', 'Intermediate', 'Advanced']
 
@@ -18,12 +18,11 @@ export default async function ModuleMcqPage({ params }: Props) {
   const mod = getModule((await params).module)
   if (!mod) notFound()
 
-  const { supabase } = await requireUser()
+  const { supabase, user } = await requireUser()
   const { data: questions, error } = await supabase
     .from('mcqs')
-    .select(
-      'id, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_answer, explanation'
-    )
+    // The answers are left out. The test asks for them after the learner submits.
+    .select('id, topic, difficulty, question, option_a, option_b, option_c, option_d')
     .eq('module', mod.slug)
     .eq('is_published', true)
     .order('created_at')
@@ -47,7 +46,7 @@ export default async function ModuleMcqPage({ params }: Props) {
           .
         </EmptyState>
       ) : (
-        <Practice questions={questions} moduleSlug={mod.slug} />
+        <McqTest questions={questions} moduleSlug={mod.slug} userId={user.id} />
       )}
     </Page>
   )

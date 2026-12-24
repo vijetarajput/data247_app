@@ -102,15 +102,21 @@ Measures described for the v1.5 web version (React + Supabase). That code is not
 - Only the Supabase **anon** key is used in the browser. No service-role key is in the code.
 - Row Level Security on every table, in `supabase/migrations`. Learners read published content and only their own profile, progress and answers.
 - Note PDFs are in a private bucket and open through links that expire after one hour.
-- The browser-only admin check and the demo admin pages were removed. Content is managed from the Supabase dashboard.
+- Admin rights come from the `admins` table. The server checks them on every admin page, and Row Level Security checks them again on every change. An admin account cannot read learners' profiles.
+- Content-Security-Policy with a new nonce for each request (`src/proxy.ts`): injected scripts do not run, and pages can send data only to this site and Supabase. HTTPS-only, no framing and no content sniffing are set in `next.config.ts`.
+- Learners can save only their own verified email in their profile, and text lengths are limited (`20261224120000_security_hardening.sql`).
+- New tables and functions are closed to the public API until a migration opens them.
 
-## Known gaps (being fixed before any public launch)
+## Known gaps
 
 | # | Gap | Risk | Plan |
 |---|---|---|---|
-| 1 | No security headers (CSP etc.) configured yet. | Weaker XSS defence. | Add headers in `next.config.ts`. |
+| 1 | Admin login has no second step. | A leaked admin password is enough to change content. | Add an authenticator-app code (TOTP) for admins. |
+| 2 | Passwords are not checked against known leaks. | A learner may reuse a leaked password. | Needs the Supabase Pro plan. |
+| 3 | Session cookies are readable by page scripts, as `@supabase/ssr` requires. | A script that runs on the page could take a session. | Reduced by the Content-Security-Policy. |
 
-No automated security scan has been run on v3.0 yet.
+## Last review
+24 December 2026, internal review with an AI assistant: code, database rules, repository history (no secret keys found by pattern search) and `npm audit` (0 known vulnerabilities). This was not an independent penetration test.
 
 ---
 

@@ -304,6 +304,7 @@ export default function LoginPage() {
                     type="text"
                     autoComplete="name"
                     placeholder="Your full name"
+                    maxLength={100}
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value)

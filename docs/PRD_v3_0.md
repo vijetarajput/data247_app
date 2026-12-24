@@ -109,7 +109,7 @@ The original 3 October draft planned an in-browser SQL playground (DuckDB-Wasm).
 ## 6. Security, Compliance & DPDP Act 2023 Architecture
 
 * **DPDP Act 2023 Compliance:** Transparent data handling, explicit age/consent check-points during account creation, and a user data deletion flow (Planned).
-* **Header Hardening (Planned):** security headers (CSP etc.) in `next.config.ts`.
+* **Header Hardening:** security headers in `next.config.ts` and a per-request Content-Security-Policy in `src/proxy.ts`.
 
 ## 7. Original two-week sprint plan (October 2026)
 

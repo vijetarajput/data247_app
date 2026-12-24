@@ -1,6 +1,7 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import { ReactNode } from 'react'
+import { connection } from 'next/server'
 import { Inter } from 'next/font/google'
 import localFont from 'next/font/local'
 
@@ -31,7 +32,10 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Every page is built per request, because its scripts carry the nonce from src/proxy.ts.
+  await connection()
+
   return (
     <html lang="en" className={`${inter.variable} ${icons.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased" suppressHydrationWarning>

@@ -310,7 +310,7 @@ export default function OnboardingPage() {
       const supabase = createClient()
       const { error: upsertError } = await supabase.from('users').upsert({
         id: user.id,
-        full_name: user.user_metadata?.full_name || '',
+        full_name: String(user.user_metadata?.full_name || '').slice(0, 100),
         email: user.email,
         course: selectedCourse,
         experience_level: selectedLevel,

@@ -4,12 +4,21 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { getModule, LANGUAGES, MODULES, parseLanguage, type Language } from '@/lib/modules'
 import PracticeRound from './PracticeRound'
-import SampleOrders from './SampleOrders'
+import SampleTables from './SampleTables'
 
 export type InterviewQuestion = {
   id: string
   section: string
   module: string
+  /** The direct question. Empty when a question has only one part. */
+  first_question_en: string
+  first_question_hi: string
+  first_answer_en: string
+  first_answer_hi: string
+  first_code: string
+  first_hint_en: string
+  first_hint_hi: string
+  /** What the interviewer asks next. */
   question_en: string
   question_hi: string
   answer_en: string
@@ -19,12 +28,13 @@ export type InterviewQuestion = {
   code: string
 }
 
-/** `value` matches the `section` column. The first three are levels; the last is hands-on. */
+/** `value` matches the `section` column. The first three are levels. */
 const SECTIONS = [
   { value: 'beginner', label: 'Beginner' },
   { value: 'moderate', label: 'Moderate' },
   { value: 'advanced', label: 'Advanced' },
   { value: 'technical', label: 'Practical' },
+  { value: 'project', label: 'Project talk' },
 ]
 
 /** Holds every section in both languages, so switching does not wait for the server. */
@@ -39,8 +49,10 @@ export default function InterviewPrep({
   const lang = parseLanguage(params.get('lang') ?? undefined)
   const section = SECTIONS.find((s) => s.value === params.get('section'))?.value ?? 'beginner'
   const subject = getModule(params.get('subject') ?? '')?.slug ?? 'all'
+  /** Project questions belong to no subject. */
+  const hasSubjects = section !== 'project'
   const list = questions.filter(
-    (q) => q.section === section && (subject === 'all' || q.module === subject)
+    (q) => q.section === section && (!hasSubjects || subject === 'all' || q.module === subject)
   )
 
   function address(change: { section?: string; subject?: string; lang?: Language }) {
@@ -65,13 +77,13 @@ export default function InterviewPrep({
 
   return (
     <>
-      <nav aria-label="Level" className="grid grid-cols-4 p-1 rounded-xl bg-line">
-        {SECTIONS.map((s) => (
+      <nav aria-label="Level" className="grid grid-cols-6 sm:grid-cols-5 p-1 rounded-xl bg-line">
+        {SECTIONS.map((s, i) => (
           <Link
             key={s.value}
             {...tab(address({ section: s.value }))}
             aria-current={s.value === section ? 'page' : undefined}
-            className={`flex items-center justify-center min-h-11 rounded-lg text-sm sm:text-[15px] font-semibold transition-colors ${
+            className={`${i < 3 ? 'col-span-2' : 'col-span-3'} sm:col-span-1 flex items-center justify-center min-h-11 rounded-lg text-sm sm:text-[15px] font-semibold transition-colors ${
               s.value === section ? 'bg-navy text-white' : 'text-muted hover:text-navy'
             }`}
           >
@@ -81,20 +93,22 @@ export default function InterviewPrep({
       </nav>
 
       <div className="my-4 flex items-center justify-between gap-3">
-        <select
-          aria-label="Subject"
-          value={subject}
-          onChange={(e) => show(address({ subject: e.target.value }))}
-          className="min-h-11 min-w-0 rounded-lg border border-line-strong bg-white px-3 text-base sm:text-[15px] font-semibold text-navy cursor-pointer"
-        >
-          <option value="all">All subjects</option>
-          {MODULES.map((m) => (
-            <option key={m.slug} value={m.slug}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-        <nav aria-label="Language" className="flex shrink-0 gap-2">
+        {hasSubjects && (
+          <select
+            aria-label="Subject"
+            value={subject}
+            onChange={(e) => show(address({ subject: e.target.value }))}
+            className="min-h-11 min-w-0 rounded-lg border border-line-strong bg-white px-3 text-base sm:text-[15px] font-semibold text-navy cursor-pointer"
+          >
+            <option value="all">All subjects</option>
+            {MODULES.map((m) => (
+              <option key={m.slug} value={m.slug}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <nav aria-label="Language" className="ml-auto flex shrink-0 gap-2">
           {LANGUAGES.map((l) => (
             <Link
               key={l.value}
@@ -114,15 +128,15 @@ export default function InterviewPrep({
 
       {section === 'technical' && (
         <div className="mb-3">
-          <SampleOrders lang={lang} />
+          <SampleTables lang={lang} />
         </div>
       )}
       <PracticeRound
-        key={`${section}-${subject}`}
+        key={hasSubjects ? `${section}-${subject}` : section}
         questions={list}
         lang={lang}
-        storageKey={`data247-interview-${section}-${subject}-${userId}`}
-        withNotepad={section === 'technical'}
+        storageKey={`data247-interview-${section}-${hasSubjects ? subject : 'all'}-${userId}`}
+        withNotepad={section === 'technical' || section === 'project'}
       />
     </>
   )

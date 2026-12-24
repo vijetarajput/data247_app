@@ -32,7 +32,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Admin dashboard with active users over 7 and 30 days and the most used modules and sections, and a Users page with search and delete. Each admin tab fits the screen and scrolls inside
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
-- Interview preparation page: Beginner, Moderate, Advanced and a hands-on Practical set, one question at a time with hints, in English and Hinglish
+- Interview preparation page: Beginner, Moderate, Advanced, a hands-on Practical set and Project talk, each with a direct question and then the interviewer's next question, in English and Hinglish
 
 ### New look (23 December 2026)
 - White and blue throughout; red only for wrong answers and errors

@@ -47,7 +47,23 @@ const TILE_LABEL = {
   empty: 'not done',
 }
 
-/** One question at a time: think, take a hint, see the answer, then mark it. */
+function Answer({ text, code }: { text: string; code: string }) {
+  return (
+    <>
+      <p className="mt-2 break-words">{text}</p>
+      {code && (
+        <pre
+          tabIndex={0}
+          className="mt-4 overflow-x-auto whitespace-pre-wrap sm:whitespace-pre rounded-lg bg-ground border border-line p-4 text-sm leading-relaxed font-mono"
+        >
+          {code}
+        </pre>
+      )}
+    </>
+  )
+}
+
+/** One question at a time: answer it, answer the interviewer's next question, then mark it. */
 export default function PracticeRound({
   questions,
   lang,
@@ -60,10 +76,13 @@ export default function PracticeRound({
   withNotepad: boolean
 }) {
   const [round, setRound] = useState<Round | null>(null)
+  /** True once the learner has moved on to the interviewer's next question. */
+  const [followUp, setFollowUp] = useState(false)
   const [hintOpen, setHintOpen] = useState(false)
   const [answerOpen, setAnswerOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const top = useRef<HTMLDivElement>(null)
+  const question = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => setRound(readRound(storageKey)), [storageKey])
 
@@ -82,10 +101,15 @@ export default function PracticeRound({
 
   function go(next: Partial<Round>) {
     setRound({ ...round!, ...next })
+    startPart(false)
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView()
+  }
+
+  function startPart(isFollowUp: boolean) {
+    setFollowUp(isFollowUp)
     setHintOpen(false)
     setAnswerOpen(false)
     setDraft('')
-    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView()
   }
 
   const grid = (
@@ -163,11 +187,21 @@ export default function PracticeRound({
 
   /* ---------- One question ---------- */
 
-  const text = {
+  const first = {
+    question: lang === 'hi' ? current.first_question_hi : current.first_question_en,
+    hint: lang === 'hi' ? current.first_hint_hi : current.first_hint_en,
+    answer: lang === 'hi' ? current.first_answer_hi : current.first_answer_en,
+    code: current.first_code,
+  }
+  const next = {
     question: lang === 'hi' ? current.question_hi : current.question_en,
     hint: lang === 'hi' ? current.hint_hi : current.hint_en,
     answer: lang === 'hi' ? current.answer_hi : current.answer_en,
+    code: current.code,
   }
+  const hasFirst = first.question !== ''
+  const onFirst = hasFirst && !followUp
+  const text = onFirst ? first : next
 
   function mark(value: Mark) {
     go({ marks: { ...marks, [current.id]: value }, index: index + 1 })
@@ -184,8 +218,29 @@ export default function PracticeRound({
         </div>
         <ProgressBar value={done} total={list.length} label="Questions done" className="mt-3" />
 
-        <p className="mt-6 text-sm font-semibold text-azure">{getModule(current.module)?.name}</p>
-        <p className="mt-2 font-semibold text-xl sm:text-2xl leading-snug text-navy break-words">
+        <p className="mt-6 text-sm font-semibold text-azure">
+          {getModule(current.module)?.name ?? 'Project talk'}
+        </p>
+        {hasFirst && followUp && (
+          <details className="group mt-3 rounded-lg bg-ground border border-line">
+            <summary className="flex items-center justify-between gap-3 px-4 py-3 min-h-11 cursor-pointer list-none font-semibold text-muted [&::-webkit-details-marker]:hidden">
+              {first.question}
+              <Icon
+                name="chevron_right"
+                className="shrink-0 text-azure transition-transform group-open:rotate-90"
+              />
+            </summary>
+            <div className="px-4 pb-4">
+              <Answer text={first.answer} code={first.code} />
+            </div>
+          </details>
+        )}
+        {hasFirst && followUp && (
+          <p className="mt-5 text-sm font-semibold text-muted">
+            {lang === 'hi' ? 'Interviewer ka agla question' : 'The interviewer asks next'}
+          </p>
+        )}
+        <p ref={question} tabIndex={-1} className="mt-2 outline-none scroll-mt-20 font-semibold text-xl sm:text-2xl leading-snug text-navy break-words">
           {text.question}
         </p>
 
@@ -213,22 +268,27 @@ export default function PracticeRound({
           {answerOpen && (
             <section className="mt-5 border-t border-line pt-5">
               <h3 className="font-semibold text-navy">Answer</h3>
-              <p className="mt-2 break-words">{text.answer}</p>
-              {current.code && (
-                <pre
-                  tabIndex={0}
-                  className="mt-4 overflow-x-auto whitespace-pre-wrap sm:whitespace-pre rounded-lg bg-ground border border-line p-4 text-sm leading-relaxed font-mono"
-                >
-                  {current.code}
-                </pre>
-              )}
+              <Answer text={text.answer} code={text.code} />
             </section>
           )}
         </div>
 
-        {answerOpen ? (
+        {answerOpen && onFirst ? (
+          <button
+            type="button"
+            className={`${BTN_PRIMARY} mt-6 w-full sm:w-auto`}
+            onClick={() => {
+              startPart(true)
+              question.current?.focus()
+            }}
+          >
+            {lang === 'hi' ? 'Agla question' : 'Next: the follow-up'}
+          </button>
+        ) : answerOpen ? (
           <div className="mt-6">
-            <p className="font-semibold text-navy">Did you know this?</p>
+            <p className="font-semibold text-navy">
+              {hasFirst ? 'Did you know both answers?' : 'Did you know this?'}
+            </p>
             <div className="mt-3 grid grid-cols-2 sm:flex gap-3">
               <button type="button" className={BTN_QUIET} onClick={() => mark('revise')}>
                 Revise again
@@ -239,15 +299,17 @@ export default function PracticeRound({
             </div>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 sm:flex gap-3">
-            <button
-              type="button"
-              className={BTN_QUIET}
-              disabled={hintOpen || !text.hint}
-              onClick={() => setHintOpen(true)}
-            >
-              Give me a hint
-            </button>
+          <div className={`mt-6 grid sm:flex gap-3 ${text.hint ? 'grid-cols-2' : ''}`}>
+            {text.hint && (
+              <button
+                type="button"
+                className={BTN_QUIET}
+                disabled={hintOpen}
+                onClick={() => setHintOpen(true)}
+              >
+                Give me a hint
+              </button>
+            )}
             <button type="button" className={BTN_PRIMARY} onClick={() => setAnswerOpen(true)}>
               Show answer
             </button>

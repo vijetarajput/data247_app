@@ -9,7 +9,11 @@ export default async function InterviewPage() {
   const { supabase, user } = await requireUser()
   const { data: questions, error } = await supabase
     .from('interview_questions')
-    .select('id, section, module, question_en, question_hi, answer_en, answer_hi, hint_en, hint_hi, code')
+    .select(
+      `id, section, module,
+      first_question_en, first_question_hi, first_answer_en, first_answer_hi, first_code, first_hint_en, first_hint_hi,
+      question_en, question_hi, answer_en, answer_hi, code, hint_en, hint_hi`
+    )
     .eq('is_published', true)
     .order('position')
 
@@ -17,7 +21,7 @@ export default async function InterviewPage() {
     <Page narrow>
       <PageHeader
         title="Interview Preparation"
-        subtitle="One question at a time. Think, take a hint if you need it, then check."
+        subtitle="A direct question first, then the interviewer’s next question. Just like a real interview."
       />
       {error ? (
         <LoadError />

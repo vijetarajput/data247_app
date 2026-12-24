@@ -10,16 +10,24 @@ type Mark = 'knew' | 'revise'
 /** Kept in the browser, so a refresh does not lose the round. */
 type Round = {
   marks: Record<string, Mark>
+  /** Which set of questions, from 0. */
+  set: number
+  /** Position inside the set. */
   index: number
   /** Ids in this round when only the questions to revise are being practised. */
   only: string[] | null
 }
 
-const NEW_ROUND: Round = { marks: {}, index: 0, only: null }
+/** A short round that fits in one sitting. */
+const SET_SIZE = 10
+
+const NEW_ROUND: Round = { marks: {}, set: 0, index: 0, only: null }
 
 function readRound(storageKey: string): Round {
   try {
-    return { ...NEW_ROUND, ...JSON.parse(localStorage.getItem(storageKey) ?? '{}') }
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
+    // Rounds saved before there were sets have a position that no longer fits. Their marks do.
+    return 'set' in saved ? { ...NEW_ROUND, ...saved } : { ...NEW_ROUND, marks: saved.marks ?? {} }
   } catch {
     return NEW_ROUND
   }
@@ -125,7 +133,12 @@ export default function PracticeRound({
   if (!round) return <div className={`${CARD} min-h-96`} />
 
   const { marks, only } = round
-  const list = only ? questions.filter((q) => only.includes(q.id)) : questions
+  const sets = Array.from({ length: Math.ceil(questions.length / SET_SIZE) }, (_, i) =>
+    questions.slice(i * SET_SIZE, (i + 1) * SET_SIZE)
+  )
+  const set = Math.min(round.set, sets.length - 1)
+  const wholeSet = sets[set] ?? []
+  const list = only ? wholeSet.filter((q) => only.includes(q.id)) : wholeSet
   const index = Math.min(round.index, list.length)
   const current = list[index]
   const knew = list.filter((q) => marks[q.id] === 'knew').length
@@ -149,6 +162,30 @@ export default function PracticeRound({
     setAnswerOpen(false)
     setDraft('')
   }
+
+  const setPicker = sets.length > 1 && (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <select
+        aria-label="Set"
+        value={set}
+        onChange={(e) => go({ set: Number(e.target.value), index: 0, only: null })}
+        className="min-h-11 min-w-0 rounded-lg border border-line-strong bg-white px-3 text-base sm:text-[15px] font-semibold text-navy cursor-pointer"
+      >
+        {sets.map((s, i) => {
+          const left = s.filter((q) => !marks[q.id]).length
+          return (
+            <option key={s[0].id} value={i}>
+              Set {i + 1} of {sets.length}
+              {left === 0 ? ' (done)' : ''}
+            </option>
+          )
+        })}
+      </select>
+      <p className="shrink-0 text-sm font-semibold text-muted tabular-nums">
+        {questions.filter((q) => marks[q.id]).length} of {questions.length} done
+      </p>
+    </div>
+  )
 
   const grid = (
     <ol className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">
@@ -174,51 +211,72 @@ export default function PracticeRound({
 
   if (!current) {
     const toRevise = list.filter((q) => marks[q.id] !== 'knew')
+    const hasNextSet = set < sets.length - 1
     return (
-      <div ref={top} className={`${CARD} p-5 sm:p-8`}>
-        <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
-          <ProgressRing value={knew} total={list.length} className="w-36 h-36">
-            <span className="font-semibold text-3xl text-navy">
-              {knew}/{list.length}
-            </span>
-            <span className="text-sm text-muted">knew it</span>
-          </ProgressRing>
-          <div className="text-center sm:text-left">
-            <h2 className="font-semibold text-2xl text-navy">
-              {toRevise.length === 0 ? 'You knew every answer' : 'Round complete'}
-            </h2>
-            <p className="mt-2 text-muted">
-              {toRevise.length === 0
-                ? 'Try the next section now.'
-                : `Practise the other ${toRevise.length} once more. It is quicker the second time.`}
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center sm:justify-start gap-3">
-              {toRevise.length > 0 && (
+      <div ref={top}>
+        {setPicker}
+        <div className={`${CARD} p-5 sm:p-8`}>
+          <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+            <ProgressRing value={knew} total={list.length} className="w-36 h-36">
+              <span className="font-semibold text-3xl text-navy">
+                {knew}/{list.length}
+              </span>
+              <span className="text-sm text-muted">knew it</span>
+            </ProgressRing>
+            <div className="text-center sm:text-left">
+              <h2 className="font-semibold text-2xl text-navy">
+                {toRevise.length === 0 ? 'You knew every answer' : sets.length > 1 ? `Set ${set + 1} complete` : 'Round complete'}
+              </h2>
+              <p className="mt-2 text-muted">
+                {toRevise.length === 0
+                  ? hasNextSet
+                    ? 'Go on to the next set.'
+                    : 'Try the next section now.'
+                  : `Practise the other ${toRevise.length} once more. It is quicker the second time.`}
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center sm:justify-start gap-3">
+                {toRevise.length > 0 && (
+                  <button
+                    type="button"
+                    className={BTN_PRIMARY}
+                    onClick={() => {
+                      const ids = toRevise.map((q) => q.id)
+                      const kept = Object.entries(marks).filter(([id]) => !ids.includes(id))
+                      go({ marks: Object.fromEntries(kept), index: 0, only: ids })
+                    }}
+                  >
+                    Revise {toRevise.length} {toRevise.length === 1 ? 'question' : 'questions'}
+                  </button>
+                )}
+                {hasNextSet && (
+                  <button
+                    type="button"
+                    className={toRevise.length > 0 ? BTN_QUIET : BTN_PRIMARY}
+                    onClick={() => go({ set: set + 1, index: 0, only: null })}
+                  >
+                    Next set
+                  </button>
+                )}
                 <button
                   type="button"
-                  className={BTN_PRIMARY}
+                  className={toRevise.length > 0 || hasNextSet ? BTN_QUIET : BTN_PRIMARY}
                   onClick={() => {
-                    const ids = toRevise.map((q) => q.id)
+                    const ids = wholeSet.map((q) => q.id)
                     const kept = Object.entries(marks).filter(([id]) => !ids.includes(id))
-                    go({ marks: Object.fromEntries(kept), index: 0, only: ids })
+                    go({ marks: Object.fromEntries(kept), index: 0, only: null })
                   }}
                 >
-                  Revise {toRevise.length} {toRevise.length === 1 ? 'question' : 'questions'}
+                  Start again
                 </button>
-              )}
-              <button
-                type="button"
-                className={toRevise.length > 0 ? BTN_QUIET : BTN_PRIMARY}
-                onClick={() => go(NEW_ROUND)}
-              >
-                Start again
-              </button>
+              </div>
             </div>
           </div>
+          <h3 className="font-semibold text-lg text-navy mt-8">
+            {sets.length > 1 ? 'Questions in this set' : 'All questions'}
+          </h3>
+          <p className="text-muted mt-1 mb-4">Green: you knew it. Red: revise. Click to open one.</p>
+          {grid}
         </div>
-        <h3 className="font-semibold text-lg text-navy mt-8">All questions</h3>
-        <p className="text-muted mt-1 mb-4">Green: you knew it. Red: revise. Click to open one.</p>
-        {grid}
       </div>
     )
   }
@@ -248,6 +306,7 @@ export default function PracticeRound({
 
   return (
     <div ref={top}>
+      {setPicker}
       <div className={`${CARD} p-5 sm:p-8`}>
         <div className="flex items-center justify-between gap-4 text-sm font-semibold text-muted">
           <h2>
@@ -386,7 +445,7 @@ export default function PracticeRound({
 
       <details className={`${CARD} group mt-2`}>
         <summary className="flex items-center justify-between gap-3 px-5 sm:px-8 min-h-14 cursor-pointer list-none font-semibold text-navy [&::-webkit-details-marker]:hidden">
-          All questions
+          {sets.length > 1 ? 'Questions in this set' : 'All questions'}
           <Icon
             name="chevron_right"
             className="text-azure transition-transform group-open:rotate-90"

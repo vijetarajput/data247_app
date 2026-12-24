@@ -37,6 +37,15 @@ const SECTIONS = [
   { value: 'project', label: 'Project' },
 ]
 
+/** Takes one question of each subject in turn, so every set has all the subjects. */
+function mixSubjects(questions: InterviewQuestion[]) {
+  const seen: Record<string, number> = {}
+  return questions
+    .map((question) => ({ question, turn: (seen[question.module] = (seen[question.module] ?? 0) + 1) }))
+    .sort((a, b) => a.turn - b.turn)
+    .map(({ question }) => question)
+}
+
 /** Holds every section in both languages, so switching does not wait for the server. */
 export default function InterviewPrep({
   questions,
@@ -139,7 +148,7 @@ export default function InterviewPrep({
           </div>
         )}
         <PracticeRound
-          questions={list}
+          questions={subject === 'all' ? mixSubjects(list) : list}
           lang={lang}
           storageKey={`data247-interview-${section}-${hasSubjects ? subject : 'all'}-${userId}`}
           withNotepad={section === 'technical'}

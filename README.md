@@ -50,7 +50,7 @@ DATA247 has been through two pivots in 2026. The story is told honestly here, be
 | Upload page for MCQs (Excel or CSV), YouTube videos and note PDFs, for the owner only | Built | `src/app/(admin)` |
 | Admin dashboard (active users, most used modules) and Users page | Built | `src/app/(admin)/admin/(panel)` |
 | Account deletion and password change by the learner | Built | `src/app/(dashboard)/settings` |
-| Interview preparation: Beginner, Moderate, Advanced, a hands-on Practical set and Project. Each item is a direct question, then the interviewer's next question, in English and Hinglish | Built. Questions are kept in the database, not in this repo | `src/app/(dashboard)/interview` |
+| Interview preparation: Beginner, Moderate, Advanced, a hands-on Practical set and Project. Each item is a direct question, then the interviewer's next question, in English and Hinglish. Practised in sets of 10 | Built. Questions are kept in the database, not in this repo | `src/app/(dashboard)/interview` |
 
 | Founder support: email the founder | Built (link on the Help page and landing page). Book-a-call is Planned | `src/app/(dashboard)/help` |
 
@@ -151,9 +151,8 @@ assets/              Logo and banner
 ## Roadmap (next steps)
 
 1. Publish video lectures for each module, starting with SQL JOINs.
-2. Add more interview questions, in short sets.
-3. Add a book-a-call option for founder support.
-4. Get the first real learners using notes → MCQ → interview → video, then measure what they use.
+2. Add a book-a-call option for founder support.
+3. Get the first real learners using notes → MCQ → interview → video, then measure what they use.
 
 ## Licence
 

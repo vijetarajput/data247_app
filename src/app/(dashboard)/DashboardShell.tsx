@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { icon: 'space_dashboard', label: 'Dashboard', short: 'Home', href: '/dashboard' },
   { icon: 'menu_book', label: 'Notes', short: 'Notes', href: '/notes' },
   { icon: 'quiz', label: 'MCQ Practice', short: 'MCQs', href: '/mcq' },
+  { icon: 'work', label: 'Interview Prep', short: 'Interview', href: '/interview' },
   { icon: 'play_circle', label: 'Video Lectures', short: 'Videos', href: '/videos' },
 ]
 
@@ -143,7 +144,7 @@ export default function DashboardShell({
 
       <nav
         aria-label="Main"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line grid grid-cols-4 pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line grid grid-cols-5 pb-[env(safe-area-inset-bottom)]"
       >
         {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href)

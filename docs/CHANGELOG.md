@@ -32,6 +32,7 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 - Admin dashboard with active users over 7 and 30 days and the most used modules and sections, and a Users page with search and delete. Each admin tab fits the screen and scrolls inside
 - Learners can delete their account and change their password in Settings
 - Clear pages for wrong links and errors, security headers, and a picture for shared links
+- Interview preparation page: Beginner, Moderate, Advanced and a mixed Technical set, in English and Hinglish
 
 ### New look (23 December 2026)
 - White and blue throughout; red only for wrong answers and errors
@@ -51,7 +52,6 @@ Rebuilt from scratch in this repository. This is the first version whose code is
 ### Planned
 Scope is now four things: **notes, MCQ tests, interview Q&A and video lectures**.
 - MCQ questions and video lectures for each module
-- Interview Q&A
 - Founder support for learners who need help: book a call or email the founder
 - Public deployment
 
